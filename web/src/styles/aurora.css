@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    拾光里 · 青瓷
    冷白、深松绿、杏色；浅色为主，深色只做辅助
    ============================================================ */
@@ -135,7 +135,7 @@ body{
 .type-tab div.active{background:var(--primary);color:#fff;}
 
 /* 弹层 */
-.sheet{background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -14px 40px rgba(23,54,46,.18);max-}
+.sheet{background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -14px 40px rgba(23,54,46,.18);}
 .sheet .sh{color:var(--ink);font-size:20px;font-weight:600;}
 .sheet .sa{color:var(--sub);}
 .sheet .close{color:var(--primary);}

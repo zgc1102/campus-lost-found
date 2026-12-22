@@ -10,10 +10,13 @@ import MatchView from './views/MatchView.vue'
 import TagView from './views/TagView.vue'
 import TagScanView from './views/TagScanView.vue'
 import MineView from './views/MineView.vue'
+import MyPostsView from './views/MyPostsView.vue'
+import MyClaimsView from './views/MyClaimsView.vue'
 import GuideView from './views/GuideView.vue'
 import MapView from './views/MapView.vue'
 import AskView from './views/AskView.vue'
 import NoticesView from './views/NoticesView.vue'
+import AnnouncementsView from './views/AnnouncementsView.vue'
 import SearchView from './views/SearchView.vue'
 import StaticInfoView from './views/StaticInfoView.vue'
 import SuccessView from './views/SuccessView.vue'
@@ -25,12 +28,13 @@ import InfoView from './views/InfoView.vue'
 import AdminView from './views/AdminView.vue'
 import BottomNav from './components/BottomNav.vue'
 import SpotlightGuide from './components/guide/SpotlightGuide.vue'
+import { rememberReturn } from './utils/navigation'
 
 const params = new URLSearchParams(location.search)
 const initial = params.get('view')
 const tagCode = ref(params.get('tag') || params.get('code') || '')
 const isAdmin = location.pathname.replace(/\/+$/, '') === '/admin'
-const initialView = isAdmin ? 'admin' : (tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mine', 'guide', 'map', 'ask', 'notices', 'info', 'search', 'admin', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home')
+const initialView = isAdmin ? 'admin' : (tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mine', 'myposts', 'myclaims', 'guide', 'map', 'ask', 'notices', 'announcements', 'info', 'search', 'admin', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home')
 const view = ref(initialView)
 const publishType = ref(params.get('type') || 'lost')
 const helpCat = ref(params.get('cat') || 'help_borrow')
@@ -40,6 +44,7 @@ const infoKey = ref(params.get('info') || 'about')
 const legacyName = ref(params.get('screen') || 'about')
 
 function go(target, arg) {
+  rememberReturn(view.value)
   if (target === 'home') {
     tagCode.value = ''
     view.value = 'home'
@@ -73,7 +78,7 @@ function go(target, arg) {
     history.pushState({}, '', location.pathname + '?view=' + (target === 'detective' ? 'radar' : target))
     return
   }
-  if (target === 'guide' || target === 'map' || target === 'ask' || target === 'notices' || target === 'search' || target === 'success' || target === 'memorial' || target === 'faq' || target === 'phones') {
+  if (target === 'guide' || target === 'map' || target === 'ask' || target === 'notices' || target === 'announcements' || target === 'myposts' || target === 'myclaims' || target === 'search' || target === 'success' || target === 'memorial' || target === 'faq' || target === 'phones') {
     view.value = target
     history.pushState({}, '', location.pathname + '?view=' + target)
     return
@@ -87,7 +92,7 @@ const viewKey = computed(() => [view.value, publishType.value, helpCat.value, ed
 function syncFromUrl() {
   const p = new URLSearchParams(location.search)
   const v = p.get('view')
-  const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','guide','map','ask','notices','info','search','legacy','success','lend','borrow','memorial','faq','phones']
+  const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','myposts','myclaims','guide','map','ask','notices','announcements','info','search','legacy','success','lend','borrow','memorial','faq','phones']
   tagCode.value = p.get('tag') || p.get('code') || ''
   if (tagCode.value) { view.value = 'tag-scan'; return }
   publishType.value = p.get('type') || 'lost'
@@ -166,7 +171,7 @@ function editItem(item) {
     </nav>
     <Transition name="page" mode="out-in">
       <div :key="viewKey" class="page-view">
-    <HomeView v-if="view === 'home'" @nav="go" />
+    <HomeView v-if="view === 'home'" @nav="go" @publish="publish" />
     <ListView v-else-if="view === 'lost' || view === 'found'" :type="view" @nav="go" @publish="publish" />
     <HelpView v-else-if="view === 'help'" :key="helpCat" :initial-cat="helpCat" @nav="go" @publish="publish" />
     <HelpPublishView v-else-if="view === 'help-publish'" :key="editingItem ? editingItem.id : 'new-' + helpPublishCat" :help-cat="helpPublishCat" :edit-item="editingItem" @nav="go" />
@@ -176,10 +181,13 @@ function editItem(item) {
     <TagScanView v-else-if="view === 'tag-scan'" :code="tagCode" @nav="go" />
     <TagView v-else-if="view === 'tag'" @nav="go" />
     <MineView v-else-if="view === 'mine'" @nav="go" @publish="publish" @edit="editItem" />
+    <MyPostsView v-else-if="view === 'myposts'" @nav="go" @publish="publish" @edit="editItem" />
+    <MyClaimsView v-else-if="view === 'myclaims'" @nav="go" />
     <GuideView v-else-if="view === 'guide'" @nav="go" />
     <MapView v-else-if="view === 'map'" @nav="go" />
     <AskView v-else-if="view === 'ask'" @nav="go" />
     <NoticesView v-else-if="view === 'notices'" @nav="go" />
+    <AnnouncementsView v-else-if="view === 'announcements'" @nav="go" />
     <InfoView v-else-if="view === 'info'" :info-key="infoKey" @nav="go" />
     <SearchView v-else-if="view === 'search'" @nav="go" />
     <StaticInfoView v-else-if="view === 'legacy'" :name="legacyName" @nav="go" />

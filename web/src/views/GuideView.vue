@@ -1,5 +1,6 @@
-﻿<script setup>
+<script setup>
 import { ref } from 'vue'
+import { takeReturn } from '../utils/navigation'
 
 const emit = defineEmits(['nav'])
 const question = ref('')
@@ -9,12 +10,17 @@ function ask() {
   if (q) sessionStorage.setItem('sg:ask:q', q)
   emit('nav', 'ask')
 }
+
+function back() {
+  const target = takeReturn('home')
+  emit('nav', target === 'tag-scan' ? 'home' : target)
+}
 </script>
 
 <template>
   <section class="screen active" id="screen-guideHome">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'home')">‹</div>
+      <div class="back" @click="back">‹</div>
       <div class="t">清华园指路</div>
     </div>
     <div class="scroll">

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
+import { UI_ICONS } from '../constants/uiIcons'
 
 const emit = defineEmits(['nav', 'publish', 'edit'])
 const items = ref([])
@@ -211,6 +212,15 @@ function fmt(ts) {
   const d = new Date(ts)
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
+
+function scrollToSection(id) {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+}
+
+function openAnnouncements() {
+  window.location.href = location.pathname + '?view=announcements'
+}
 </script>
 
 <template>
@@ -220,132 +230,50 @@ function fmt(ts) {
       <div class="t">我的发布</div>
       <button type="button" class="btn" @click="$emit('publish', 'lost')">发布</button>
     </div>
-    <div class="scroll">
-      <div v-if="!account" class="tip-small">登录后可以查看自己的发布和申请。</div>
 
-      <div v-if="myTag" class="tag-mine">
-        <div class="tm-head"><b>我的拾光码</b><span class="tm-dot">长期有效</span></div>
-        <img v-if="myTag.qrData" :src="myTag.qrData" class="tm-qr" alt="拾光码二维码">
-        <div class="tm-code">{{ myTag.code }}</div>
-        <div class="tm-meta">{{ myTag.itemName || '我的物品' }} · 注册于 {{ new Date(myTag.createdAt).toLocaleDateString('zh-CN') }}</div>
-        <div class="tm-warn">此码长期有效，不随版本更新失效。如果不再使用，建议及时注销，避免被他人反复扫码打扰。</div>
-        <button type="button" class="tm-cancel" @click="cancelMyTag">注销此码</button>
-      </div>
-      <div v-else class="tag-mine empty-tag">
-        <div class="tm-meta">还没有拾光码。给物品贴一张码，捡到的人扫码就能联系你。</div>
-        <button type="button" class="tm-create" @click="$emit('nav', 'tag')">去生成拾光码</button>
-      </div>
+    <div class="scroll mine-body">
+      <div class="mine-title"><h1>我的</h1><p>我的发布 / 认领 / 通知</p></div>
 
-      <div class="accbox">
-        <div v-if="account" class="acc-line">
-          ✅ 已登录：{{ maskPhone(accountPhone) }}
-          <a href="javascript:void(0)" @click="logout">退出</a>
+      <div v-if="!account" class="mine-login">
+        <div class="mine-login-head"><b>登录后管理你的发布</b><span>第一次输入手机号 + 密码就是注册</span></div>
+        <div class="mine-login-row">
+          <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
+          <input v-model="password" type="password" maxlength="30" placeholder="密码（至少 4 位）" autocomplete="new-password">
         </div>
-        <template v-else>
-          <div class="acc-title">登录后，换设备或换网址也能看到「我的发布」<br>第一次输入手机号 + 密码就是注册</div>
-          <div class="acc-row">
-            <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
-            <input v-model="password" type="password" maxlength="30" placeholder="密码（至少 4 位）" autocomplete="new-password">
-          </div>
-          <button type="button" class="btn" style="width:100%;margin-top:8px" @click="login">登录 / 注册</button>
-          <div v-if="authMsg" class="tip-small" style="margin-top:6px;color:#c0392b">{{ authMsg }}</div>
-        </template>
+        <button type="button" class="mine-primary" @click="login">登录 / 注册</button>
+        <div v-if="authMsg" class="mine-error">{{ authMsg }}</div>
+        <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。</p>
       </div>
 
-      <div v-if="claimsLoading" class="empty" style="padding:6px 0">正在读取申请记录…</div>
-      <div v-if="successMsg" class="success-line">{{ successMsg }}</div>
-
-      <div v-if="lostClaims.length" style="margin:12px 0">
-        <div class="sectitle">认领申请</div>
-        <div v-for="c in lostClaims" :key="c.id" class="mini claim-click" @click="openClaim(c)">
-          <div class="mh">{{ c.itemTitle }}<span class="st">{{ claimStatus(c.status) }}</span></div>
-          <div class="mtype">{{ claimLabel(c) }}</div>
-          <div class="mmeta">{{ c.message }}</div>
-          <div v-if="c.aiCheck" class="claim-ai-line">信息对比度 {{ claimConfidence(c.aiCheck) }}% · {{ claimVerdict(c.aiCheck) }}</div>
-          <div v-if="c.aiCheck?.reason" class="tip-small">依据：{{ c.aiCheck.reason }}</div>
-          <div v-if="c.hint" class="claim-hint" :class="'hint-' + c.hint.type">{{ c.hint.text }}<template v-if="c.hint.type === 'strong'"> 对比度 {{ c.hint.score }}%，地点和描述有相近项。</template></div>
-          <div v-if="c.status === 'accepted'" class="mact">
-            <button type="button" class="btn" @click="completeClaim(c)">确认归还</button>
+      <template v-else>
+        <div class="mine-profile">
+          <div class="mine-profile-top">
+            <div class="mine-avatar">我</div>
+            <div class="mine-profile-copy"><b>拾光里同学</b><span>清华校园 · {{ maskPhone(accountPhone) }}</span></div>
+            <button type="button" class="mine-logout" @click="logout">退出</button>
           </div>
-          <div v-else-if="c.status === 'pending'" class="mact">
-            <button type="button" class="btn" @click="actClaim(c, 'accepted')">通过</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'need_more')">补充</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'rejected')">拒绝</button>
-          </div>
-          <div v-else-if="c.status === 'need_more'" class="mact">
-            <button type="button" class="btn" @click="actClaim(c, 'accepted')">通过</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'rejected')">拒绝</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'need_more')">再次提醒补充</button>
+          <div class="mine-stats">
+            <div><b>{{ items.length }}</b><span>我的发布</span></div>
+            <div><b>{{ lostClaims.length + helpClaims.length }}</b><span>我的认领</span></div>
+            <div><b>{{ sentClaims.length }}</b><span>我发出的</span></div>
           </div>
         </div>
-      </div>
 
-      <div v-if="helpClaims.length" style="margin:12px 0">
-        <div class="sectitle">帮忙 / 赠与申请</div>
-        <div v-for="c in helpClaims" :key="c.id" class="mini claim-click" @click="openClaim(c)">
-          <div class="mh">{{ c.itemTitle }}<span class="st">{{ claimStatus(c.status) }}</span></div>
-          <div class="mtype">{{ claimLabel(c) }}</div>
-          <div class="mmeta">{{ c.message }}</div>
-          <div v-if="c.status === 'accepted'" class="mact">
-            <button type="button" class="btn" @click="completeClaim(c)">{{ isDonation(c) ? '完成捐赠' : '完成帮助' }}</button>
-          </div>
-          <div v-else-if="c.status === 'pending'" class="mact">
-            <button type="button" class="btn" @click="actClaim(c, 'accepted')">{{ isDonation(c) ? '同意赠与' : '接受帮忙' }}</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'need_more')">请补充说明</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'rejected')">{{ isDonation(c) ? '婉拒赠与' : '婉拒' }}</button>
-          </div>
-          <div v-else-if="c.status === 'need_more'" class="mact">
-            <button type="button" class="btn" @click="actClaim(c, 'accepted')">{{ isDonation(c) ? '同意赠与' : '接受帮忙' }}</button>
-            <button type="button" class="btn ghost" @click="actClaim(c, 'rejected')">{{ isDonation(c) ? '婉拒赠与' : '婉拒' }}</button>
-          </div>
+        <div class="mine-menu">
+          <button type="button" @click="$emit('nav', 'myposts')"><i class="mmi" v-html="UI_ICONS.doc"></i><span>我的发布</span><em>{{ items.length }} ›</em></button>
+          <button type="button" @click="$emit('nav', 'myclaims')"><i class="mmi" v-html="UI_ICONS.heart"></i><span>我的认领</span><em>{{ lostClaims.length + helpClaims.length }} ›</em></button>
+          <button type="button" @click="$emit('nav', 'notices')"><i class="mmi" v-html="UI_ICONS.bell"></i><span>公告通知</span><em>{{ noticeItems.length }} ›</em></button>
+          <button type="button" @click="$emit('nav', 'guide')"><i class="mmi" v-html="UI_ICONS.book"></i><span>校园指南</span><em>›</em></button>
         </div>
-      </div>
 
-      <div v-if="sentClaims.length" style="margin:12px 0">
-        <div class="sectitle">我发出的认领 / 帮忙</div>
-        <div v-for="c in sentClaims" :key="'s'+c.id" class="mini claim-click" @click="openClaim(c)">
-          <div class="mh">{{ c.itemTitle }}<span class="st">{{ claimStatus(c.status) }}</span></div>
-          <div class="mtype">{{ claimLabel(c) }}</div>
-          <div class="mmeta">{{ c.message }}</div>
-          <div v-if="c.aiCheck && c.itemType !== 'help'" class="claim-ai-line">信息对比度 {{ claimConfidence(c.aiCheck) }}% · {{ claimVerdict(c.aiCheck) }}</div>
+        <div class="mine-menu">
+          <button type="button" @click="$emit('nav', 'tag')"><i class="mmi" v-html="UI_ICONS.grid"></i><span>拾光码</span><em>›</em></button>
+          <button type="button" @click="$emit('nav', 'detective')"><i class="mmi" v-html="UI_ICONS.search"></i><span>寻物侦探</span><em>›</em></button>
+          <button type="button" @click="$emit('nav', 'legacy', 'about')"><i class="mmi" v-html="UI_ICONS.settings"></i><span>设置</span><em>›</em></button>
         </div>
-      </div>
 
-      <div v-if="noticeItems.length" style="margin:12px 0">
-        <div class="sectitle">最近动态</div>
-        <div v-for="n in noticeItems" :key="'n'+n.id" class="mini claim-click" @click="openNotice(n)">
-          <div class="mh">{{ n.itemTitle || n.report?.itemName || '通知' }}<span class="st">{{ n.read ? '已读' : '未读' }}</span></div>
-          <div class="mtype">{{ noticeLabel(n) }}</div>
-          <div class="mmeta">{{ n.text }}</div>
-        </div>
-      </div>
-
-      <div class="hintline">{{ items.length ? '共 ' + items.length + ' 条发布，只有「进行中」的才会出现在公共列表里。' : '你还没有发布过内容。发布后 AI 会自动审核，通过后自动上架。' }}</div>
-
-      <div v-if="claims.length" class="tip-small" style="margin:4px 0 8px">信息对比度只作提示，不自动通过、不自动拒绝、不改变排序。最终由发布者决定。</div>
-
-      <div v-if="loading" class="empty">正在读取我的发布…</div>
-      <div v-else-if="!items.length" class="empty">
-        还没有发布记录<br><br>
-        <button type="button" class="btn" @click="$emit('publish', 'lost')">发布寻物</button>
-        <button type="button" class="btn ghost" style="margin-left:5px" @click="$emit('publish', 'found')">发布招领</button>
-      </div>
-      <div v-else>
-        <div v-for="it in items" :key="it.id" class="mini">
-          <div class="mh">
-            {{ it.type === 'help' ? '🤝' : (it.type === 'lost' ? '🔎' : '📦') }} {{ it.title }}
-            <span class="st" :class="'st-' + it.status">{{ status(it) }}</span>
-          </div>
-          <div class="mmeta">{{ it.type === 'help' ? '爱心求助' : (it.type === 'lost' ? '寻物启事' : '招领启事') }} · {{ it.place || '' }} · {{ fmt(it.createdAt) }}</div>
-          <div v-if="it.status === 'rejected' || it.status === 'removed'" class="reason" style="color:#c0392b;font-size:11px;margin-top:4px">{{ it.status === 'removed' ? '下架理由' : '驳回理由' }}：{{ it.rejectReason || '未填写' }}</div>
-          <div class="mact">
-            <button type="button" class="btn ghost" @click="$emit('edit', it)">查看</button>
-            <button v-if="it.status === 'rejected'" type="button" class="btn" @click="$emit('edit', it)">修改并重新提交</button>
-            <button v-else type="button" class="btn" @click="$emit('publish', it.type === 'help' ? 'help' : it.type)">再发一次</button>
-            <button type="button" class="btn danger" @click="withdraw(it)">撤回删除</button>
-          </div>
-        </div>
-      </div>
+        <p class="mine-foot">拾光里 · 公益 / 不收费 / 不交易</p>
+      </template>
     </div>
   </section>
 </template>
@@ -422,4 +350,95 @@ function fmt(ts) {
 .claim-click { cursor:pointer; transition:background .15s; }
 .claim-click:hover { background:#FBF8FF; }
 .mtype { display:inline-block; margin-top:4px; font-size:8px; color:#5B2A91; background:#F1E8FB; border-radius:4px; padding:1px 5px; }
+</style>
+
+<style scoped>
+.mine-body { padding-top: 8px !important; padding-bottom: 96px !important; }
+.mine-title h1 { margin: 0; color: #2e1d42; font-size: 27px; font-weight: 800; letter-spacing: .2px; }
+.mine-title p { margin: 4px 0 0; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
+
+.mine-login { margin-top: 13px; border-radius: 16px; background: #fff; border: 1px solid #f2eaf5; padding: 16px; box-shadow: 0 10px 24px rgba(58,31,86,.05); }
+.mine-login-head b { display: block; color: #2e1d42; font-size: 14px; }
+.mine-login-head span { display: block; margin-top: 4px; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
+.mine-login-row { display: flex; gap: 7px; margin-top: 13px; }
+.mine-login-row input { width: 50%; height: 38px; border-radius: 9px; border: 1px solid #eadfef; background: #fbf7fc; padding: 0 10px; font-family: inherit; font-size: 10px; color: #2e1d42; }
+.mine-primary { width: 100%; height: 39px; border: 0; border-radius: 10px; background: #5b2a82; color: #fff; font-family: inherit; font-size: 11px; font-weight: 700; margin-top: 10px; cursor: pointer; }
+.mine-error { margin: 7px 0 0; color: #c05c56; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-login-note { margin: 9px 0 0; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
+
+.mine-profile { margin-top: 13px; border-radius: 16px; background: linear-gradient(135deg, #3b1d63, #5b2a82); padding: 16px; color: #fff; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(50,24,83,.2); }
+.mine-profile::after { content: ''; position: absolute; right: -28px; top: -30px; width: 120px; height: 120px; border: 1px solid rgba(246,219,155,.18); border-radius: 50%; }
+.mine-profile-top { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+.mine-avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.14); border: 1px solid rgba(246,219,155,.45); color: #f6db9b; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+.mine-profile-copy { flex: 1; min-width: 0; }
+.mine-profile-copy b { display: block; font-size: 15px; }
+.mine-profile-copy span { display: block; margin-top: 3px; color: rgba(255,255,255,.62); font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-logout { border: 1px solid rgba(255,255,255,.22); background: transparent; color: #fff; border-radius: 7px; padding: 5px 8px; font-family: inherit; font-size: 8px; cursor: pointer; }
+.mine-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; margin-top: 18px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.14); position: relative; z-index: 1; }
+.mine-stats b { display: block; color: #f6db9b; font-size: 18px; }
+.mine-stats span { display: block; margin-top: 2px; color: rgba(255,255,255,.68); font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+
+.mine-menu { margin-top: 11px; border-radius: 12px; background: #fff; border: 1px solid #f2eaf5; overflow: hidden; box-shadow: 0 8px 20px rgba(58,31,86,.04); }
+.mine-menu button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 13px; border: 0; border-bottom: 1px solid #f2eaf5; background: #fff; color: #4d3a5b; font-family: inherit; font-size: 10px; text-align: left; cursor: pointer; }
+.mine-menu button:last-child { border-bottom: 0; }
+.mine-menu button:hover { background: #fbf8ff; }
+.mmi { width: 17px; flex: 0 0 17px; color: #5b2a82; display: grid; place-items: center; font-style: normal; }
+.mmi :deep(svg) { width: 16px; height: 16px; }
+.mine-menu button span { flex: 1; text-align: left; }
+.mine-menu em { color: #9b8aa9; font-style: normal; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-foot { margin: 16px 0 0; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; text-align: center; }
+
+.mine-tag { margin-top: 13px; border-radius: 15px; background: #fff; border: 1px solid #f2eaf5; padding: 13px; box-shadow: 0 8px 20px rgba(58,31,86,.04); }
+.mine-tag-head { display: flex; align-items: baseline; justify-content: space-between; }
+.mine-tag-head b { color: #2e1d42; font-size: 12px; }
+.mine-tag-head span { color: #3b8a6b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-tag-body { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.mine-tag-body img { width: 68px; height: 68px; border-radius: 9px; background: #fbf7fc; }
+.mine-tag-code { color: #4b1f6f; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.mine-tag-body span { display: block; margin-top: 4px; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-tag p { margin: 9px 0 0; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.6; }
+.mine-tag .mine-primary { margin-top: 10px; }
+.mine-tag.empty p { margin-top: 6px; }
+.mine-text-btn { border: 0; background: transparent; color: #9b8aa9; font-family: inherit; font-size: 8px; padding: 8px 0 0; text-decoration: underline; cursor: pointer; }
+
+.mine-section-title { display: flex; justify-content: space-between; align-items: baseline; color: #2e1d42; font-size: 13px; font-weight: 800; padding: 18px 0 8px; }
+.mine-section-title span { color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-weight: 400; }
+.mine-list { display: flex; flex-direction: column; gap: 9px; }
+.mine-card { background: #fff; border: 1px solid #f2eaf5; border-radius: 13px; padding: 11px; box-shadow: 0 6px 16px rgba(58,31,86,.03); }
+.mine-card-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mine-card-line i { flex: 0 0 auto; color: #b1843e; font-size: 8px; font-style: normal; font-weight: 700; }
+.mine-card-line b { flex: 1; min-width: 0; color: #2e1d42; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine-card-line span { flex: 0 0 auto; color: #4b1f6f; background: #f4ecfa; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-card-meta { margin-top: 4px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-card-reason { margin-top: 6px; color: #c05c56; background: #fbedeb; border-radius: 6px; padding: 5px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-card-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+.mine-card-actions button { height: 29px; padding: 0 9px; border-radius: 7px; font-family: inherit; font-size: 9px; font-weight: 700; border: 1px solid transparent; cursor: pointer; }
+.mine-card-actions .primary { background: #5b2a82; color: #fff; }
+.mine-card-actions .ghost { background: #fff; border-color: #eadfef; color: #4b1f6f; }
+.mine-card-actions .danger { background: transparent; color: #9b8aa9; }
+.mine-claim-msg { margin: 6px 0 0; color: #4d3a5b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.55; }
+.mine-ai { margin-top: 6px; color: #4b1f6f; background: #fbf7fc; border: 1px solid #f2eaf5; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-hint { margin-top: 5px; color: #b1843e; background: #fff9ed; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-success { margin-top: 10px; color: #3b8a6b; background: #edf6f2; border-radius: 7px; padding: 8px 9px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
+.mine-loading { padding: 20px 0; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; text-align: center; }
+.mine-empty { padding: 28px 10px; text-align: center; }
+.mine-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #f1e9f8; color: #5b2a82; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.mine-empty b { color: #2e1d42; font-size: 11px; }
+.mine-empty p { margin: 5px 0 0; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
+.mine-empty-actions { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
+.mine-empty-actions button { height: 30px; padding: 0 10px; border: 1px solid #eadfef; border-radius: 7px; background: #fff; color: #4b1f6f; font-family: inherit; font-size: 8px; font-weight: 700; cursor: pointer; }
+.mine-claim-group { margin-top: 0; }
+.mine-notice .mine-card-line span { background: #fff9ed; color: #b1843e; }
+
+@media (max-width: 720px) {
+  .mine-body { padding-top: 6px !important; }
+  .mine-title h1 { font-size: 24px; }
+  .mine-profile { padding: 14px; }
+  .mine-stats b { font-size: 17px; }
+  .mine-menu button { font-size: 9.5px; }
+  .mine-card-line b { font-size: 10px; }
+}
+@media (min-width: 900px) {
+  .mine-body { padding-bottom: 26px !important; }
+}
 </style>

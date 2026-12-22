@@ -41,6 +41,7 @@ const last = computed(() => props.index >= props.total - 1)
 .guide-card {
   position: relative !important;
   z-index: 1;
+  background: #fff !important;
   width: 100%;
   max-width: none;
   max-height: calc(100vh - 28px);

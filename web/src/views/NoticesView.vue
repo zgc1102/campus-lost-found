@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, clearApiCache } from '../api'
 import CountUp from '../components/CountUp.vue'
@@ -10,6 +10,7 @@ import NoticeClaimChat from '../components/NoticeClaimChat.vue'
 import NoticeReportChat from '../components/NoticeReportChat.vue'
 import NoticeHelpChat from '../components/NoticeHelpChat.vue'
 import NoticeSystem from '../components/NoticeSystem.vue'
+import { takeReturn } from '../utils/navigation'
 
 const emit = defineEmits(['nav'])
 const items = ref([])
@@ -923,12 +924,17 @@ function fmt(ts) {
   const d = new Date(ts)
   return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
+
+function back() {
+  const target = takeReturn('home')
+  emit('nav', target === 'tag-scan' ? 'home' : target)
+}
 </script>
 
 <template>
   <section v-if="!selected" class="screen active" id="screen-notices">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'home')">‹</div>
+      <div class="back" @click="back">‹</div>
       <div class="t">通知</div>
     </div>
     <div class="notice-tabs">

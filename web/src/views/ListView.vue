@@ -363,6 +363,11 @@ const copy = computed(() => props.type === 'lost'
       warning: '⚠️ 防骗提示：主动联系你并提供“验证码 / 转账 / 付费解锁”的，基本都是骗子。<br>真实认领请当面核对物品细节，平台不会收取任何费用。'
     })
 
+const recentAll = computed(() => items.value
+  .filter((x) => ['approved', 'claimed', 'closed'].includes(x.status))
+  .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+  .slice(0, 3))
+
 const visible = computed(() => {
   const target = props.type === 'lost' ? 'found' : 'lost'
   const q = query.value.trim().toLowerCase()
@@ -504,6 +509,22 @@ function openOldHelp() {
     </div>
 
     <div class="scroll">
+      <section v-if="recentAll.length" class="lv-recent" aria-label="最近动态">
+        <div class="lv-recent-head">
+          <b>最近动态</b>
+          <span>最近发布的寻物 / 招领</span>
+        </div>
+        <div class="lv-recent-rail">
+          <button v-for="it in recentAll" :key="'recent-' + it.id" type="button" class="lv-recent-item" @click="openDetail(it)">
+            <span class="lv-recent-icon">{{ it.type === 'lost' ? '🔎' : '📦' }}</span>
+            <span class="lv-recent-copy">
+              <b>{{ it.title || '未命名物品' }}</b>
+              <i>{{ label(it) }} · {{ it.place || '校园内' }}</i>
+            </span>
+          </button>
+        </div>
+      </section>
+
       <div class="tip-box" v-html="copy.warning"></div>
 
       <button type="button" class="ai-photo-entry" @click="openAiPhoto">
@@ -983,5 +1004,20 @@ function openOldHelp() {
 .load-error b { color:#A33B2E; font-size:12px; }
 .load-error span { color:#9A6B62; font-size:10px; line-height:1.6; }
 .load-error button { margin-top:4px; border:0; border-radius:7px; background:#5B2A91; color:#fff; padding:7px 12px; font-family:inherit; font-size:10px; }
+</style>
+
+<style scoped>
+.lv-recent { margin-bottom: 10px; padding: 10px 10px 8px; border: 1px solid #EEE5F6; border-radius: 12px; background: #fff; }
+.lv-recent-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 7px; }
+.lv-recent-head b { color: #4B2477; font-size: 11px; }
+.lv-recent-head span { color: #A394AD; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.lv-recent-rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.lv-recent-rail::-webkit-scrollbar { display: none; }
+.lv-recent-item { flex: 0 0 auto; min-width: 145px; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #F0E8F6; border-radius: 9px; background: #FBF8FF; text-align: left; cursor: pointer; font-family: inherit; }
+.lv-recent-item:hover { border-color: #DCC8EC; }
+.lv-recent-icon { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 8px; background: #F1E8FA; font-size: 14px; }
+.lv-recent-copy { min-width: 0; display: block; }
+.lv-recent-copy b { display: block; color: #3B2850; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-recent-copy i { display: block; margin-top: 2px; color: #A092AB; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
+import { takeReturn } from '../utils/navigation'
 
 const emit = defineEmits(['nav'])
 const title = ref('')
@@ -175,12 +176,17 @@ function organizePublish() {
   } catch (_) {}
   emit('nav', 'publish')
 }
+
+function back() {
+  const target = takeReturn('home')
+  emit('nav', target === 'tag-scan' ? 'home' : target)
+}
 </script>
 
 <template>
   <section class="screen active" id="screen-radar">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'home')">‹</div>
+      <div class="back" @click="back">‹</div>
       <div class="t">智能寻物雷达</div>
     </div>
 

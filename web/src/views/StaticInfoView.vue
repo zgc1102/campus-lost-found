@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { takeReturn } from '../utils/navigation'
 
 const props = defineProps({ name: { type: String, default: 'about' } })
 const emit = defineEmits(['nav'])
@@ -36,12 +37,17 @@ const pages = {
   }
 }
 const page = computed(() => pages[props.name] || pages.about)
+
+function back() {
+  const target = takeReturn('home')
+  emit('nav', target === 'tag-scan' ? 'home' : target)
+}
 </script>
 
 <template>
   <section class="screen active mem-detail" :id="'screen-' + name">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'home')">‹</div>
+      <div class="back" @click="back">‹</div>
       <div class="t">{{ page.title }}</div>
     </div>
     <div class="scroll">
