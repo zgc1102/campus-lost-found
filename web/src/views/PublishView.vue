@@ -574,7 +574,7 @@ function askDetective() {
 
 <style scoped>
 .photo-picked { position:relative; }
-.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#FBF8FF; border-radius:11px; display:block; }
+.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#FBF8FF; border-radius:14px; display:block; }
 .vision-pill { display:flex; align-items:center; gap:6px; margin-top:7px; padding:7px 9px; border-radius:9px; font-size:10px; line-height:1.5; background:#F4EEFB; color:#5B2A91; }
 .vision-pill i { width:15px; height:15px; flex:0 0 15px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:10px; }
 .vision-pill.busy i { border:2px solid #D8C8EE; border-top-color:#5B2A91; animation:spin 1s linear infinite; }

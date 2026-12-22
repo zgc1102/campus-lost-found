@@ -153,7 +153,7 @@ async function submit() {
         <label>照片（选填）</label>
         <label class="hp-photo" @click.prevent="fileInput && fileInput.click()">点击上传一张照片，方便对方判断</label>
         <input ref="fileInput" type="file" accept="image/*" style="display:none" @change="onPhoto">
-        <img v-if="photo" :src="photo" alt="" style="width:100%;height:180px;object-fit:contain;object-position:center;background:#FBF8FF;border-radius:11px;margin-top:8px" @click="photoOpen = true">
+        <img v-if="photo" :src="photo" alt="" style="width:100%;height:180px;object-fit:contain;object-position:center;background:#FBF8FF;border-radius:14px;margin-top:8px" @click="photoOpen = true">
         <div v-if="photoOpen" class="hp-photo-viewer" @click="photoOpen = false">
           <img :src="photo" alt="查看大图">
           <button type="button" @click.stop="photoOpen = false">✕</button>

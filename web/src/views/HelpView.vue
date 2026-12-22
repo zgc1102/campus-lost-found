@@ -161,7 +161,7 @@ async function submitHelp() {
     <div v-if="selected" class="sheet vue-sheet show help-detail-modal">
       <button type="button" class="sheet-x" aria-label="关闭" @click="selected = null">✕</button>
       <div class="big-thumb" @click="selected.photoUrl && (photoSrc = selected.photoUrl, photoOpen = true)">
-        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:16px;background:#F6F1FB">
+        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:18px;background:#F6F1FB">
         <span v-else>{{ thumb(selected) }}</span>
       </div>
       <div class="sh">{{ selected.title }}</div>

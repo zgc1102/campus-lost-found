@@ -96,8 +96,8 @@ body{
 /* 列表 */
 .item{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:9px;gap:11px;box-shadow:0 6px 20px rgba(29,75,67,.04);}
 .item:active{background:#FAF7FE;}
-.item .thumb{width:78px;height:78px;flex:0 0 78px;border-radius:14px;background:linear-gradient(145deg,#F3ECFA,#EDE4F8)!important;color:var(--primary)!important;border:0;font-size:22px;}
-.item .thumb img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;border-radius:14px;background:#F6F1FB;}
+.item .thumb{width:78px;height:78px;flex:0 0 78px;border-radius:16px;background:linear-gradient(145deg,#F3ECFA,#EDE4F8)!important;color:var(--primary)!important;border:0;font-size:22px;}
+.item .thumb img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;border-radius:16px;background:#F6F1FB;}
 .item .tt{color:var(--ink);font-size:15px;font-weight:600;}
 .item .sum{color:var(--accent);font-size:10.5px;}
 .item .dd{color:var(--sub);font-size:11px;line-height:1.6;}

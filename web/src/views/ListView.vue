@@ -511,12 +511,16 @@ function openOldHelp() {
     <div class="scroll">
       <section v-if="recentAll.length" class="lv-recent" aria-label="最近动态">
         <div class="lv-recent-head">
-          <b>最近动态</b>
-          <span>最近发布的寻物 / 招领</span>
+          <button type="button" class="lv-recent-head-btn" @click="$emit('nav', 'recent')">
+            <b>最近动态</b>
+            <span>最近发布的寻物 / 招领</span>
+          </button>
+          <button type="button" class="lv-recent-more" @click="$emit('nav', 'recent')">最近48小时 →</button>
         </div>
         <div class="lv-recent-rail">
           <button v-for="it in recentAll" :key="'recent-' + it.id" type="button" class="lv-recent-item" @click="openDetail(it)">
-            <span class="lv-recent-icon">{{ it.type === 'lost' ? '🔎' : '📦' }}</span>
+            <span v-if="it.photoUrl" class="lv-recent-photo"><img :src="it.photoUrl" alt="" loading="lazy"></span>
+            <span v-else class="lv-recent-icon">{{ it.type === 'lost' ? '🔎' : '📦' }}</span>
             <span class="lv-recent-copy">
               <b>{{ it.title || '未命名物品' }}</b>
               <i>{{ label(it) }} · {{ it.place || '校园内' }}</i>
@@ -596,7 +600,7 @@ function openOldHelp() {
       <div class="detail-modal-grid">
       <div class="dm-left">
       <div class="big-thumb" :class="{ 'no-photo': !selected.photoUrl }" @click="selected.photoUrl && (photoOpen = true)">
-        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:16px;background:#F6F1FB">
+        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:18px;background:#F6F1FB">
         <span v-else>{{ thumbText(selected) }}</span>
       </div>
       </div>
@@ -1007,17 +1011,21 @@ function openOldHelp() {
 </style>
 
 <style scoped>
-.lv-recent { margin-bottom: 10px; padding: 10px 10px 8px; border: 1px solid #EEE5F6; border-radius: 12px; background: #fff; }
-.lv-recent-head { display: flex; align-items: baseline; gap: 7px; margin-bottom: 7px; }
+.lv-recent { margin-bottom: 10px; padding: 9px 10px 8px; border: 1px solid #EEE5F6; border-radius: 12px; background: #fff; }
+.lv-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 7px; }
+.lv-recent-head-btn { display: flex; align-items: baseline; gap: 7px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; }
 .lv-recent-head b { color: #4B2477; font-size: 11px; }
 .lv-recent-head span { color: #A394AD; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.lv-recent-more { flex: 0 0 auto; border: 0; background: transparent; padding: 0; color: #7A4CA8; font-family: inherit; font-size: 8px; cursor: pointer; }
 .lv-recent-rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .lv-recent-rail::-webkit-scrollbar { display: none; }
-.lv-recent-item { flex: 0 0 auto; min-width: 145px; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #F0E8F6; border-radius: 9px; background: #FBF8FF; text-align: left; cursor: pointer; font-family: inherit; }
+.lv-recent-item { flex: 0 0 auto; min-width: 156px; display: flex; align-items: center; gap: 7px; padding: 6px 7px; border: 1px solid #F0E8F6; border-radius: 10px; background: #FBF8FF; text-align: left; cursor: pointer; font-family: inherit; }
 .lv-recent-item:hover { border-color: #DCC8EC; }
-.lv-recent-icon { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 8px; background: #F1E8FA; font-size: 14px; }
+.lv-recent-photo { width: 40px; height: 40px; flex: 0 0 40px; overflow: hidden; border-radius: 12px; background: #F1E8FA; display: block; }
+.lv-recent-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; background: #F6F1FB; }
+.lv-recent-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 12px; background: #F1E8FA; font-size: 17px; }
 .lv-recent-copy { min-width: 0; display: block; }
-.lv-recent-copy b { display: block; color: #3B2850; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lv-recent-copy i { display: block; margin-top: 2px; color: #A092AB; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-recent-copy b { display: block; color: #3B2850; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-recent-copy i { display: block; margin-top: 3px; color: #A092AB; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7.5px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
