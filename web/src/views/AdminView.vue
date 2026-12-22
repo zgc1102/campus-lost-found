@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
 import LoadingState from '../components/LoadingState.vue'
@@ -847,7 +847,7 @@ function statusClass(s) {
 .ai-meta { font-size: 10.5px; color: #8E7FA3; margin-top: 6px; }
 .ai-desc { font-size: 12px; line-height: 1.7; color: #4E445D; margin-top: 5px; }
 .ai-secret { font-size: 11px; color: #5B2A91; background: #F7F0FF; border-radius: 8px; padding: 7px 9px; margin-top: 7px; }
-.ai-photo { display: block; max-width: 220px; max-height: 220px; border-radius: 10px; margin-top: 9px; border: 1px solid #EDE3F8; object-fit: cover; }
+.ai-photo { display: block; max-width: 220px; max-height: 220px; border-radius: 10px; margin-top: 9px; border: 1px solid #EDE3F8; object-fit: contain; object-position: center; background: #F7F2FC; }
 .ai-phone { display: inline-block; font-size: 11px; color: #2F7D46; background: #E6F4EA; border-radius: 7px; padding: 6px 9px; margin-top: 8px; }
 .ai-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
 .user-row, .ann-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #F0EAF7; }

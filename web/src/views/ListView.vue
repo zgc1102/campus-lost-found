@@ -596,7 +596,7 @@ function openOldHelp() {
       <div class="detail-modal-grid">
       <div class="dm-left">
       <div class="big-thumb" :class="{ 'no-photo': !selected.photoUrl }" @click="selected.photoUrl && (photoOpen = true)">
-        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">
+        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:16px;background:#F6F1FB">
         <span v-else>{{ thumbText(selected) }}</span>
       </div>
       </div>
@@ -927,7 +927,7 @@ function openOldHelp() {
 .own-card-head em { margin-left:auto; font-style:normal; font-size:8px; color:#A18CB6; }
 .own-card-body { display:flex; align-items:flex-start; gap:9px; margin-top:7px; }
 .own-photo { flex:0 0 78px; width:78px; height:78px; padding:0; overflow:hidden; border:1px solid #E7DCF2; border-radius:9px; background:#F6F1FB; color:#9C89B3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family:inherit; cursor:pointer; }
-.own-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.own-photo img { width:100%; height:100%; object-fit:contain; object-position:center; background:#F6F1FB; display:block; }
 .own-photo b { font-size:11px; font-weight:500; color:#9C89B3; }
 .own-photo span { font-size:8px; color:#B4A4C5; }
 .own-card-copy { min-width:0; flex:1; }

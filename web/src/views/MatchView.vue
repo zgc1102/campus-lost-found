@@ -279,7 +279,7 @@ function scoreLevel(n) { return n >= 75 ? '高' : n >= 50 ? '中' : '低' }
 .ri-tag { color:#5B2A91;background:#F1E8FB;border-radius:4px;padding:1px 4px; }
 .ri-tag.found { color:#2F5FA8;background:#EEF4FF; }
 .ri-photo { height:92px;border-radius:9px;background:#F4EEFB;display:flex;align-items:center;justify-content:center;overflow:hidden; }
-.ri-photo img { width:100%;height:100%;object-fit:cover; }
+.ri-photo img { width:100%;height:100%;object-fit:contain;object-position:center;background:#F4EEFB; }
 .ri-photo span { font-size:30px; }
 .report-item h3 { font-size:12px;margin:6px 0 3px;color:#3B1D63; }
 .report-item p { font-size:9.5px;line-height:1.6;color:#6E607F;margin:0 0 4px;max-height:54px;overflow:hidden; }
