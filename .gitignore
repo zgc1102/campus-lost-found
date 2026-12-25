@@ -6,6 +6,7 @@ items.json
 claims.json
 notices.json
 accounts.json
+account_sessions.json
 启动密码.json
 admin.json
 管理员密码.txt

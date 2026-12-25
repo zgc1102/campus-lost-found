@@ -1,9 +1,24 @@
 const API_BASE = '/api'
 const USER_KEY = 'sg:user:v1'
+const ACCOUNT_KEY = 'sg:account:v1'
+const ACCOUNT_TOKEN_KEY = 'sg:account:token:v1'
+const ACCOUNT_PHONE_KEY = 'sg:account:phone'
+
+// 旧版只保存账号 ID，没有服务器会话令牌；升级后强制重新登录。
+try {
+  if (localStorage.getItem(ACCOUNT_KEY) && !localStorage.getItem(ACCOUNT_TOKEN_KEY)) {
+    localStorage.removeItem(ACCOUNT_KEY)
+    localStorage.removeItem(ACCOUNT_PHONE_KEY)
+  }
+} catch (_) {}
+
+function authToken() {
+  try { return localStorage.getItem(ACCOUNT_TOKEN_KEY) || '' } catch (_) { return '' }
+}
 
 function owner() {
-  const account = localStorage.getItem('sg:account:v1')
-  if (account) return account
+  const account = localStorage.getItem(ACCOUNT_KEY)
+  if (account && authToken()) return account
   let id = localStorage.getItem(USER_KEY)
   if (!id) {
     id = 'u_' + Math.random().toString(36).slice(2, 9)
@@ -76,6 +91,7 @@ async function call(path, options = {}) {
   const headers = {
     'Content-Type': 'application/json',
     'X-Owner': owner(),
+    ...(authToken() ? { 'X-Auth-Token': authToken() } : {}),
     ...(options.headers || {})
   }
   const timeout = options.timeout || 20000
@@ -97,6 +113,15 @@ async function call(path, options = {}) {
       body = await res.json()
       if (body && body.error) message = body.error
     } catch (_) {}
+    if (res.status === 401 && authToken()) {
+      try {
+        localStorage.removeItem(ACCOUNT_KEY)
+        localStorage.removeItem(ACCOUNT_TOKEN_KEY)
+        localStorage.removeItem(ACCOUNT_PHONE_KEY)
+      } catch (_) {}
+      clearApiCache()
+      window.dispatchEvent(new Event('sg:auth-expired'))
+    }
     const err = new Error(message)
     err.body = body
     err.status = res.status
@@ -149,6 +174,9 @@ export const api = {
   accountLogin(body) {
     return call('/account/login', { method: 'POST', body: JSON.stringify(body) })
   },
+  accountLogout() {
+    return call('/account/logout', { method: 'POST', body: '{}' })
+  },
   remove(id) {
     return call('/items/' + encodeURIComponent(id), { method: 'DELETE' })
   },
@@ -161,7 +189,7 @@ export const api = {
   async askStream(question, onDelta) {
     const res = await fetch('/api/ask/stream', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Owner': owner() },
+      headers: { 'Content-Type': 'application/json', 'X-Owner': owner(), ...(authToken() ? { 'X-Auth-Token': authToken() } : {}) },
       body: JSON.stringify({ question })
     })
     if (!res.ok) {
@@ -244,11 +272,15 @@ export const api = {
   notices() {
     return cachedGet('/notices', 15000)
   },
-  readNotices() {
-    return call('/notices/read', { method: 'POST', skipCacheClear: true })
+  async readNotices() {
+    const r = await call('/notices/read', { method: 'POST' })
+    clearApiCache()
+    return r
   },
-  readNotice(id) {
-    return call('/notices/' + encodeURIComponent(id) + '/read', { method: 'POST', skipCacheClear: true })
+  async readNotice(id) {
+    const r = await call('/notices/' + encodeURIComponent(id) + '/read', { method: 'POST' })
+    clearApiCache()
+    return r
   },
   noticeContact(id) {
     return call('/notices/' + encodeURIComponent(id) + '/contact', { method: 'POST' })

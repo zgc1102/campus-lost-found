@@ -1,6 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { api } from '../api'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { api, clearApiCache } from '../api'
 import { UI_ICONS } from '../constants/uiIcons'
 
 const emit = defineEmits(['nav', 'publish', 'edit'])
@@ -26,7 +26,19 @@ const accountPhone = ref(localStorage.getItem('sg:account:phone') || '')
 const origin = location.origin
 const myTag = ref(null)
 
-onMounted(() => load())
+function authExpired() {
+  account.value = ''
+  accountPhone.value = ''
+  phone.value = ''
+  password.value = ''
+  authMsg.value = '登录状态已过期，请重新登录'
+  load(true)
+}
+onMounted(() => {
+  window.addEventListener('sg:auth-expired', authExpired)
+  load()
+})
+onUnmounted(() => window.removeEventListener('sg:auth-expired', authExpired))
 async function load(silent = false) {
   if (!silent) loading.value = true
   claimsLoading.value = true
@@ -49,19 +61,25 @@ async function login() {
   authMsg.value = ''
   try {
     const r = await api.accountLogin({ phone: phone.value.trim(), password: password.value })
+    if (!r.token) throw new Error('登录服务正在升级，请刷新页面后重试')
     localStorage.setItem('sg:account:v1', r.accountId)
+    localStorage.setItem('sg:account:token:v1', r.token)
     localStorage.setItem('sg:account:phone', r.phone || phone.value.trim())
     account.value = r.accountId
     accountPhone.value = r.phone || phone.value.trim()
     password.value = ''
+    clearApiCache()
     await load(true)
   } catch (e) {
     authMsg.value = e.message || '登录失败'
   }
 }
-function logout() {
+async function logout() {
+  try { await api.accountLogout() } catch (_) {}
   localStorage.removeItem('sg:account:v1')
+  localStorage.removeItem('sg:account:token:v1')
   localStorage.removeItem('sg:account:phone')
+  clearApiCache()
   account.value = ''
   accountPhone.value = ''
   phone.value = ''
@@ -235,10 +253,10 @@ function openAnnouncements() {
       <div class="mine-title"><h1>我的</h1><p>我的发布 / 认领 / 通知</p></div>
 
       <div v-if="!account" class="mine-login">
-        <div class="mine-login-head"><b>登录后管理你的发布</b><span>第一次输入手机号 + 密码就是注册</span></div>
+        <div class="mine-login-head"><b>登录后管理你的发布</b><span>新手机号首次登录会注册，密码至少 8 位</span></div>
         <div class="mine-login-row">
           <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
-          <input v-model="password" type="password" maxlength="30" placeholder="密码（至少 4 位）" autocomplete="new-password">
+          <input v-model="password" type="password" maxlength="30" placeholder="密码（新账号至少 8 位）" autocomplete="new-password">
         </div>
         <button type="button" class="mine-primary" @click="login">登录 / 注册</button>
         <div v-if="authMsg" class="mine-error">{{ authMsg }}</div>

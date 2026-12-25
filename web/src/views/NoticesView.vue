@@ -210,6 +210,8 @@ async function readAll() {
   unread.value = 0
   try {
     await api.readNotices()
+    clearApiCache()
+    await load(true)
   } catch (e) {
     await load(true)
   }

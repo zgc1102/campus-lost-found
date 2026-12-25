@@ -86,6 +86,12 @@ START_TS = time.time()
 TOKENS = {}          # admin token -> expire ts
 TOKEN_TTL = 8 * 3600
 LOGIN_FAILS = {}     # ip -> [timestamp,...]
+ACCOUNT_LOGIN_FAILS = {}  # ip|phone -> [timestamp,...]
+ACCOUNT_SESSION_TTL = 30 * 24 * 3600
+ACCOUNT_SESSIONS = {}  # sha256(token) -> {"accountId": str, "expiresAt": float}
+ACCOUNT_SESSIONS_LOCK = threading.Lock()
+ACCOUNT_SESSIONS_FILE = os.path.join(BASE_DIR, "account_sessions.json")
+ACCOUNT_SESSIONS_LOADED = False
 
 PUBLIC_STATUS = ("approved", "claimed", "closed")
 ALLOWED_STATUS = ("pending", "approved", "rejected", "claimed", "closed", "removed", "hidden")
@@ -309,6 +315,79 @@ def load_accounts():
 
 def save_accounts(accs):
     _save_json(ACCOUNTS_FILE, accs)
+
+
+def _session_key(token):
+    return hashlib.sha256(str(token or "").encode("utf-8")).hexdigest()
+
+
+def _ensure_account_sessions_locked():
+    global ACCOUNT_SESSIONS_LOADED, ACCOUNT_SESSIONS
+    if ACCOUNT_SESSIONS_LOADED:
+        return
+    ACCOUNT_SESSIONS_LOADED = True
+    try:
+        if os.path.isfile(ACCOUNT_SESSIONS_FILE):
+            with open(ACCOUNT_SESSIONS_FILE, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                now = time.time()
+                ACCOUNT_SESSIONS = {
+                    k: v for k, v in raw.items()
+                    if isinstance(v, dict) and float(v.get("expiresAt") or 0) > now
+                }
+    except Exception:
+        ACCOUNT_SESSIONS = {}
+
+
+def _save_account_sessions_locked():
+    try:
+        with open(ACCOUNT_SESSIONS_FILE + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(ACCOUNT_SESSIONS, f, ensure_ascii=False, indent=1)
+        os.replace(ACCOUNT_SESSIONS_FILE + ".tmp", ACCOUNT_SESSIONS_FILE)
+        try:
+            os.chmod(ACCOUNT_SESSIONS_FILE, 0o600)
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+
+def create_account_session(account_id):
+    token = (uuid.uuid4().hex + uuid.uuid4().hex)
+    with ACCOUNT_SESSIONS_LOCK:
+        _ensure_account_sessions_locked()
+        now = time.time()
+        ACCOUNT_SESSIONS[_session_key(token)] = {
+            "accountId": account_id,
+            "expiresAt": now + ACCOUNT_SESSION_TTL,
+        }
+        _save_account_sessions_locked()
+    return token
+
+
+def account_session_owner(token):
+    if not token:
+        return ""
+    with ACCOUNT_SESSIONS_LOCK:
+        _ensure_account_sessions_locked()
+        item = ACCOUNT_SESSIONS.get(_session_key(token))
+        if not item:
+            return ""
+        if float(item.get("expiresAt") or 0) <= time.time():
+            ACCOUNT_SESSIONS.pop(_session_key(token), None)
+            _save_account_sessions_locked()
+            return ""
+        return str(item.get("accountId") or "")
+
+
+def revoke_account_session(token):
+    if not token:
+        return
+    with ACCOUNT_SESSIONS_LOCK:
+        _ensure_account_sessions_locked()
+        if ACCOUNT_SESSIONS.pop(_session_key(token), None) is not None:
+            _save_account_sessions_locked()
 
 
 def load_claims():
@@ -2519,10 +2598,21 @@ class Handler(BaseHTTPRequestHandler):
             return {}
 
     def _owner(self):
-        return (self.headers.get("X-Owner") or "").strip()[:64]
+        token = (self.headers.get("X-Auth-Token") or "").strip()
+        if token:
+            return account_session_owner(token)
+        legacy = (self.headers.get("X-Owner") or "").strip()[:64]
+        # 账号身份必须由服务器签发的会话令牌证明，不能再拿账号 ID 冒充。
+        if legacy.startswith("acc_"):
+            return ""
+        return legacy
 
     def _client_ip(self):
-        # Cloudflare/Nginx 会把真实来源放在第一个值；直连时退回 remote addr。
+        # 新服务由本机 Nginx 直连，X-Real-IP 是真实来源；旧版 Cloudflare 环境优先 CF-Connecting-IP。
+        for name in ("CF-Connecting-IP", "X-Real-IP"):
+            value = (self.headers.get(name) or "").strip()
+            if value:
+                return value[:80]
         fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
         return (fwd or getattr(self, "client_address", ("", 0))[0] or "unknown")[:80]
 
@@ -3860,13 +3950,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "请用 11 位手机号注册/登录"}, 400)
             if len(phone) < 5:
                 return self._json({"error": "请输入手机号"}, 400)
-            if len(pwd) < 4:
-                return self._json({"error": "密码至少 4 位"}, 400)
+            if not pwd:
+                return self._json({"error": "请输入密码"}, 400)
+            _ip = self._client_ip()
+            _fail_key = _ip + "|" + phone
+            _now = time.time()
+            _fails = [x for x in ACCOUNT_LOGIN_FAILS.get(_fail_key, []) if _now - x < 900]
+            if len(_fails) >= 8:
+                return self._json({"error": "登录尝试过多，请 15 分钟后再试"}, 429)
             with LOCK:
                 accs = load_accounts()
                 acc = next((a for a in accs if a.get("phone") == phone), None)
                 created = False
                 if not acc:
+                    if len(pwd) < 8:
+                        return self._json({"error": "新账号密码至少 8 位"}, 400)
                     salt = uuid.uuid4().hex[:16]
                     acc = {"id": "acc_" + uuid.uuid4().hex[:10], "phone": phone,
                            "salt": salt,
@@ -3881,6 +3979,7 @@ class Handler(BaseHTTPRequestHandler):
                         return self._json({"error": "账号已被停用，请联系管理员"}, 403)
                     if hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
                                            (acc.get("salt") or "").encode("utf-8"), 120000).hex() != acc.get("hash"):
+                        ACCOUNT_LOGIN_FAILS[_fail_key] = (_fails + [_now])[-8:]
                         return self._json({"error": "密码不对"}, 401)
                 acc["lastLoginAt"] = now_ms()
                 save_accounts(accs)
@@ -3889,10 +3988,9 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 items = load_items()
                 for x in items:
-                    _ph = re.sub(r"\D", "", str((x.get("contact") or {}).get("phone") or ""))
                     _owned_by_device = (guest_owner and not guest_owner.startswith("acc_")
                                         and x.get("ownerToken") == guest_owner)
-                    if ((_ph == phone or _owned_by_device) and x.get("ownerToken") != acc["id"]):
+                    if (_owned_by_device and x.get("ownerToken") != acc["id"]):
                         x["ownerToken"] = acc["id"]
                         x["ownerId"] = acc["id"]
                         x["updatedAt"] = now_ms()
@@ -3903,48 +4001,23 @@ class Handler(BaseHTTPRequestHandler):
                 tags = load_tags()
                 tag_changed = False
                 for t in tags:
-                    _tph = re.sub(r"\D", "", str(t.get("phone") or ""))
                     _owned_by_device = (guest_owner and not guest_owner.startswith("acc_")
                                         and t.get("owner") == guest_owner)
-                    if ((_tph == phone or _owned_by_device) and t.get("owner") != acc["id"]):
+                    if (_owned_by_device and t.get("owner") != acc["id"]):
                         t["owner"] = acc["id"]
                         t["updatedAt"] = now_ms()
                         tag_changed = True
                 if tag_changed:
                     save_tags(tags)
+            ACCOUNT_LOGIN_FAILS.pop(_fail_key, None)
+            token = create_account_session(acc["id"])
             return self._json({"ok": True, "accountId": acc["id"], "phone": phone,
-                               "created": created, "adopted": adopted})
+                               "token": token, "created": created, "adopted": adopted})
 
-        if path == "/api/recover":
-            owner = self._owner()
-            if not owner:
-                return self._json({"error": "缺少设备标识"}, 400)
-            body = self._read_body()
-            phone = re.sub(r"\D", "", str(body.get("phone") or ""))
-            if len(phone) < 5:
-                return self._json({"error": "请输入发布时留的手机号"}, 400)
-            confirm = bool(body.get("confirm"))
-            with LOCK:
-                items = load_items()
-                hits = [x for x in items
-                        if re.sub(r"\D", "", str((x.get("contact") or {}).get("phone") or "")) == phone]
-            if not hits:
-                return self._json({"ok": True, "count": 0, "titles": []})
-            if not confirm:
-                return self._json({"ok": True, "count": len(hits),
-                                   "titles": [x.get("title") or "" for x in hits][:10]})
-            with LOCK:
-                items = load_items()
-                n = 0
-                for x in items:
-                    if (re.sub(r"\D", "", str((x.get("contact") or {}).get("phone") or "")) == phone
-                            and x.get("ownerToken") != owner):
-                        x["ownerToken"] = owner
-                        x["ownerId"] = owner
-                        x["updatedAt"] = now_ms()
-                        n += 1
-                save_items(items)
-            return self._json({"ok": True, "count": n})
+        if path == "/api/account/logout":
+            token = (self.headers.get("X-Auth-Token") or "").strip()
+            revoke_account_session(token)
+            return self._json({"ok": True})
 
 
         if path == "/api/login":
