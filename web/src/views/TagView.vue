@@ -15,10 +15,7 @@ const error = ref('')
 const lookup = ref('')
 const tagLoading = ref(true)
 const tagError = ref('')
-const myOpen = ref(false)
 const myTags = ref([])
-const myLoading = ref(false)
-const myError = ref('')
 
 async function generate() {
   error.value = ''
@@ -60,45 +57,12 @@ async function cancelTag(tag) {
   if (!confirm('确定注销「' + (target.code || '') + '」这枚拾光码？注销后别人扫码会显示「此码已注销」，无法再给你发消息。')) return
   try {
     await api.deleteTag(target.code)
-    const remain = myTags.value.filter((x) => x.code !== target.code)
-    myTags.value = remain
-    if (result.value && result.value.code === target.code) {
-      result.value = remain[0] || null
-      if (result.value) {
-        item.value = result.value.itemName || ''
-        mode.value = result.value.mode || 'notify'
-      }
-    }
+    myTags.value = myTags.value.filter((x) => x.code !== target.code)
+    if (result.value && result.value.code === target.code) result.value = null
     error.value = ''
   } catch (e) {
     error.value = e.message || '注销失败'
   }
-}
-
-async function openMyTags() {
-  myOpen.value = true
-  myLoading.value = true
-  myError.value = ''
-  try {
-    const list = await api.myTags()
-    myTags.value = Array.isArray(list) ? list : []
-    if (result.value && !myTags.value.some((x) => x.code === result.value.code)) {
-      result.value = myTags.value[0] || null
-    }
-  } catch (e) {
-    myError.value = e.message || '读取我的拾光码失败'
-  } finally {
-    myLoading.value = false
-  }
-}
-
-async function selectMyTag(tag) {
-  result.value = tag
-  item.value = tag.itemName || ''
-  mode.value = tag.mode || 'notify'
-  myOpen.value = false
-  await nextTick()
-  document.getElementById('tagResult')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
 function openLookup() {
@@ -113,10 +77,17 @@ async function loadMyTag() {
   try {
     const list = await api.myTags()
     myTags.value = Array.isArray(list) ? list : []
-    if (myTags.value.length) {
-      result.value = myTags.value[0]
-      item.value = myTags.value[0].itemName || ''
-      mode.value = myTags.value[0].mode || 'notify'
+    const focus = sessionStorage.getItem('sg:tagFocus')
+    if (focus) {
+      sessionStorage.removeItem('sg:tagFocus')
+      const hit = myTags.value.find((x) => x.code === focus)
+      if (hit) {
+        result.value = hit
+        item.value = hit.itemName || ''
+        mode.value = hit.mode || 'notify'
+        await nextTick()
+        document.getElementById('tagResult')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
     }
   } catch (e) { tagError.value = e.message || '拾光码加载失败' } finally { tagLoading.value = false }
 }
@@ -147,7 +118,7 @@ function back() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <b class="tag-page-title">拾光码</b>
-      <button type="button" class="tag-history" @click="openMyTags">我的拾光码</button>
+      <button type="button" class="tag-history" @click="$emit('nav', 'mytags')">我的拾光码</button>
     </header>
 
     <div class="scroll tag-body">
@@ -156,7 +127,7 @@ function back() {
       </div>
       <div v-if="tagLoading" class="tag-status">正在读取我的拾光码…</div>
       <div v-else-if="tagError" class="tag-status" @click="loadMyTag">拾光码加载失败，点此重试</div>
-      <div v-else-if="!result" class="tag-status">当前没有有效拾光码，填完下面信息即可生成。</div>
+      <div v-else-if="!myTags.length" class="tag-status">当前没有有效拾光码，填完下面信息即可生成。</div>
       <div class="tag-lookup">
         <input v-model="lookup" maxlength="60" placeholder="扫不出来？输入拾光码，如 SGBEA45A">
         <button type="button" @click="openLookup">查询</button>
@@ -199,32 +170,6 @@ function back() {
       </div>
     </div>
 
-    <div v-if="myOpen" class="tag-mine-mask" @click.self="myOpen = false">
-      <div class="tag-mine-sheet">
-        <div class="tag-mine-head">
-          <div><b>我的拾光码</b><span>共 {{ myTags.length }} 个</span></div>
-          <button type="button" aria-label="关闭" @click="myOpen = false">✕</button>
-        </div>
-        <div v-if="myLoading" class="tag-mine-empty">正在读取我的拾光码…</div>
-        <div v-else-if="myError" class="tag-mine-empty">{{ myError }}</div>
-        <div v-else-if="!myTags.length" class="tag-mine-empty">
-          <b>还没有拾光码</b>
-          <span>关闭这个窗口，填写信息生成第一个。</span>
-        </div>
-        <div v-else class="tag-mine-list">
-          <article v-for="tag in myTags" :key="tag.code" class="tag-mine-item" :class="{ on: result && result.code === tag.code }">
-            <button type="button" class="tag-mine-main" @click="selectMyTag(tag)">
-              <span class="tag-mine-qr"><img v-if="tag.qrData" :src="tag.qrData" alt=""></span>
-              <span class="tag-mine-copy">
-                <b>{{ tag.itemName || '我的物品' }}</b>
-                <i>SG · {{ tag.code }} · {{ tag.createdAt ? new Date(tag.createdAt).toLocaleDateString('zh-CN') : '刚刚' }}</i>
-              </span>
-            </button>
-            <button type="button" class="tag-mine-del" @click.stop="cancelTag(tag)">注销</button>
-          </article>
-        </div>
-      </div>
-    </div>
   </section>
 </template>
 
@@ -442,6 +387,8 @@ function back() {
 #screen-tag > .tag-top { background:linear-gradient(135deg,#3B1D63,#5A2A8C 65%,#7A3CB0) !important; color:#fff !important; border-bottom:1px solid rgba(200,169,106,.35); }
 #screen-tag .tag-page-title { color:#fff !important; }
 #screen-tag .tag-back, #screen-tag .tag-history { color:#fff !important; background:rgba(255,255,255,.08) !important; border:1px solid rgba(255,255,255,.4) !important; }
+#app #screen-tag .tag-result img.tag-qr-img { width:160px !important; height:160px !important; display:block !important; margin:2px auto 8px !important; border-radius:12px !important; object-fit:contain !important; }
+@media (max-width: 420px) { #app #screen-tag .tag-result img.tag-qr-img { width:146px !important; height:146px !important; } }
 .tag-qr-img { animation: qrReveal .78s cubic-bezier(.2,.8,.2,1) both; }
 .qr-frame { animation: qrReveal .78s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes qrReveal {

@@ -8,6 +8,7 @@ import PublishView from './views/PublishView.vue'
 import RadarView from './views/RadarView.vue'
 import MatchView from './views/MatchView.vue'
 import TagView from './views/TagView.vue'
+import MyTagsView from './views/MyTagsView.vue'
 import TagScanView from './views/TagScanView.vue'
 import MineView from './views/MineView.vue'
 import MyPostsView from './views/MyPostsView.vue'
@@ -35,7 +36,7 @@ const params = new URLSearchParams(location.search)
 const initial = params.get('view')
 const tagCode = ref(params.get('tag') || params.get('code') || '')
 const isAdmin = location.pathname.replace(/\/+$/, '') === '/admin'
-const initialView = isAdmin ? 'admin' : (tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mine', 'myposts', 'myclaims', 'recent', 'guide', 'map', 'ask', 'notices', 'announcements', 'info', 'search', 'admin', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home')
+const initialView = isAdmin ? 'admin' : (tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mytags', 'mine', 'myposts', 'myclaims', 'recent', 'guide', 'map', 'ask', 'notices', 'announcements', 'info', 'search', 'admin', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home')
 const view = ref(initialView)
 const publishType = ref(params.get('type') || 'lost')
 const helpCat = ref(params.get('cat') || 'help_borrow')
@@ -79,7 +80,7 @@ function go(target, arg) {
     history.pushState({}, '', location.pathname + '?view=' + (target === 'detective' ? 'radar' : target))
     return
   }
-  if (target === 'guide' || target === 'map' || target === 'ask' || target === 'notices' || target === 'announcements' || target === 'myposts' || target === 'myclaims' || target === 'recent' || target === 'search' || target === 'success' || target === 'memorial' || target === 'faq' || target === 'phones') {
+  if (target === 'guide' || target === 'map' || target === 'ask' || target === 'notices' || target === 'announcements' || target === 'myposts' || target === 'myclaims' || target === 'mytags' || target === 'recent' || target === 'search' || target === 'success' || target === 'memorial' || target === 'faq' || target === 'phones') {
     view.value = target
     history.pushState({}, '', location.pathname + '?view=' + target)
     return
@@ -93,7 +94,7 @@ const viewKey = computed(() => [view.value, publishType.value, helpCat.value, ed
 function syncFromUrl() {
   const p = new URLSearchParams(location.search)
   const v = p.get('view')
-  const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','myposts','myclaims','recent','guide','map','ask','notices','announcements','info','search','legacy','success','lend','borrow','memorial','faq','phones']
+  const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','myposts','myclaims','mytags','recent','guide','map','ask','notices','announcements','info','search','legacy','success','lend','borrow','memorial','faq','phones']
   tagCode.value = p.get('tag') || p.get('code') || ''
   if (tagCode.value) { view.value = 'tag-scan'; return }
   publishType.value = p.get('type') || 'lost'
@@ -181,6 +182,7 @@ function editItem(item) {
     <MatchView v-else-if="view === 'match'" @nav="go" />
     <TagScanView v-else-if="view === 'tag-scan'" :code="tagCode" @nav="go" />
     <TagView v-else-if="view === 'tag'" @nav="go" />
+    <MyTagsView v-else-if="view === 'mytags'" @nav="go" />
     <MineView v-else-if="view === 'mine'" @nav="go" @publish="publish" @edit="editItem" />
     <MyPostsView v-else-if="view === 'myposts'" @nav="go" @publish="publish" @edit="editItem" />
     <MyClaimsView v-else-if="view === 'myclaims'" @nav="go" />
