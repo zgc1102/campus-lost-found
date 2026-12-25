@@ -32,7 +32,7 @@ import InfoView from './views/InfoView.vue'
 import AdminView from './views/AdminView.vue'
 import BottomNav from './components/BottomNav.vue'
 import SpotlightGuide from './components/guide/SpotlightGuide.vue'
-import { rememberReturn } from './utils/navigation'
+import { readRouteStack, writeRouteStack, viewFromRouteKey } from './utils/navigation'
 
 const params = new URLSearchParams(location.search)
 const initial = params.get('view')
@@ -47,63 +47,130 @@ const editingItem = ref(null)
 const infoKey = ref(params.get('info') || 'about')
 const legacyName = ref(params.get('screen') || 'about')
 
+function routeKeyFor(target, arg) {
+  if (target === 'help') return 'help|' + (arg || helpCat.value || 'help_borrow')
+  if (target === 'info') return 'info|' + (arg || 'about')
+  if (target === 'legacy') return 'legacy|' + (arg || 'about')
+  if (target === 'publish') return 'publish|' + (arg === 'help' ? 'help' : 'lost')
+  if (target === 'tagshow') return 'tagshow|' + (sessionStorage.getItem('sg:tagShowCode') || '')
+  if (target === 'tagnotify') return 'tagnotify|' + (sessionStorage.getItem('sg:tagNotifyCode') || '')
+  return target === 'detective' ? 'radar' : target
+}
+
+function currentRouteKey() {
+  if (view.value === 'help') return 'help|' + (helpCat.value || 'help_borrow')
+  if (view.value === 'info') return 'info|' + (infoKey.value || 'about')
+  if (view.value === 'legacy') return 'legacy|' + (legacyName.value || 'about')
+  if (view.value === 'publish') return 'publish|' + (publishType.value || 'lost')
+  if (view.value === 'help-publish') return 'publish|help'
+  if (view.value === 'tagshow') return 'tagshow|' + (sessionStorage.getItem('sg:tagShowCode') || '')
+  if (view.value === 'tagnotify') return 'tagnotify|' + (sessionStorage.getItem('sg:tagNotifyCode') || '')
+  return view.value
+}
+
+// 初始导航栈：同一标签页刷新时恢复；新打开时从当前页开始。
+const initialHistoryStack = history.state && Array.isArray(history.state.sgStack)
+  ? history.state.sgStack
+  : []
+if (initialHistoryStack.length && viewFromRouteKey(initialHistoryStack[initialHistoryStack.length - 1]) === view.value) {
+  writeRouteStack(initialHistoryStack)
+} else {
+  const initialKey = currentRouteKey()
+  writeRouteStack([initialKey])
+  history.replaceState({ sgStack: [initialKey] }, '', location.href)
+}
+
+function pushRoute(key, url) {
+  const stack = readRouteStack()
+  if (!stack.length) stack.push('home')
+  if (stack[stack.length - 1] !== key) stack.push(key)
+  writeRouteStack(stack)
+  history.pushState({ sgStack: stack.slice() }, '', url)
+}
+
+// 目标已经在栈里时，直接退回那一层；不重复压入相同页面。
+function goExistingRoute(key) {
+  const stack = readRouteStack()
+  if (!stack.length) return false
+  const cur = stack[stack.length - 1]
+  if (cur === key) return true
+  const idx = stack.lastIndexOf(key)
+  if (idx >= 0) {
+    const delta = stack.length - 1 - idx
+    if (delta > 0) history.go(-delta)
+    return true
+  }
+  return false
+}
+
 function go(target, arg) {
-  rememberReturn(view.value)
+  if (target === 'publish') {
+    publish(arg === 'help' ? 'help' : 'lost')
+    return
+  }
+  const key = routeKeyFor(target, arg)
+  if (goExistingRoute(key)) return
   if (target === 'home') {
     tagCode.value = ''
     view.value = 'home'
-    history.pushState({}, '', location.pathname)
+    pushRoute('home', location.pathname)
     return
   }
   if (target === 'legacy') {
     legacyName.value = arg || 'about'
     view.value = 'legacy'
-    history.pushState({}, '', location.pathname + '?view=legacy&screen=' + legacyName.value)
+    pushRoute(key, location.pathname + '?view=legacy&screen=' + legacyName.value)
     return
   }
   if (target === 'info') {
     infoKey.value = arg || 'about'
     view.value = 'info'
-    history.pushState({}, '', location.pathname + '?view=info&info=' + infoKey.value)
-    return
-  }
-  if (target === 'publish') {
-    publish(arg === 'help' ? 'help' : 'lost')
+    pushRoute(key, location.pathname + '?view=info&info=' + infoKey.value)
     return
   }
   if (target === 'lost' || target === 'found' || target === 'help' || target === 'lend' || target === 'borrow') {
     if (target === 'help' && arg) helpCat.value = arg
     view.value = target
-    history.pushState({}, '', location.pathname + '?view=' + target + (target === 'help' ? '&cat=' + helpCat.value : ''))
+    pushRoute(key, location.pathname + '?view=' + target + (target === 'help' ? '&cat=' + helpCat.value : ''))
     return
   }
   if (target === 'mine' || target === 'tag' || target === 'radar' || target === 'detective') {
     view.value = target === 'detective' ? 'radar' : target
-    history.pushState({}, '', location.pathname + '?view=' + (target === 'detective' ? 'radar' : target))
+    pushRoute(key, location.pathname + '?view=' + (target === 'detective' ? 'radar' : target))
     return
   }
   if (target === 'guide' || target === 'map' || target === 'ask' || target === 'notices' || target === 'announcements' || target === 'myposts' || target === 'myclaims' || target === 'mytags' || target === 'tagshow' || target === 'tagnotify' || target === 'recent' || target === 'search' || target === 'success' || target === 'memorial' || target === 'faq' || target === 'phones') {
     view.value = target
-    history.pushState({}, '', location.pathname + '?view=' + target)
+    pushRoute(key, location.pathname + '?view=' + target)
     return
   }
   view.value = 'home'
-  history.pushState({}, '', location.pathname)
+  pushRoute('home', location.pathname)
 }
 
 const viewKey = computed(() => [view.value, publishType.value, helpCat.value, editingItem.value?.id || '', infoKey.value, legacyName.value, tagCode.value].join('|'))
 
-function syncFromUrl() {
+function syncFromUrl(event) {
   const p = new URLSearchParams(location.search)
   const v = p.get('view')
   const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','myposts','myclaims','mytags','tagshow','tagnotify','recent','guide','map','ask','notices','announcements','info','search','legacy','success','lend','borrow','memorial','faq','phones']
   tagCode.value = p.get('tag') || p.get('code') || ''
-  if (tagCode.value) { view.value = 'tag-scan'; return }
   publishType.value = p.get('type') || 'lost'
   helpCat.value = p.get('cat') || 'help_borrow'
   infoKey.value = p.get('info') || 'about'
   legacyName.value = p.get('screen') || 'about'
-  view.value = allowed.includes(v) ? v : 'home'
+  if (tagCode.value) view.value = 'tag-scan'
+  else view.value = allowed.includes(v) ? v : 'home'
+  const stateStack = event && event.state && Array.isArray(event.state.sgStack) ? event.state.sgStack : []
+  if (stateStack.length) {
+    writeRouteStack(stateStack)
+  } else {
+    const stack = readRouteStack()
+    const current = currentRouteKey()
+    const idx = stack.lastIndexOf(current)
+    if (idx >= 0) writeRouteStack(stack.slice(0, idx + 1))
+    else writeRouteStack([current])
+  }
 }
 
 function goBack() {
@@ -133,32 +200,37 @@ onMounted(() => window.addEventListener('popstate', syncFromUrl))
 onUnmounted(() => window.removeEventListener('popstate', syncFromUrl))
 
 function publish(type, cat) {
+  const isHelp = type === 'help'
+  const key = 'publish|' + (isHelp ? 'help' : (type === 'found' ? 'found' : 'lost'))
+  if (goExistingRoute(key)) return
   editingItem.value = null
-  if (type === 'help') {
+  if (isHelp) {
     publishType.value = 'help'
     helpPublishCat.value = cat || 'help_borrow'
     view.value = 'help-publish'
-    history.pushState({}, '', location.pathname + '?view=help-publish')
+    pushRoute(key, location.pathname + '?view=help-publish')
     return
   }
   publishType.value = type
   helpCat.value = cat || helpCat.value
   view.value = 'publish'
-  history.pushState({}, '', location.pathname + '?view=publish&type=' + encodeURIComponent(type))
+  pushRoute(key, location.pathname + '?view=publish&type=' + encodeURIComponent(type))
 }
 
 function editItem(item) {
+  const key = 'publish|edit|' + (item.id || '')
+  if (goExistingRoute(key)) return
   editingItem.value = item
   if (item.type === 'help') {
     publishType.value = 'help'
     helpPublishCat.value = item.cat || item.helpCat || 'help_borrow'
     view.value = 'help-publish'
-    history.pushState({}, '', location.pathname + '?view=help-publish&cat=' + helpPublishCat.value)
+    pushRoute(key, location.pathname + '?view=help-publish&cat=' + helpPublishCat.value)
     return
   }
   publishType.value = item.type === 'found' ? 'found' : 'lost'
   view.value = 'publish'
-  history.pushState({}, '', location.pathname + '?view=publish&type=' + publishType.value)
+  pushRoute(key, location.pathname + '?view=publish&type=' + publishType.value)
 }
 </script>
 

@@ -94,8 +94,11 @@ function qrError() {
 }
 
 function back() {
-  const target = takeReturn('home')
-  emit('nav', target === 'tag-scan' ? 'home' : target)
+  let target = takeReturn('home')
+  // 拾光码的子页面不应该成为停留拾光码页时的一层返回目标，
+  // 否则在“我的拾光码 / 查看二维码”之间会形成循环。
+  if (target === 'tag-scan' || target === 'mytags' || target === 'tagshow' || target === 'tagnotify') target = 'home'
+  emit('nav', target)
 }
 </script>
 
