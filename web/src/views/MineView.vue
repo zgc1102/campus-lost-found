@@ -399,6 +399,15 @@ function openAnnouncements() {
       <div class="mine-title"><h1>我的</h1><p>我的发布 / 认领 / 通知</p></div>
 
       <div v-if="!account" class="mine-login">
+        <div class="mine-sms-warn">
+          <b>短信显示“恒创联众”是正常的</b>
+          <ul>
+            <li>验证码短信由阿里云号码认证服务发送；个人站点无法自定义短信签名，所以显示平台签名，不是“拾光里”。</li>
+            <li>这不是诈骗，也不是账号被盗。短信只包含验证码和 5 分钟有效期，不含密码、物品信息或账号资料。</li>
+            <li>我们只用手机号做账号验证，不会用于营销，也不会提供给无关第三方。</li>
+            <li>没收到请先检查垃圾短信/拦截短信，60 秒后可重发；没操作却收到验证码，请不要把验证码告诉任何人。</li>
+          </ul>
+        </div>
         <template v-if="authMode === 'login'">
           <div class="mine-login-head"><b>登录后管理你的发布</b><span>使用手机号和密码登录</span></div>
           <div class="mine-login-row">
@@ -455,7 +464,7 @@ function openAnnouncements() {
         </template>
 
         <div v-if="authMsg" :class="authOk ? 'mine-auth-ok' : 'mine-error'">{{ authMsg }}</div>
-        <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。验证码短信发送方由阿里云认证服务提供。</p>
+        <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。</p>
       </div>
 
       <template v-else>
@@ -571,6 +580,10 @@ function openAnnouncements() {
 .mine-title p { margin: 4px 0 0; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 
 .mine-login { margin-top: 13px; border-radius: 16px; background: #fff; border: 1px solid #f2eaf5; padding: 16px; box-shadow: 0 10px 24px rgba(58,31,86,.05); }
+.mine-sms-warn { margin: -2px 0 13px; padding: 10px 11px; border-radius: 11px; background: #f8f2fe; border: 1px solid #e7d9f6; }
+.mine-sms-warn b { display: block; color: #4c2470; font-size: 10px; }
+.mine-sms-warn ul { margin: 5px 0 0; padding-left: 14px; }
+.mine-sms-warn li { margin: 3px 0; color: #72598a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.55; }
 .mine-login-head b { display: block; color: #2e1d42; font-size: 14px; }
 .mine-login-head span { display: block; margin-top: 4px; color: #9b8aa9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
 .mine-login-row { display: flex; gap: 7px; margin-top: 13px; }

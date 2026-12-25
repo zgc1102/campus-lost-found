@@ -4150,7 +4150,8 @@ class Handler(BaseHTTPRequestHandler):
                 code = str(result.get("providerCode") or "")
                 status = 403 if "Permission" in code or code == "CONFIG" else 502
                 return self._json({"error": _sms_provider_message(result)}, status)
-            return self._json({"ok": True, "message": "验证码已发送，5分钟内有效"})
+            _sign = (os.environ.get("ALIYUN_DYPNS_SIGN_NAME") or "恒创联众").strip()
+            return self._json({"ok": True, "message": f"验证码已发送（发送方显示：{_sign}），5分钟内有效"})
 
         if path == "/api/account/register":
             body = self._read_body()
