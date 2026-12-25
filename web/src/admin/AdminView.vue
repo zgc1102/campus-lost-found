@@ -613,9 +613,6 @@ function statusClass(s) {
             <template v-else>暂未启用智能审核</template>
           </div>
 
-          <div class="admin-tabs">
-            <button v-for="[id, name] in tabs" :key="id" type="button" :class="{ on: tab === id }" @click="selectTab(id)">{{ name }}<span v-if="id === 'reports'" class="tab-count">{{ reportTotal }}</span></button>
-          </div>
           <AdminLoading v-if="tabLoading" :text="loadingPhrase" />
 
           <details v-if="tab === 'reports'" class="panel">
@@ -911,9 +908,6 @@ function statusClass(s) {
 .ov-item { background: #fff; border: 1px solid #E9DFF5; border-radius: 13px; padding: 12px 14px; }
 .ov-item b { display: block; font-size: 22px; color: #5B2A91; line-height: 1.1; }
 .ov-item span { display: block; font-size: 10px; color: #8E7FA3; margin-top: 4px; }
-.admin-tabs { display: flex; gap: 4px; background: #fff; border: 1px solid #E9DFF5; border-radius: 12px; padding: 4px; margin-bottom: 14px; overflow-x: auto; }
-.admin-tabs button { flex: 1; white-space: nowrap; border: 0; background: transparent; border-radius: 8px; padding: 9px 8px; font-family: inherit; font-size: 11.5px; color: #7A6C8E; cursor: pointer; }
-.admin-tabs button.on { background: #5B2A91; color: #fff; font-weight: 600; }
 .panel { background: #fff; border: 1px solid #E9DFF5; border-radius: 15px; padding: 18px; }
 .panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .panel h3 { margin: 0 0 12px; font-size: 14px; }
@@ -985,8 +979,6 @@ textarea.field { min-height: 78px; resize: vertical; }
   .header-actions button { width: 100%; padding: 7px 4px; }
   .overview-strip { grid-template-columns: repeat(3, 1fr); }
   .panel-grid { grid-template-columns: 1fr; }
-  .admin-tabs { flex-wrap: nowrap; }
-  .admin-tabs button { flex: 0 0 auto; }
   .form-grid { grid-template-columns: 1fr; }
   .admin-main { padding: 14px 0 40px; }
 }
@@ -1091,7 +1083,6 @@ details[open] > .panel-summary::before { content:'▾'; }
 .photo-frame .ai-photo { margin-top:0; max-width:100%; max-height:220px; border:0; border-radius:0; opacity:0; transition:opacity .2s; }
 .photo-frame .ai-photo.photo-ready { opacity:1; }
 .photo-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8E7FA3; background:#F7F2FC; }
-.tab-count { display:inline-block; min-width:16px; margin-left:4px; padding:0 4px; border-radius:8px; background:#5B2A91; color:#fff; font-size:9px; line-height:15px; text-align:center; }
 .pager { display:flex; align-items:center; justify-content:center; gap:12px; padding:14px 0 4px; color:#7A6A8D; font-size:11px; }
 .pager button { min-width:70px; }
 </style>
