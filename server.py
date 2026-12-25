@@ -1507,7 +1507,7 @@ def _can_reveal_phone(item, claim, owner, all_items):
 def public_item(it, owner=None):
     """用户端能看到的内容：不含核验特征、发布者令牌，电话脱敏"""
     out = {k: v for k, v in it.items()
-           if k not in ("secret", "ownerToken", "ownerId")}
+           if k not in ("secret", "ownerToken", "ownerId", "statusBeforeBan")}
     phone = str((it.get("contact") or {}).get("phone") or "")
     if phone:
         out["contact"] = {"phone": re.sub(r"(\d{3})\d{4}(\d{4})", r"\1****\2", phone)}
@@ -2648,13 +2648,11 @@ class Handler(BaseHTTPRequestHandler):
         return legacy
 
     def _client_ip(self):
-        # 新服务由本机 Nginx 直连，X-Real-IP 是真实来源；旧版 Cloudflare 环境优先 CF-Connecting-IP。
-        for name in ("CF-Connecting-IP", "X-Real-IP"):
-            value = (self.headers.get(name) or "").strip()
-            if value:
-                return value[:80]
-        fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
-        return (fwd or getattr(self, "client_address", ("", 0))[0] or "unknown")[:80]
+        # 只信任本机反代写入的 X-Real-IP；客户端自带的 CF/XFF 头不能用。
+        value = (self.headers.get("X-Real-IP") or "").strip()
+        if value:
+            return value[:80]
+        return (getattr(self, "client_address", ("", 0))[0] or "unknown")[:80]
 
     def _ai_guard(self, bucket="ask"):
         owner = self._owner()
@@ -3646,7 +3644,12 @@ class Handler(BaseHTTPRequestHandler):
                 changed = 0
                 for x in items:
                     if x.get("ownerToken") == aid:
-                        x["status"] = "hidden" if banned else "approved"
+                        if banned:
+                            if x.get("status") != "hidden" and not x.get("statusBeforeBan"):
+                                x["statusBeforeBan"] = x.get("status") or "approved"
+                            x["status"] = "hidden"
+                        else:
+                            x["status"] = x.pop("statusBeforeBan", None) or "approved"
                         x["updatedAt"] = now_ms()
                         changed += 1
                 if changed:
@@ -3681,6 +3684,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
         if path == "/api/format":
+            if not self._ai_guard("format"):
+                return
             body = self._read_body()
             title = str(body.get("title") or "")[:40]
             desc = str(body.get("desc") or "")[:400]
@@ -3801,13 +3806,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "拾光码不存在"}, 404)
             if not tag.get("active", True):
                 return self._json({"error": "此码已注销，感谢您的一份好意"}, 410)
-            finder = self._owner() or ("ip_" + (self.headers.get("X-Forwarded-For") or "unknown")[:40])
+            finder_ip = self._client_ip()
+            finder_ip_hash = hashlib.sha256(finder_ip.encode("utf-8")).hexdigest()[:16]
+            finder = self._owner() or ("ip_" + finder_ip_hash[:24])
             with LOCK:
                 reports_now = load_tag_reports()
             if finder in (tag.get("blockedFinders") or []):
                 return self._json({"error": "该设备已被失主屏蔽"}, 403)
             now = now_ms()
-            if any(r.get("tagCode") == code and r.get("finder") == finder
+            if any(r.get("tagCode") == code
+                   and (r.get("finder") == finder or r.get("finderIpHash") == finder_ip_hash)
                    and now - int(r.get("createdAt") or 0) < 86400000
                    and r.get("status") != "closed" for r in reports_now):
                 return self._json({"error": "你今天已经上报过这个拾光码，请等待失主处理"}, 429)
@@ -3827,6 +3835,7 @@ class Handler(BaseHTTPRequestHandler):
                     "tagCode": code,
                     "tagItem": tag.get("itemName") or "",
                     "finder": finder,
+                    "finderIpHash": finder_ip_hash,
                     "itemName": found_item or "捡到物品",
                     "message": message or "我捡到了，请联系我",
                     "contact": contact,
@@ -5386,6 +5395,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/notices/read":
             owner = self._owner()
+            if not owner:
+                return self._json({"error": "请先登录"}, 401)
             with LOCK:
                 notices = load_notices()
                 for n in notices:

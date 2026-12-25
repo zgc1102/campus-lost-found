@@ -30,13 +30,14 @@ function owner() {
 const GET_CACHE = new Map()
 const INFLIGHT = new Map()
 const LS_PREFIX = 'sg:api-cache:v1:'
+let CACHE_EPOCH = 0
 function cloneData(data) {
   try { return structuredClone(data) } catch (_) { return JSON.parse(JSON.stringify(data)) }
 }
-function lsKey(path) { return LS_PREFIX + owner() + '|' + path }
-function readLocal(path) {
+function lsKeyFor(ownerId, path) { return LS_PREFIX + ownerId + '|' + path }
+function readLocalFor(ownerId, path) {
   try {
-    const raw = localStorage.getItem(lsKey(path))
+    const raw = localStorage.getItem(lsKeyFor(ownerId, path))
     if (!raw) return null
     const hit = JSON.parse(raw)
     if (!hit || !hit.at || !hit.data) return null
@@ -44,10 +45,11 @@ function readLocal(path) {
     return hit
   } catch (_) { return null }
 }
-function writeLocal(path, data) {
-  try { localStorage.setItem(lsKey(path), JSON.stringify({ at: Date.now(), data })) } catch (_) {}
+function writeLocalFor(ownerId, path, data) {
+  try { localStorage.setItem(lsKeyFor(ownerId, path), JSON.stringify({ at: Date.now(), data })) } catch (_) {}
 }
 export function clearApiCache() {
+  CACHE_EPOCH += 1
   GET_CACHE.clear()
   INFLIGHT.clear()
   try {
@@ -60,12 +62,18 @@ export function clearApiCache() {
   } catch (_) {}
 }
 async function cachedGet(path, ttl = 30000) {
-  const key = owner() + '|' + path
-  const local = readLocal(path)
+  const ownerAtStart = owner()
+  const epochAtStart = CACHE_EPOCH
+  const key = ownerAtStart + '|' + path
+  const local = readLocalFor(ownerAtStart, path)
   if (local) {
     if (Date.now() - local.at > ttl) {
-      // 先在后台刷新，界面先显示上次数据
-      call(path).then((data) => { writeLocal(path, data); GET_CACHE.set(key, { at: Date.now(), data }) }).catch(() => {})
+      // 先在后台刷新，界面先显示上次数据；账号切换/清缓存后丢弃旧响应
+      call(path).then((data) => {
+        if (epochAtStart !== CACHE_EPOCH || ownerAtStart !== owner()) return
+        writeLocalFor(ownerAtStart, path, data)
+        GET_CACHE.set(key, { at: Date.now(), data })
+      }).catch(() => {})
     }
     return cloneData(local.data)
   }
@@ -73,16 +81,22 @@ async function cachedGet(path, ttl = 30000) {
   if (hit && Date.now() - hit.at < ttl) return cloneData(hit.data)
   if (INFLIGHT.has(key)) return cloneData(await INFLIGHT.get(key))
   const task = call(path).then((data) => {
+    if (epochAtStart !== CACHE_EPOCH || ownerAtStart !== owner()) {
+      throw new Error('数据读取已过期，请重试')
+    }
     GET_CACHE.set(key, { at: Date.now(), data })
-    writeLocal(path, data)
-    INFLIGHT.delete(key)
+    writeLocalFor(ownerAtStart, path, data)
     return data
-  }).catch((e) => {
-    INFLIGHT.delete(key)
-    throw e
   })
   INFLIGHT.set(key, task)
-  return cloneData(await task)
+  try {
+    const data = await task
+    if (INFLIGHT.get(key) === task) INFLIGHT.delete(key)
+    return cloneData(data)
+  } catch (e) {
+    if (INFLIGHT.get(key) === task) INFLIGHT.delete(key)
+    throw e
+  }
 }
 
 async function call(path, options = {}) {
