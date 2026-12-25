@@ -3474,67 +3474,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "内容未通过审核：" + _why}, 400)
             with LOCK:
                 tags = load_tags()
-                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
-                if tag:
-                    tag.update({"itemName": item_name, "phone": phone,
-                                "mode": mode, "note": note, "updatedAt": now_ms()})
-                else:
+                code = "SG" + uuid.uuid4().hex[:6].upper()
+                while any(x.get("code") == code for x in tags):
                     code = "SG" + uuid.uuid4().hex[:6].upper()
-                    while any(x.get("code") == code for x in tags):
-                        code = "SG" + uuid.uuid4().hex[:6].upper()
-                    tag = {
-                        "code": code, "owner": owner, "itemName": item_name,
-                        "phone": phone, "mode": mode, "note": note,
-                        "createdAt": now_ms(), "notifyCount": 0,
-                    }
-                    tags.append(tag)
+                tag = {
+                    "code": code, "owner": owner, "itemName": item_name,
+                    "phone": phone, "mode": mode, "note": note,
+                    "createdAt": now_ms(), "notifyCount": 0,
+                }
+                tags.append(tag)
                 save_tags(tags)
             host = self.headers.get("Host") or "127.0.0.1:8000"
             scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
             out = _tag_public(tag, scheme + "://" + host, with_qr=True)
-            out["reused"] = True
+            out["reused"] = False
             return self._json(out)
-
-        if path == "/api/tags/mine/bind":
-            owner = self._owner()
-            if not owner:
-                return self._json({"error": "请先登录"}, 401)
-            body = self._read_body()
-            item_id = str(body.get("itemId") or "").strip()[:80]
-            with LOCK:
-                items = load_items()
-                item = next((x for x in items if x.get("id") == item_id and x.get("ownerToken") == owner), None)
-                tags = load_tags()
-                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
-            if not item:
-                return self._json({"error": "只能绑定你自己发布的物品"}, 400)
-            if not tag:
-                return self._json({"error": "请先生成拾光码"}, 400)
-            title = str(item.get("title") or "我的物品").strip()[:30]
-            _ok, _why = moderate_tag(title)
-            if not _ok:
-                return self._json({"error": "内容未通过审核：" + _why}, 400)
-            with LOCK:
-                tags = load_tags()
-                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
-                if not tag:
-                    return self._json({"error": "请先生成拾光码"}, 400)
-                tag["itemId"] = item_id
-                tag["itemName"] = title
-                tag["itemType"] = item.get("type") or ""
-                tag["updatedAt"] = now_ms()
-                save_tags(tags)
-            host = self.headers.get("Host") or "127.0.0.1:8000"
-            scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
-            return self._json(_tag_public(tag, scheme + "://" + host, with_qr=True))
 
         if path == "/api/tags/mine/delete":
             owner = self._owner()
             if not owner:
                 return self._json({"error": "请先登录"}, 401)
+            body = self._read_body()
+            code = str(body.get("code") or "").strip()
             with LOCK:
                 tags = load_tags()
-                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
+                tag = next((x for x in tags
+                            if x.get("owner") == owner and x.get("active", True)
+                            and (not code or x.get("code") == code)), None)
                 if not tag:
                     return self._json({"error": "没有可注销的拾光码"}, 404)
                 tag["active"] = False

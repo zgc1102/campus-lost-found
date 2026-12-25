@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { api } from '../api'
 import { takeReturn } from '../utils/navigation'
 
@@ -15,10 +15,10 @@ const error = ref('')
 const lookup = ref('')
 const tagLoading = ref(true)
 const tagError = ref('')
-const bindOpen = ref(false)
-const bindItems = ref([])
-const bindLoading = ref(false)
-const bindError = ref('')
+const myOpen = ref(false)
+const myTags = ref([])
+const myLoading = ref(false)
+const myError = ref('')
 
 async function generate() {
   error.value = ''
@@ -28,12 +28,16 @@ async function generate() {
   }
   loading.value = true
   try {
-    result.value = await api.createTag({
+    const created = await api.createTag({
       itemName: item.value.trim() || '我的物品',
       phone: phone.value.trim(),
       mode: mode.value,
       note: note.value.trim()
     })
+    result.value = created
+    myTags.value = [created].concat(myTags.value.filter((x) => x.code !== created.code))
+    await nextTick()
+    document.getElementById('tagResult')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   } catch (e) {
     error.value = e.message || '生成失败'
   } finally {
@@ -50,14 +54,51 @@ function resetTag() {
   result.value = null
 }
 
-async function cancelTag() {
-  if (!confirm('确定注销这个拾光码？注销后别人扫码会显示「此码已注销」，无法再给你发消息。')) return
+async function cancelTag(tag) {
+  const target = tag || result.value
+  if (!target || !target.code) return
+  if (!confirm('确定注销「' + (target.code || '') + '」这枚拾光码？注销后别人扫码会显示「此码已注销」，无法再给你发消息。')) return
   try {
-    await api.deleteTag()
-    result.value = null
+    await api.deleteTag(target.code)
+    const remain = myTags.value.filter((x) => x.code !== target.code)
+    myTags.value = remain
+    if (result.value && result.value.code === target.code) {
+      result.value = remain[0] || null
+      if (result.value) {
+        item.value = result.value.itemName || ''
+        mode.value = result.value.mode || 'notify'
+      }
+    }
+    error.value = ''
   } catch (e) {
     error.value = e.message || '注销失败'
   }
+}
+
+async function openMyTags() {
+  myOpen.value = true
+  myLoading.value = true
+  myError.value = ''
+  try {
+    const list = await api.myTags()
+    myTags.value = Array.isArray(list) ? list : []
+    if (result.value && !myTags.value.some((x) => x.code === result.value.code)) {
+      result.value = myTags.value[0] || null
+    }
+  } catch (e) {
+    myError.value = e.message || '读取我的拾光码失败'
+  } finally {
+    myLoading.value = false
+  }
+}
+
+async function selectMyTag(tag) {
+  result.value = tag
+  item.value = tag.itemName || ''
+  mode.value = tag.mode || 'notify'
+  myOpen.value = false
+  await nextTick()
+  document.getElementById('tagResult')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
 function openLookup() {
@@ -66,48 +107,16 @@ function openLookup() {
   location.href = '/?tag=' + encodeURIComponent(code)
 }
 
-async function openBind() {
-  if (!result.value) return
-  bindOpen.value = true
-  bindLoading.value = true
-  bindError.value = ''
-  bindItems.value = []
-  try {
-    const list = await api.mine()
-    bindItems.value = Array.isArray(list) ? list.filter((x) => x.type !== 'help' && x.status !== 'removed') : []
-  } catch (e) {
-    bindError.value = e.message || '读取我的发布失败'
-  } finally {
-    bindLoading.value = false
-  }
-}
-
-async function chooseBind(it) {
-  if (!it?.id || bindLoading.value) return
-  bindLoading.value = true
-  bindError.value = ''
-  try {
-    const updated = await api.bindTag(it.id)
-    result.value = updated
-    item.value = updated.itemName || it.title || ''
-    bindOpen.value = false
-  } catch (e) {
-    bindError.value = e.message || '绑定失败'
-  } finally {
-    bindLoading.value = false
-  }
-}
-
 async function loadMyTag() {
   tagLoading.value = true
   tagError.value = ''
   try {
     const list = await api.myTags()
-    if (Array.isArray(list) && list.length) {
-      result.value = list[0]
-      item.value = list[0].itemName || ''
-      phone.value = list[0].phone || ''
-      mode.value = list[0].mode || 'notify'
+    myTags.value = Array.isArray(list) ? list : []
+    if (myTags.value.length) {
+      result.value = myTags.value[0]
+      item.value = myTags.value[0].itemName || ''
+      mode.value = myTags.value[0].mode || 'notify'
     }
   } catch (e) { tagError.value = e.message || '拾光码加载失败' } finally { tagLoading.value = false }
 }
@@ -138,14 +147,10 @@ function back() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
       </button>
       <b class="tag-page-title">拾光码</b>
-      <button type="button" class="tag-history" @click="$emit('nav', 'mine')">记录</button>
+      <button type="button" class="tag-history" @click="openMyTags">我的拾光码</button>
     </header>
-    <div v-if="result" class="tag-feature">
-      <b>一枚码，帮你找回物品</b>
-      <span>贴在校园卡、钥匙、电脑上；捡到的人扫码后可通知你，也可以直接联系。</span>
-    </div>
+
     <div class="scroll tag-body">
-      <template v-if="!result">
       <div class="tag-intro">
         一个拾光码可以贴在任何物品上：电脑、键盘、校园卡、充电器都行。捡到的人扫码后，可以只给你发通知，也可以直接看到你的电话。
       </div>
@@ -177,63 +182,46 @@ function back() {
 
       <div v-if="error" class="warn-box" style="margin-bottom:10px">{{ error }}</div>
       <button type="button" class="btn" style="width:100%" :disabled="loading" @click="generate">{{ loading ? '生成中…' : '生成我的拾光码' }}</button>
-      </template>
 
-      <div v-if="result" class="tag-result" style="display:block">
-        <img class="tr-mark" :src="brandLogo" alt="">
-        <b class="tr-title">拾光码</b>
-        <p class="tr-sub">贴在校园卡、钥匙、电脑上</p>
-        <div class="qr-frame">
-          <img :src="qrSrc" alt="拾光码" @error="qrError = false">
-          <i class="qr-corner tl"></i><i class="qr-corner tr"></i><i class="qr-corner bl"></i><i class="qr-corner br"></i>
+      <div v-if="result" id="tagResult" class="tag-result" style="display:block">
+        <img class="tag-qr-img" :src="qrSrc" alt="拾光码" @error="qrError">
+        <div class="tr-item">{{ result.itemName || '我的物品' }}</div>
+        <div class="tr-code">拾光码 {{ result.code }} · {{ result.mode === 'phone' ? '扫码后直接显示手机号' : '扫码后只给你发通知' }}</div>
+        <div class="tr-policy">长期有效 · 网站版本更新后仍可扫码</div>
+        <div class="tr-date" v-if="result.createdAt">注册于 {{ new Date(result.createdAt).toLocaleDateString('zh-CN') }}</div>
+        <div class="tr-warn">此码不再使用时，建议及时注销，避免被他人反复扫码打扰。</div>
+        <div class="tr-security">官方码只指向 shiguangli.work，不会跳转支付或下载页面。</div>
+        <button type="button" class="tr-cancel" @click="cancelTag()">注销此码</button>
+        <div class="tr-actions">
+          <a class="primary" :download="'拾光码-' + result.code + '.png'" :href="qrSrc">保存到相册</a>
+          <button type="button" @click="copyLink">复制链接</button>
         </div>
-        <div class="tr-code-line">SG · {{ result.code }}</div>
       </div>
-
-      <button v-if="result" type="button" class="tag-bind-card" @click="openBind">
-        <span class="tr-lock">🔒</span>
-        <div><b>{{ result.itemId ? '已绑定物品' : '绑定一件物品' }}</b><i>{{ result.itemId ? '点击可以更换绑定物品' : '绑定后捡到的人能看见物品信息' }}</i></div>
-        <em>{{ result.itemId ? '更换 ›' : '去绑定 ›' }}</em>
-      </button>
-
-      <div v-if="result" class="tag-steps">
-        <div><b>01</b><span>保存二维码</span></div>
-        <div><b>02</b><span>贴在物品上</span></div>
-        <div><b>03</b><span>捡到的人扫码</span></div>
-      </div>
-
-      <div v-if="result" class="tag-meta">
-        <div><span>绑定物品</span><b>{{ result.itemName || '未命名物品' }}</b></div>
-        <div><span>注册日期</span><b>{{ result.createdAt ? new Date(result.createdAt).toLocaleDateString('zh-CN') : '刚刚' }}</b></div>
-        <div><span>状态</span><b>有效</b></div>
-      </div>
-
-      <a v-if="result" class="tag-save-btn" :download="'拾光码-' + result.code + '.png'" :href="qrSrc">保存到相册</a>
-      <button v-if="result" type="button" class="tag-cancel-btn" @click="cancelTag">注销这枚拾光码</button>
     </div>
 
-    <div v-if="bindOpen" class="tag-bind-mask" @click.self="bindOpen = false">
-      <div class="tag-bind-sheet">
-        <div class="tag-bind-head">
-          <div><b>绑定一件物品</b><span>选择你发布过的物品，扫码的人能看到物品名称</span></div>
-          <button type="button" aria-label="关闭" @click="bindOpen = false">✕</button>
+    <div v-if="myOpen" class="tag-mine-mask" @click.self="myOpen = false">
+      <div class="tag-mine-sheet">
+        <div class="tag-mine-head">
+          <div><b>我的拾光码</b><span>共 {{ myTags.length }} 个</span></div>
+          <button type="button" aria-label="关闭" @click="myOpen = false">✕</button>
         </div>
-        <div v-if="bindLoading && !bindItems.length" class="tag-bind-empty">正在读取我的发布…</div>
-        <div v-else-if="bindError" class="tag-bind-empty">{{ bindError }}</div>
-        <div v-else-if="!bindItems.length" class="tag-bind-empty">
-          <b>还没有发布物品</b>
-          <span>先发布一条寻物或招领，再回来绑定。</span>
-          <button type="button" class="tag-bind-go" @click="bindOpen = false; $emit('nav', 'publish', 'found')">去发布</button>
+        <div v-if="myLoading" class="tag-mine-empty">正在读取我的拾光码…</div>
+        <div v-else-if="myError" class="tag-mine-empty">{{ myError }}</div>
+        <div v-else-if="!myTags.length" class="tag-mine-empty">
+          <b>还没有拾光码</b>
+          <span>关闭这个窗口，填写信息生成第一个。</span>
         </div>
-        <div v-else class="tag-bind-list">
-          <button v-for="it in bindItems" :key="it.id" type="button" class="tag-bind-item" :class="{ on: result && result.itemId === it.id }" @click="chooseBind(it)">
-            <span class="tag-bind-ico" :class="{ photo: !!it.photoUrl }">
-              <img v-if="it.photoUrl" :src="it.photoUrl" alt="">
-              <template v-else>{{ it.type === 'lost' ? '🔎' : '📦' }}</template>
-            </span>
-            <span class="tag-bind-copy"><b>{{ it.title || '未命名物品' }}</b><i>{{ it.type === 'lost' ? '寻物' : '招领' }} · {{ it.place || '校园内' }}</i></span>
-            <em>{{ result && result.itemId === it.id ? '当前' : '绑定' }}</em>
-          </button>
+        <div v-else class="tag-mine-list">
+          <article v-for="tag in myTags" :key="tag.code" class="tag-mine-item" :class="{ on: result && result.code === tag.code }">
+            <button type="button" class="tag-mine-main" @click="selectMyTag(tag)">
+              <span class="tag-mine-qr"><img v-if="tag.qrData" :src="tag.qrData" alt=""></span>
+              <span class="tag-mine-copy">
+                <b>{{ tag.itemName || '我的物品' }}</b>
+                <i>SG · {{ tag.code }} · {{ tag.createdAt ? new Date(tag.createdAt).toLocaleDateString('zh-CN') : '刚刚' }}</i>
+              </span>
+            </button>
+            <button type="button" class="tag-mine-del" @click.stop="cancelTag(tag)">注销</button>
+          </article>
         </div>
       </div>
     </div>
@@ -379,6 +367,25 @@ function back() {
 .tag-steps b { display:block; color:#b08c55; font-size:8px; }
 .tag-steps span { display:block; margin-top:3px; color:var(--sg-body,#4d3a5b); font-size:8px; white-space:nowrap; }
 .tag-save-btn { display:flex; align-items:center; justify-content:center; width:100%; height:44px; margin:14px 0 0; box-sizing:border-box; border-radius:10px; background:var(--sg-purple-600,#5b2a82); color:#fff; font-size:11px; font-weight:700; text-decoration:none; }
+.tag-mine-mask { position:fixed; inset:0; z-index:300; display:flex; align-items:flex-end; justify-content:center; background:rgba(24,10,36,.42); }
+.tag-mine-sheet { width:min(100%,430px); max-height:74vh; overflow-y:auto; background:#fff; border-radius:18px 18px 0 0; padding:14px 14px calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box; box-shadow:0 -12px 40px rgba(25,10,38,.2); }
+.tag-mine-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.tag-mine-head b { display:block; color:#2e1d42; font-size:14px; }
+.tag-mine-head span { display:block; margin-top:3px; color:#9b8aa9; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:8px; }
+.tag-mine-head > button { width:28px; height:28px; flex:0 0 28px; border:0; border-radius:50%; background:#f4edf8; color:#806a91; font-size:14px; cursor:pointer; }
+.tag-mine-empty { padding:30px 10px; text-align:center; color:#9b8aa9; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.7; }
+.tag-mine-empty b { display:block; color:#2e1d42; font-size:12px; }
+.tag-mine-empty span { display:block; margin-top:4px; }
+.tag-mine-list { display:flex; flex-direction:column; gap:7px; }
+.tag-mine-item { display:flex; align-items:center; gap:6px; padding:7px; border:1px solid #f0e8f5; border-radius:11px; background:#fff; }
+.tag-mine-item.on { border-color:#c7a5e4; background:#fbf7ff; }
+.tag-mine-main { flex:1; min-width:0; display:flex; align-items:center; gap:9px; padding:0; border:0; background:transparent; color:inherit; text-align:left; font-family:inherit; cursor:pointer; }
+.tag-mine-qr { width:46px; height:46px; flex:0 0 46px; overflow:hidden; border-radius:10px; background:#f6f1fb; display:block; }
+.tag-mine-qr img { width:100%; height:100%; display:block; object-fit:contain; background:#f6f1fb; }
+.tag-mine-copy { min-width:0; flex:1; }
+.tag-mine-copy b { display:block; color:#2e1d42; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tag-mine-copy i { display:block; margin-top:3px; color:#a092ab; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:8px; font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tag-mine-del { flex:0 0 auto; border:0; background:transparent; color:#b26a5f; font-family:inherit; font-size:8px; padding:5px 3px; cursor:pointer; }
 .tag-cancel-btn { display:block; width:100%; margin:8px 0 12px; padding:8px 0; border:0; background:transparent; color:#a88eb9; font-family:inherit; font-size:9px; text-decoration:underline; cursor:pointer; }
 #app #screen-tag button.tag-bind-card { width:100%; appearance:none; text-align:left; font-family:inherit; color:inherit; cursor:pointer; }
 .tag-bind-mask { position:fixed; inset:0; z-index:300; display:flex; align-items:flex-end; justify-content:center; background:rgba(24,10,36,.42); padding:0; }
@@ -435,6 +442,7 @@ function back() {
 #screen-tag > .tag-top { background:linear-gradient(135deg,#3B1D63,#5A2A8C 65%,#7A3CB0) !important; color:#fff !important; border-bottom:1px solid rgba(200,169,106,.35); }
 #screen-tag .tag-page-title { color:#fff !important; }
 #screen-tag .tag-back, #screen-tag .tag-history { color:#fff !important; background:rgba(255,255,255,.08) !important; border:1px solid rgba(255,255,255,.4) !important; }
+.tag-qr-img { animation: qrReveal .78s cubic-bezier(.2,.8,.2,1) both; }
 .qr-frame { animation: qrReveal .78s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes qrReveal {
   0% { clip-path: inset(49% 49% 49% 49% round 16px); opacity: 0; transform: scale(.92); }

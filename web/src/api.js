@@ -458,11 +458,8 @@ export const api = {
   notifyTag(code, body) {
     return call('/tags/' + encodeURIComponent(code) + '/notify', { method: 'POST', body: JSON.stringify(body) })
   },
-  bindTag(itemId) {
-    return call('/tags/mine/bind', { method: 'POST', body: JSON.stringify({ itemId }) })
-  },
-  deleteTag() {
-    return call('/tags/mine/delete', { method: 'POST' })
+  deleteTag(code) {
+    return call('/tags/mine/delete', { method: 'POST', body: JSON.stringify({ code: code || '' }) })
   },
   tag(code) {
     return call('/tags/' + encodeURIComponent(code))
