@@ -232,6 +232,7 @@ def _tag_public(tag, base_url="", with_qr=False):
         "officialHost": "shiguangli.work",
         "createdAt": tag.get("createdAt"),
         "url": (base_url.rstrip("/") + "/?tag=" + str(tag.get("code") or "")) if base_url else "",
+        "itemId": tag.get("itemId") or "",
     }
     if out["deactivated"]:
         out["phoneMasked"] = ""
@@ -3493,6 +3494,39 @@ class Handler(BaseHTTPRequestHandler):
             out = _tag_public(tag, scheme + "://" + host, with_qr=True)
             out["reused"] = True
             return self._json(out)
+
+        if path == "/api/tags/mine/bind":
+            owner = self._owner()
+            if not owner:
+                return self._json({"error": "请先登录"}, 401)
+            body = self._read_body()
+            item_id = str(body.get("itemId") or "").strip()[:80]
+            with LOCK:
+                items = load_items()
+                item = next((x for x in items if x.get("id") == item_id and x.get("ownerToken") == owner), None)
+                tags = load_tags()
+                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
+            if not item:
+                return self._json({"error": "只能绑定你自己发布的物品"}, 400)
+            if not tag:
+                return self._json({"error": "请先生成拾光码"}, 400)
+            title = str(item.get("title") or "我的物品").strip()[:30]
+            _ok, _why = moderate_tag(title)
+            if not _ok:
+                return self._json({"error": "内容未通过审核：" + _why}, 400)
+            with LOCK:
+                tags = load_tags()
+                tag = next((x for x in tags if x.get("owner") == owner and x.get("active", True)), None)
+                if not tag:
+                    return self._json({"error": "请先生成拾光码"}, 400)
+                tag["itemId"] = item_id
+                tag["itemName"] = title
+                tag["itemType"] = item.get("type") or ""
+                tag["updatedAt"] = now_ms()
+                save_tags(tags)
+            host = self.headers.get("Host") or "127.0.0.1:8000"
+            scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+            return self._json(_tag_public(tag, scheme + "://" + host, with_qr=True))
 
         if path == "/api/tags/mine/delete":
             owner = self._owner()

@@ -15,6 +15,10 @@ const error = ref('')
 const lookup = ref('')
 const tagLoading = ref(true)
 const tagError = ref('')
+const bindOpen = ref(false)
+const bindItems = ref([])
+const bindLoading = ref(false)
+const bindError = ref('')
 
 async function generate() {
   error.value = ''
@@ -60,6 +64,38 @@ function openLookup() {
   const code = lookup.value.trim().toUpperCase().replace(/^.*[?&]tag=/, '').replace(/[^A-Z0-9]/g, '')
   if (!code) { error.value = '请输入拾光码'; return }
   location.href = '/?tag=' + encodeURIComponent(code)
+}
+
+async function openBind() {
+  if (!result.value) return
+  bindOpen.value = true
+  bindLoading.value = true
+  bindError.value = ''
+  bindItems.value = []
+  try {
+    const list = await api.mine()
+    bindItems.value = Array.isArray(list) ? list.filter((x) => x.type !== 'help' && x.status !== 'removed') : []
+  } catch (e) {
+    bindError.value = e.message || '读取我的发布失败'
+  } finally {
+    bindLoading.value = false
+  }
+}
+
+async function chooseBind(it) {
+  if (!it?.id || bindLoading.value) return
+  bindLoading.value = true
+  bindError.value = ''
+  try {
+    const updated = await api.bindTag(it.id)
+    result.value = updated
+    item.value = updated.itemName || it.title || ''
+    bindOpen.value = false
+  } catch (e) {
+    bindError.value = e.message || '绑定失败'
+  } finally {
+    bindLoading.value = false
+  }
 }
 
 async function loadMyTag() {
@@ -154,11 +190,11 @@ function back() {
         <div class="tr-code-line">SG · {{ result.code }}</div>
       </div>
 
-      <div v-if="result" class="tag-bind-card">
+      <button v-if="result" type="button" class="tag-bind-card" @click="openBind">
         <span class="tr-lock">🔒</span>
-        <div><b>绑定一件物品</b><i>绑定后捡到的人能看见物品信息</i></div>
-        <em>去绑定 ›</em>
-      </div>
+        <div><b>{{ result.itemId ? '已绑定物品' : '绑定一件物品' }}</b><i>{{ result.itemId ? '点击可以更换绑定物品' : '绑定后捡到的人能看见物品信息' }}</i></div>
+        <em>{{ result.itemId ? '更换 ›' : '去绑定 ›' }}</em>
+      </button>
 
       <div v-if="result" class="tag-steps">
         <div><b>01</b><span>保存二维码</span></div>
@@ -172,7 +208,34 @@ function back() {
         <div><span>状态</span><b>有效</b></div>
       </div>
 
-      <a v-if="result" class="tag-save-fixed" :download="'拾光码-' + result.code + '.png'" :href="qrSrc">保存到相册</a>
+      <a v-if="result" class="tag-save-btn" :download="'拾光码-' + result.code + '.png'" :href="qrSrc">保存到相册</a>
+      <button v-if="result" type="button" class="tag-cancel-btn" @click="cancelTag">注销这枚拾光码</button>
+    </div>
+
+    <div v-if="bindOpen" class="tag-bind-mask" @click.self="bindOpen = false">
+      <div class="tag-bind-sheet">
+        <div class="tag-bind-head">
+          <div><b>绑定一件物品</b><span>选择你发布过的物品，扫码的人能看到物品名称</span></div>
+          <button type="button" aria-label="关闭" @click="bindOpen = false">✕</button>
+        </div>
+        <div v-if="bindLoading && !bindItems.length" class="tag-bind-empty">正在读取我的发布…</div>
+        <div v-else-if="bindError" class="tag-bind-empty">{{ bindError }}</div>
+        <div v-else-if="!bindItems.length" class="tag-bind-empty">
+          <b>还没有发布物品</b>
+          <span>先发布一条寻物或招领，再回来绑定。</span>
+          <button type="button" class="tag-bind-go" @click="bindOpen = false; $emit('nav', 'publish', 'found')">去发布</button>
+        </div>
+        <div v-else class="tag-bind-list">
+          <button v-for="it in bindItems" :key="it.id" type="button" class="tag-bind-item" :class="{ on: result && result.itemId === it.id }" @click="chooseBind(it)">
+            <span class="tag-bind-ico" :class="{ photo: !!it.photoUrl }">
+              <img v-if="it.photoUrl" :src="it.photoUrl" alt="">
+              <template v-else>{{ it.type === 'lost' ? '🔎' : '📦' }}</template>
+            </span>
+            <span class="tag-bind-copy"><b>{{ it.title || '未命名物品' }}</b><i>{{ it.type === 'lost' ? '寻物' : '招领' }} · {{ it.place || '校园内' }}</i></span>
+            <em>{{ result && result.itemId === it.id ? '当前' : '绑定' }}</em>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -315,7 +378,28 @@ function back() {
 .tag-steps div { min-height:46px; padding:7px 8px; border:1px solid var(--sg-line-soft,#f2eaf5); border-radius:8px; background:#fff; box-sizing:border-box; }
 .tag-steps b { display:block; color:#b08c55; font-size:8px; }
 .tag-steps span { display:block; margin-top:3px; color:var(--sg-body,#4d3a5b); font-size:8px; white-space:nowrap; }
-.tag-save-fixed { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); width:min(calc(100vw - 40px),350px); height:42px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--sg-purple-600,#5b2a82); color:#fff; font-size:11px; font-weight:700; text-decoration:none; z-index:70; }
+.tag-save-btn { display:flex; align-items:center; justify-content:center; width:100%; height:44px; margin:14px 0 0; box-sizing:border-box; border-radius:10px; background:var(--sg-purple-600,#5b2a82); color:#fff; font-size:11px; font-weight:700; text-decoration:none; }
+.tag-cancel-btn { display:block; width:100%; margin:8px 0 12px; padding:8px 0; border:0; background:transparent; color:#a88eb9; font-family:inherit; font-size:9px; text-decoration:underline; cursor:pointer; }
+#app #screen-tag button.tag-bind-card { width:100%; appearance:none; text-align:left; font-family:inherit; color:inherit; cursor:pointer; }
+.tag-bind-mask { position:fixed; inset:0; z-index:300; display:flex; align-items:flex-end; justify-content:center; background:rgba(24,10,36,.42); padding:0; }
+.tag-bind-sheet { width:min(100%,430px); max-height:72vh; overflow-y:auto; background:#fff; border-radius:18px 18px 0 0; padding:14px 14px calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box; box-shadow:0 -12px 40px rgba(25,10,38,.2); }
+.tag-bind-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.tag-bind-head b { display:block; color:#2e1d42; font-size:14px; }
+.tag-bind-head span { display:block; margin-top:3px; color:#9b8aa9; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:8px; line-height:1.5; }
+.tag-bind-head > button { width:28px; height:28px; flex:0 0 28px; border:0; border-radius:50%; background:#f4edf8; color:#806a91; font-size:14px; cursor:pointer; }
+.tag-bind-empty { padding:30px 10px; text-align:center; color:#9b8aa9; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.7; }
+.tag-bind-empty b { display:block; color:#2e1d42; font-size:12px; }
+.tag-bind-empty span { display:block; margin-top:4px; }
+.tag-bind-go { margin-top:10px; height:32px; padding:0 16px; border:0; border-radius:8px; background:#5b2a82; color:#fff; font-family:inherit; font-size:9px; cursor:pointer; }
+.tag-bind-list { display:flex; flex-direction:column; gap:7px; }
+.tag-bind-item { width:100%; display:flex; align-items:center; gap:9px; padding:8px; border:1px solid #f0e8f5; border-radius:11px; background:#fff; color:inherit; text-align:left; font-family:inherit; cursor:pointer; }
+.tag-bind-item.on { border-color:#c7a5e4; background:#fbf7ff; }
+.tag-bind-ico { width:42px; height:42px; flex:0 0 42px; display:grid; place-items:center; overflow:hidden; border-radius:11px; background:#f1e8fa; color:#5b2a82; font-size:17px; }
+.tag-bind-ico.photo img { width:100%; height:100%; object-fit:contain; background:#f6f1fb; display:block; }
+.tag-bind-copy { flex:1; min-width:0; }
+.tag-bind-copy b { display:block; color:#2e1d42; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tag-bind-copy i { display:block; margin-top:3px; color:#a092ab; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:8px; font-style:normal; }
+.tag-bind-item em { flex:0 0 auto; color:#b08b52; font-size:8px; font-style:normal; }
 </style>
 
 <style scoped>
