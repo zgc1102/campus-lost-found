@@ -5136,7 +5136,7 @@ class Handler(BaseHTTPRequestHandler):
                 save_notices(notices)
             return self._json({"ok": True, "itemId": created["id"]})
 
-        if path.startswith("/api/notices/") and path.endswith("/read"):
+        if path.startswith("/api/notices/") and path.endswith("/read") and path != "/api/notices/read":
             owner = self._owner()
             notice_id = path[len("/api/notices/"):-len("/read")]
             with LOCK:
