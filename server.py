@@ -245,9 +245,10 @@ def _tag_public(tag, base_url="", with_qr=False):
     }
     if out["deactivated"]:
         out["phoneMasked"] = ""
+        out["phoneVisible"] = False
         out["url"] = ""
         out.pop("phoneFull", None)
-    if mode == "phone":
+    if mode == "phone" and not out["deactivated"]:
         out["phoneFull"] = phone
     if with_qr and base_url:
         try:
@@ -387,6 +388,19 @@ def revoke_account_session(token):
     with ACCOUNT_SESSIONS_LOCK:
         _ensure_account_sessions_locked()
         if ACCOUNT_SESSIONS.pop(_session_key(token), None) is not None:
+            _save_account_sessions_locked()
+
+
+def revoke_account_sessions(account_id):
+    if not account_id:
+        return
+    with ACCOUNT_SESSIONS_LOCK:
+        _ensure_account_sessions_locked()
+        keep = {k: v for k, v in ACCOUNT_SESSIONS.items()
+                if str(v.get("accountId") or "") != account_id}
+        if len(keep) != len(ACCOUNT_SESSIONS):
+            ACCOUNT_SESSIONS.clear()
+            ACCOUNT_SESSIONS.update(keep)
             _save_account_sessions_locked()
 
 
@@ -1439,6 +1453,32 @@ def item_owner_phone(item, tags=None):
         return str((tag or {}).get("phone") or "").strip()
     except Exception:
         return ""
+
+
+def claim_contact_view(claim, item, owner):
+    """返回联系方式时只给当事人看完整号码；待确认/未公布时对方号码打码。"""
+    owner_phone = item_owner_phone(item)
+    claimer_phone = str(claim.get("contact") or "")
+    accepted = claim.get("status") in ("accepted", "completed")
+    hidden = bool(claim.get("phonesHidden"))
+    is_owner = bool(item and item.get("ownerToken") == owner)
+    is_claimer = bool(claim.get("from") == owner)
+    if hidden:
+        return {"accepted": accepted, "ownerContact": "", "claimContact": "",
+                "phonesHidden": True}
+    revealed = accepted or bool(claim.get("phoneRevealed"))
+    if (claim.get("phoneRevealed") and item and item.get("type") == "help"
+            and claim.get("phoneRevealedBy") != item.get("ownerToken")):
+        revealed = accepted
+    if revealed:
+        return {"accepted": accepted, "ownerContact": owner_phone,
+                "claimContact": claimer_phone, "phonesHidden": False}
+    return {
+        "accepted": accepted,
+        "ownerContact": owner_phone if is_owner else (mask_contact(owner_phone) if owner_phone else ""),
+        "claimContact": claimer_phone if is_claimer else (mask_contact(claimer_phone) if claimer_phone else ""),
+        "phonesHidden": False,
+    }
 
 
 def _can_reveal_phone(item, claim, owner, all_items):
@@ -2988,11 +3028,15 @@ class Handler(BaseHTTPRequestHandler):
                         if (c.get("status") in ("accepted", "completed")
                                 and not ((c.get("contact") or "").strip() and ((it.get("contact") or {}).get("phone") or "").strip())):
                             _claim_revealed = False
-                        out["claimContact"] = (
-                            c.get("contact") if (c.get("status") in ("accepted", "completed") or _claim_revealed)
-                            else mask_contact(c.get("contact"))
-                        )
-                if (c.get("status") in ("accepted", "completed") or c.get("phoneRevealed")):
+                        if c.get("phonesHidden"):
+                            out["claimContact"] = ""
+                        else:
+                            out["claimContact"] = (
+                                c.get("contact") if (c.get("status") in ("accepted", "completed") or _claim_revealed)
+                                else mask_contact(c.get("contact"))
+                            )
+                if ((c.get("status") in ("accepted", "completed") or c.get("phoneRevealed"))
+                        and not c.get("phonesHidden")):
                     _owner_phone = item_owner_phone(it)
                     _phones_ready = bool((c.get("contact") or "").strip() and _owner_phone)
                     if it.get("type") == "help" and not _phones_ready:
@@ -3372,13 +3416,22 @@ class Handler(BaseHTTPRequestHandler):
 
         # 静态文件：只允许前端构建目录和地图图片，绝不把项目根目录整体暴露。
         rel = path.lstrip("/")
-        target = os.path.abspath(os.path.join(BASE_DIR, rel))
+        # 先规范化路径并拒绝任何 .. 段，避免 /web/../private/admin.json 这类穿越。
+        if "\x00" in rel:
+            return self._send(404, "not found", "text/plain; charset=utf-8")
+        rel_norm = os.path.normpath(rel).replace("\\", "/")
+        if (not rel_norm or rel_norm in (".", "..") or rel_norm.startswith("../")
+                or "/../" in ("/" + rel_norm + "/")):
+            return self._send(404, "not found", "text/plain; charset=utf-8")
+        target = os.path.abspath(os.path.join(BASE_DIR, rel_norm))
         _static_ok = (
-            rel in ("index.html", "用户端.html", "管理端.html")
-            or rel.startswith("web/")
-            or rel.startswith("map/")
+            rel_norm in ("index.html", "用户端.html", "管理端.html")
+            or rel_norm.startswith("web/assets/")
+            or rel_norm.startswith("web/dist/")
+            or rel_norm.startswith("map/")
         )
-        if rel and _static_ok and target.startswith(BASE_DIR + os.sep) and os.path.isfile(target):
+        if (_static_ok and target.startswith(BASE_DIR + os.sep)
+                and os.path.isfile(target)):
             return self._serve_path(target)
         if path == "/favicon.ico":
             return self._send(204)
@@ -3598,6 +3651,8 @@ class Handler(BaseHTTPRequestHandler):
                         changed += 1
                 if changed:
                     save_items(items)
+            if banned:
+                revoke_account_sessions(aid)
             return self._json({"ok": True, "banned": banned, "items": changed})
 
         if path == "/api/admin/announcements":
@@ -4576,11 +4631,8 @@ class Handler(BaseHTTPRequestHandler):
                     save_help_tasks(tasks)
                 else:
                     return self._json({"error": "无权修改这条帮忙申请的联系方式"}, 403)
-                accepted = claim.get("status") in ("accepted", "completed")
-                return self._json({"ok": True,
-                                   "ownerContact": (item.get("contact") or {}).get("phone") or "",
-                                   "claimContact": claim.get("contact") or "",
-                                   "accepted": accepted})
+                contact = claim_contact_view(claim, item, owner)
+                return self._json({"ok": True, **contact})
 
         if path.startswith("/api/claims/") and path.endswith("/contact"):
             owner = self._owner()
@@ -4619,11 +4671,8 @@ class Handler(BaseHTTPRequestHandler):
                         save_claims(claims)
                 else:
                     return self._json({"error": "无权修改这条认领的联系方式"}, 403)
-                accepted = claim.get("status") in ("accepted", "completed")
-                return self._json({"ok": True,
-                                   "ownerContact": (item.get("contact") or {}).get("phone") or "",
-                                   "claimContact": claim.get("contact") or "",
-                                   "accepted": accepted})
+                contact = claim_contact_view(claim, item, owner)
+                return self._json({"ok": True, **contact})
 
 
         if path.startswith("/api/claims/") and path.endswith("/block"):
