@@ -26,6 +26,7 @@ const accountPhone = ref(localStorage.getItem('sg:account:phone') || '')
 const origin = location.origin
 const myTag = ref(null)
 const authMode = ref('login')
+const authOk = ref(false)
 const regCode = ref('')
 const regPassword = ref('')
 const regPassword2 = ref('')
@@ -39,6 +40,7 @@ let smsTimer = null
 function setAuthMode(mode) {
   authMode.value = mode
   authMsg.value = ''
+  authOk.value = false
   regCode.value = ''
   resetCode.value = ''
   regPassword.value = ''
@@ -71,6 +73,7 @@ function saveSession(r) {
 
 async function sendSmsCode(purpose) {
   authMsg.value = ''
+  authOk.value = false
   const p = phone.value.trim()
   if (!/^\d{11}$/.test(p)) {
     authMsg.value = '请输入 11 位手机号'
@@ -81,6 +84,7 @@ async function sendSmsCode(purpose) {
   try {
     const r = await api.accountSendCode({ phone: p, purpose })
     authMsg.value = r.message || '验证码已发送'
+    authOk.value = true
     startSmsCountdown()
   } catch (e) {
     authMsg.value = e.message || '验证码发送失败'
@@ -91,6 +95,7 @@ async function sendSmsCode(purpose) {
 
 async function registerAccount() {
   authMsg.value = ''
+  authOk.value = false
   if (!/^\d{11}$/.test(phone.value.trim())) {
     authMsg.value = '请输入 11 位手机号'
     return
@@ -128,6 +133,7 @@ async function registerAccount() {
 
 async function resetAccountPassword() {
   authMsg.value = ''
+  authOk.value = false
   if (!/^\d{11}$/.test(phone.value.trim())) {
     authMsg.value = '请输入 11 位手机号'
     return
@@ -156,6 +162,7 @@ async function resetAccountPassword() {
     password.value = ''
     authMode.value = 'login'
     authMsg.value = '密码已重置，请用新密码登录'
+    authOk.value = true
   } catch (e) {
     authMsg.value = e.message || '重置密码失败'
   }
@@ -167,6 +174,7 @@ function authExpired() {
   phone.value = ''
   password.value = ''
   authMode.value = 'login'
+  authOk.value = false
   authMsg.value = '登录状态已过期，请重新登录'
   load(true)
 }
@@ -198,6 +206,7 @@ async function load(silent = false) {
 }
 async function login() {
   authMsg.value = ''
+  authOk.value = false
   try {
     const r = await api.accountLogin({ phone: phone.value.trim(), password: password.value })
     saveSession(r)
@@ -220,6 +229,7 @@ async function logout() {
   phone.value = ''
   password.value = ''
   authMode.value = 'login'
+  authOk.value = false
   authMsg.value = ''
   load(true)
 }
@@ -444,7 +454,7 @@ function openAnnouncements() {
           </div>
         </template>
 
-        <div v-if="authMsg" class="mine-error">{{ authMsg }}</div>
+        <div v-if="authMsg" :class="authOk ? 'mine-auth-ok' : 'mine-error'">{{ authMsg }}</div>
         <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。验证码短信发送方由阿里云认证服务提供。</p>
       </div>
 
@@ -567,6 +577,7 @@ function openAnnouncements() {
 .mine-login-row input { width: 50%; height: 38px; border-radius: 9px; border: 1px solid #eadfef; background: #fbf7fc; padding: 0 10px; font-family: inherit; font-size: 10px; color: #2e1d42; }
 .mine-primary { width: 100%; height: 39px; border: 0; border-radius: 10px; background: #5b2a82; color: #fff; font-family: inherit; font-size: 11px; font-weight: 700; margin-top: 10px; cursor: pointer; }
 .mine-error { margin: 7px 0 0; color: #c05c56; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mine-auth-ok { margin: 7px 0 0; color: #2F7D46; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mine-login-note { margin: 9px 0 0; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
 .mine-login-row.single input { width: 100%; }
 .mine-code-row { display: flex; gap: 7px; margin-top: 10px; }
