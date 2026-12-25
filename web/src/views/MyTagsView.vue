@@ -23,8 +23,8 @@ async function load() {
 onMounted(load)
 
 function openTag(tag) {
-  sessionStorage.setItem('sg:tagFocus', tag.code)
-  emit('nav', 'tag')
+  sessionStorage.setItem('sg:tagShowCode', tag.code)
+  emit('nav', 'tagshow')
 }
 
 async function removeTag(tag) {
@@ -74,7 +74,7 @@ function fmt(ts) {
       </div>
       <div v-else class="mt-list">
         <article v-for="tag in tags" :key="tag.code" class="mt-card">
-          <div class="mt-qr"><img v-if="tag.qrData" :src="tag.qrData" alt="拾光码"></div>
+          <div class="mt-qr" role="button" tabindex="0" @click="openTag(tag)" @keyup.enter="openTag(tag)"><img v-if="tag.qrData" :src="tag.qrData" alt="拾光码"></div>
           <div class="mt-info">
             <div class="mt-card-head"><b>{{ tag.itemName || '我的物品' }}</b><span>有效</span></div>
             <div class="mt-code">SG · {{ tag.code }}</div>
@@ -98,7 +98,7 @@ function fmt(ts) {
 .mt-error { margin-top: 10px; padding: 8px 10px; color: #a15445; background: #fff4f0; border: 1px solid #f0c9bc; border-radius: 8px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 .mt-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .mt-card { display: flex; gap: 11px; padding: 11px; border: 1px solid #f2eaf5; border-radius: 15px; background: #fff; box-shadow: 0 6px 16px rgba(58,31,86,.04); }
-.mt-qr { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border-radius: 13px; background: #f6f1fb; }
+.mt-qr { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border-radius: 13px; background: #f6f1fb; cursor: pointer; }
 .mt-qr img { width: 100%; height: 100%; display: block; object-fit: contain; background: #fff; }
 .mt-info { flex: 1; min-width: 0; }
 .mt-card-head { display: flex; align-items: center; gap: 6px; }

@@ -77,18 +77,6 @@ async function loadMyTag() {
   try {
     const list = await api.myTags()
     myTags.value = Array.isArray(list) ? list : []
-    const focus = sessionStorage.getItem('sg:tagFocus')
-    if (focus) {
-      sessionStorage.removeItem('sg:tagFocus')
-      const hit = myTags.value.find((x) => x.code === focus)
-      if (hit) {
-        result.value = hit
-        item.value = hit.itemName || ''
-        mode.value = hit.mode || 'notify'
-        await nextTick()
-        document.getElementById('tagResult')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }
-    }
   } catch (e) { tagError.value = e.message || '拾光码加载失败' } finally { tagLoading.value = false }
 }
 onMounted(loadMyTag)
