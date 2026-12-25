@@ -1404,6 +1404,19 @@ def public_item(it, owner=None):
 
 STARTUP_FILE = os.path.join(BASE_DIR, "启动密码.json")
 
+# 管理员迁移备份白名单：只包含运行数据，不包含 .env、admin.json 等私密配置。
+BACKUP_FILES = [
+    "items.json", "accounts.json", "tags.json", "tag_reports.json",
+    "claims.json", "help_tasks.json", "notices.json", "announcements.json",
+    "special_numbers.json", "risk_profiles.json", "moderation_reports.json",
+    "moderation_audit.json", "chat_guard_alerts.json", "enforcement.json",
+    "enforcement_notices.json", "appeals.json", "chat_escalation.json",
+    "chat_lexicon.json", "chat_lexicon_candidates.json",
+    "lexicon_lifecycle.json", "lexicon_lifecycle_log.json",
+    "lexicon_miner_state.json", "ai_compare_cache.json", "ai_budget.json",
+    "启动密码.json",
+]
+
 
 def _machine_id():
     """本机指纹：换一台电脑就会变"""
@@ -3226,6 +3239,22 @@ class Handler(BaseHTTPRequestHandler):
                 counts[x.get("status", "?")] = counts.get(x.get("status", "?"), 0) + 1
             return self._json({"total": len(items), "byStatus": counts})
 
+        if path == "/api/admin/backup":
+            if not self._need_admin():
+                return
+            data = {}
+            with LOCK:
+                for name in BACKUP_FILES:
+                    file_path = os.path.join(BASE_DIR, name)
+                    if not os.path.isfile(file_path):
+                        continue
+                    try:
+                        with open(file_path, "r", encoding="utf-8") as f:
+                            data[name] = json.load(f)
+                    except Exception:
+                        continue
+            return self._json({"ok": True, "exportedAt": now_ms(), "files": data})
+
         if path == "/api/admin/ai/audit":
             if not self._need_admin():
                 return
@@ -3418,6 +3447,24 @@ class Handler(BaseHTTPRequestHandler):
                     save_announcements(body["announcements"])
                     result["announcements"] = len(body["announcements"])
             return self._json({"ok": True, "imported": result})
+
+        if path == "/api/admin/restore":
+            if not self._need_admin():
+                return
+            body = self._read_body()
+            files = body.get("files") if isinstance(body.get("files"), dict) else {}
+            restored = []
+            with LOCK:
+                for name in BACKUP_FILES:
+                    if name not in files or not isinstance(files[name], (list, dict)):
+                        continue
+                    path_on_disk = os.path.join(BASE_DIR, name)
+                    tmp = path_on_disk + ".restore.tmp"
+                    with open(tmp, "w", encoding="utf-8") as f:
+                        json.dump(files[name], f, ensure_ascii=False, indent=1)
+                    os.replace(tmp, path_on_disk)
+                    restored.append(name)
+            return self._json({"ok": True, "restored": restored})
 
 
         if path == "/api/phone/check":
