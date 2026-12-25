@@ -29,7 +29,6 @@ import MemorialView from './views/MemorialView.vue'
 import FaqView from './views/FaqView.vue'
 import PhonesView from './views/PhonesView.vue'
 import InfoView from './views/InfoView.vue'
-import AdminView from './views/AdminView.vue'
 import BottomNav from './components/BottomNav.vue'
 import SpotlightGuide from './components/guide/SpotlightGuide.vue'
 import { readRouteStack, writeRouteStack, viewFromRouteKey } from './utils/navigation'
@@ -37,8 +36,7 @@ import { readRouteStack, writeRouteStack, viewFromRouteKey } from './utils/navig
 const params = new URLSearchParams(location.search)
 const initial = params.get('view')
 const tagCode = ref(params.get('tag') || params.get('code') || '')
-const isAdmin = location.pathname.replace(/\/+$/, '') === '/admin'
-const initialView = isAdmin ? 'admin' : (tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mytags', 'tagshow', 'tagnotify', 'mine', 'myposts', 'myclaims', 'recent', 'guide', 'map', 'ask', 'notices', 'announcements', 'info', 'search', 'admin', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home')
+const initialView = tagCode.value ? 'tag-scan' : ['lost', 'found', 'help', 'publish', 'help-publish', 'radar', 'match', 'tag', 'mytags', 'tagshow', 'tagnotify', 'mine', 'myposts', 'myclaims', 'recent', 'guide', 'map', 'ask', 'notices', 'announcements', 'info', 'search', 'legacy', 'success', 'lend', 'borrow', 'memorial', 'faq', 'phones'].includes(initial) ? initial : 'home'
 const view = ref(initialView)
 const publishType = ref(params.get('type') || 'lost')
 const helpCat = ref(params.get('cat') || 'help_borrow')
@@ -174,7 +172,6 @@ function syncFromUrl(event) {
 }
 
 function goBack() {
-  if (isAdmin) return
   if (history.length > 1) history.back()
   else go('home')
 }
@@ -235,10 +232,7 @@ function editItem(item) {
 </script>
 
 <template>
-  <div v-if="view === 'admin'" class="admin-route">
-    <AdminView />
-  </div>
-  <div v-else class="phone" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+  <div class="phone" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
     <nav v-if="view !== 'map' && view !== 'ask' && view !== 'tag-scan'" class="desktop-nav" aria-label="桌面导航">
       <button type="button" :class="{ on: view === 'home' }" @click="go('home')">首页</button>
       <button type="button" :class="{ on: view === 'lost' || view === 'found' }" @click="go('lost')">失物招领</button>
@@ -289,17 +283,6 @@ html {
 }
 body {
   min-height: 100vh;
-}
-.admin-route {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
-  background: #F3EEFA;
-  overscroll-behavior: contain;
 }
 .page-view { min-height: 100%; }
 .page-enter-active, .page-leave-active { transition: opacity .18s ease, transform .18s ease; }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#1B0D2A" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>拾光里 · 管理后台</title>
+    <style>
+      html, body { margin: 0; background: #1B0D2A; }
+      #admin-loading { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, rgba(200,169,106,.14), transparent 34%), linear-gradient(155deg,#140a22,#2b1645 58%,#4b2477); color: #fff; transition: opacity .3s ease; }
+      #admin-loading.leaving { opacity: 0; pointer-events: none; }
+      .admin-loading-box { text-align: center; padding: 28px; }
+      .admin-loading-mark { width: 54px; height: 54px; margin: 0 auto 15px; display: block; filter: drop-shadow(0 0 12px rgba(216,181,106,.22)); }
+      .admin-loading-box b { display: block; font-size: 18px; letter-spacing: .08em; }
+      .admin-loading-box span { display: block; margin-top: 7px; color: #D9CCEC; font: 11px/1.6 -apple-system, "Microsoft YaHei", sans-serif; }
+      .admin-loading-spin { width: 22px; height: 22px; margin: 18px auto 0; border: 2px solid rgba(255,255,255,.2); border-top-color: #d8b56a; border-radius: 50%; animation: adminBootSpin .8s linear infinite; }
+      @keyframes adminBootSpin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="admin-loading">
+      <div class="admin-loading-box">
+        <svg class="admin-loading-mark" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="78" fill="none" stroke="#d8b56a" stroke-width="2"/>
+          <path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#d8b56a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#d8b56a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#d8b56a" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"/>
+          <circle cx="160" cy="56" r="4" fill="#d8b56a"/>
+        </svg>
+        <b>拾光里管理后台</b>
+        <span>正在进入管理端…</span>
+        <div class="admin-loading-spin"></div>
+      </div>
+    </div>
+    <div id="app"></div>
+    <script>
+      (function () {
+        var el = document.getElementById('admin-loading');
+        if (!el) return;
+        var done = false;
+        function hide() {
+          if (done) return;
+          done = true;
+          el.classList.add('leaving');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 350);
+        }
+        window.addEventListener('sg:admin-ready', hide, { once: true });
+        setTimeout(hide, 8000);
+      })();
+    </script>
+    <script type="module" src="/src/admin/main.js"></script>
+  </body>
+</html>

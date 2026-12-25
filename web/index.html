@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
@@ -292,7 +292,7 @@
         window.addEventListener('sg:app-ready', hide, { once: true });
         // 极端情况下，页面已经挂载但事件没派发，不能永远挡住。
         setTimeout(function () {
-          if (document.querySelector('#app .admin-shell, #app .phone, #app .admin-route')) hide();
+          if (document.querySelector('#app .phone')) hide();
         }, 12000);
       })();
     </script>

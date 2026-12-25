@@ -261,36 +261,8 @@ export const api = {
   myAppeals() {
     return call('/moderation/appeals/mine')
   },
-  adminUnmute(token, owner, scope = '') {
-    return call('/admin/enforcement/unmute/' + encodeURIComponent(owner)
-      + (scope ? '?scope=' + encodeURIComponent(scope) : ''), {
-      method: 'PATCH',
-      headers: { 'X-Admin-Token': token },
-      body: '{}'
-    })
-  },
-  adminAppeals(token) {
-    return call('/admin/moderation/appeals', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminAppealUpdate(token, id, payload) {
-    return call('/admin/moderation/appeals/' + encodeURIComponent(id), {
-      method: 'PATCH',
-      headers: { 'X-Admin-Token': token },
-      body: JSON.stringify(payload)
-    })
-  },
   myReports() {
     return call('/moderation/reports/mine')
-  },
-  adminReports(token) {
-    return call('/admin/moderation/reports', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminReportUpdate(token, id, payload) {
-    return call('/admin/moderation/reports/' + encodeURIComponent(id), {
-      method: 'PATCH',
-      headers: { 'X-Admin-Token': token },
-      body: JSON.stringify(payload)
-    })
   },
   notices() {
     return cachedGet('/notices', 15000)
@@ -428,69 +400,6 @@ export const api = {
   },
   claimSend(id, text, clientMsgId) {
     return call('/claims/' + encodeURIComponent(id) + '/messages/send', { method: 'POST', body: JSON.stringify({ text, clientMsgId }), skipCacheClear: true })
-  },
-  adminLogin(password) {
-    return call('/login', { method: 'POST', body: JSON.stringify({ password }) })
-  },
-  adminItems(token) {
-    return call('/admin/items', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminStats(token) {
-    return call('/admin/stats', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminConfig(token) {
-    return call('/admin/ai/config', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminSaveConfig(body, token) {
-    return call('/admin/ai/config', { method: 'POST', headers: { 'X-Admin-Token': token }, body: JSON.stringify(body) })
-  },
-  adminAccounts(token) {
-    return call('/admin/accounts', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminBanAccount(id, banned, token) {
-    return call('/admin/accounts/' + encodeURIComponent(id) + '/ban', { method: 'POST', headers: { 'X-Admin-Token': token }, body: JSON.stringify({ banned }) })
-  },
-  adminSpecialNumbers(token) {
-    return call('/admin/special-numbers', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminSpecialSave(phone, remove, token) {
-    return call('/admin/special-numbers', { method: 'POST', headers: { 'X-Admin-Token': token }, body: JSON.stringify({ phone, remove }) })
-  },
-  adminReset(token) {
-    return call('/admin/reset', { method: 'POST', headers: { 'X-Admin-Token': token } })
-  },
-  adminAiTest(body, token) {
-    return call('/admin/ai/test', { method: 'POST', headers: { 'X-Admin-Token': token }, body: JSON.stringify(body) })
-  },
-  adminPhoneApprove(id, token) {
-    return call('/admin/items/' + encodeURIComponent(id) + '/phone-approve', { method: 'POST', headers: { 'X-Admin-Token': token } })
-  },
-  adminAiReview(id, token) {
-    return call('/admin/ai/review/' + encodeURIComponent(id), { method: 'POST', headers: { 'X-Admin-Token': token } })
-  },
-  adminAiReviewAll(token) {
-    return call('/admin/ai/review-all', { method: 'POST', headers: { 'X-Admin-Token': token } })
-  },
-  adminAnnouncements(token) {
-    return call('/admin/announcements', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminCreateAnnouncement(body, token) {
-    return call('/admin/announcements', { method: 'POST', headers: { 'X-Admin-Token': token }, body: JSON.stringify(body) })
-  },
-  adminPatchAnnouncement(id, body, token) {
-    return call('/admin/announcements/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'X-Admin-Token': token }, body: JSON.stringify(body) })
-  },
-  adminDeleteAnnouncement(id, token) {
-    return call('/admin/announcements/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'X-Admin-Token': token } })
-  },
-  adminDeploy(token) {
-    return call('/admin/deploy', { method: 'POST', headers: { 'X-Admin-Token': token } })
-  },
-  adminDeployLog(token) {
-    return call('/admin/deploy-log', { headers: { 'X-Admin-Token': token }, timeout: 60000 })
-  },
-  adminPatch(id, body, token) {
-    return call('/admin/items/' + encodeURIComponent(id), { method: 'PATCH', headers: { 'X-Admin-Token': token }, body: JSON.stringify(body) })
   },
   radar(body) {
     return call('/agent/radar', { method: 'POST', body: JSON.stringify(body) })

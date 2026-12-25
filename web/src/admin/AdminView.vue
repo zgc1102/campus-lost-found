@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { api } from '../api'
-import LoadingState from '../components/LoadingState.vue'
+import { adminApi as api } from './adminApi'
+import AdminLoading from './AdminLoading.vue'
 
 const TOKEN_KEY = 'sg:admin:token'
 const token = ref(sessionStorage.getItem(TOKEN_KEY) || '')
@@ -71,6 +71,41 @@ const tabs = [
   ['reports', '举报记录'],
   ['deploy', '部署日志']
 ]
+
+const sideOpen = ref(false)
+const navGroups = [
+  { title: '工作台', ids: ['pending', 'all', 'overview'] },
+  { title: '内容', ids: ['approved', 'rejected'] },
+  { title: '用户', ids: ['users', 'phone'] },
+  { title: '系统', ids: ['reports', 'announce', 'ai', 'deploy'] }
+]
+const tabLabel = (id) => {
+  const row = tabs.find(([tid]) => tid === id)
+  return row ? row[1] : '管理后台'
+}
+const currentTabLabel = computed(() => tabLabel(tab.value))
+const ADMIN_ICONS = {
+  overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+  pending: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+  approved: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.6 2.6L16 9"/></svg>',
+  rejected: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M10 18h4"/></svg>',
+  announce: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>',
+  reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 5 7 9 7 9s7-4 7-9V6l-7-3Z"/><path d="M12 8v4M12 16v.5"/></svg>',
+  deploy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg>'
+}
+function sideCount(id) {
+  if (id === 'pending') return stats.value?.byStatus?.pending ?? 0
+  if (id === 'reports') return reportTotal.value
+  return 0
+}
+function chooseTab(id) {
+  selectTab(id)
+  sideOpen.value = false
+}
 
 const pagedItems = computed(() => filteredItems.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 const pageCount = computed(() => Math.max(1, Math.ceil(filteredItems.value.length / pageSize)))
@@ -193,6 +228,7 @@ async function login() {
     sessionStorage.setItem(TOKEN_KEY, r.token)
     password.value = ''
     tabLoaded.value = {}
+    sideOpen.value = false
     await loadAll(true)
   } catch (e) {
     error.value = e.message || '登录失败'
@@ -204,6 +240,7 @@ async function login() {
 function logout() {
   tabLoaded.value = {}
   token.value = ''
+  sideOpen.value = false
   sessionStorage.removeItem(TOKEN_KEY)
 }
 function scopeLabel(scope) {
@@ -481,17 +518,43 @@ function statusClass(s) {
 </script>
 
 <template>
-  <div class="admin-shell">
-    <header class="admin-header">
-      <div class="admin-wrap">
-        <div class="brand">
-          <div class="brand-mark"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="78" fill="none" stroke="#d8b56a" stroke-width="2"/><path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#d8b56a" stroke-width="3" stroke-linecap="round"/><path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#d8b56a" stroke-width="2.4" stroke-linecap="round"/><path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#d8b56a" stroke-width="1.9" stroke-linecap="round"/><path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"/><circle cx="160" cy="56" r="4" fill="#d8b56a"/></svg></div>
-          <div>
-            <h1>管理后台 · 清华校园拾光里</h1>
-            <p>仅管理员可见 · 审核发布内容 · 管理公告与用户 · 管理端</p>
-          </div>
+  <div class="admin-shell" :class="{ guest: !token }">
+    <aside v-if="token" class="admin-side" :class="{ open: sideOpen }">
+      <div class="side-brand">
+        <div class="side-brand-mark">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="78" fill="none" stroke="#d8b56a" stroke-width="2"/>
+            <path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#d8b56a" stroke-width="3" stroke-linecap="round"/>
+            <path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#d8b56a" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#d8b56a" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"/>
+            <circle cx="160" cy="56" r="4" fill="#d8b56a"/>
+          </svg>
         </div>
-        <div class="header-actions" v-if="token">
+        <div><b>拾光里</b><span>ADMIN CONSOLE</span></div>
+      </div>
+      <nav class="side-nav" aria-label="管理后台导航">
+        <template v-for="group in navGroups" :key="group.title">
+          <div class="side-title">{{ group.title }}</div>
+          <button v-for="id in group.ids" :key="id" type="button" :class="{ on: tab === id }" @click="chooseTab(id)">
+            <i class="side-icon" v-html="ADMIN_ICONS[id]"></i>
+            <span>{{ tabLabel(id) }}</span>
+            <em v-if="sideCount(id) > 0" class="side-count">{{ sideCount(id) }}</em>
+          </button>
+        </template>
+      </nav>
+      <div class="side-foot">
+        <span>清华校园拾光里 · 校园公益</span>
+        <span>仅管理员可见</span>
+      </div>
+    </aside>
+    <div v-if="token && sideOpen" class="side-mask" @click="sideOpen = false"></div>
+
+    <header v-if="token" class="admin-header">
+      <div class="admin-topbar">
+        <button type="button" class="side-toggle" aria-label="打开管理导航" @click="sideOpen = !sideOpen">☰</button>
+        <div class="admin-crumb">管理后台 / <b>{{ currentTabLabel }}</b></div>
+        <div class="header-actions">
           <button type="button" @click="loadAll">刷新</button>
           <button type="button" @click="preReviewAll">智能预审全部</button>
           <button type="button" @click="resetDemo">重置演示数据</button>
@@ -500,7 +563,7 @@ function statusClass(s) {
         </div>
       </div>
     </header>
-    <div v-if="deployMsg" class="deploy-status">
+    <div v-if="deployMsg && token" class="deploy-status">
       {{ deployMsg }}
       <b v-if="deployCountdown > 0">{{ deployCountdown }}秒</b>
     </div>
@@ -508,6 +571,18 @@ function statusClass(s) {
     <main class="admin-main">
       <div class="admin-wrap">
         <div v-if="!token" class="login-card">
+          <div class="login-brand">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="78" fill="none" stroke="#d8b56a" stroke-width="2"/>
+              <path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#d8b56a" stroke-width="3" stroke-linecap="round"/>
+              <path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#d8b56a" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#d8b56a" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"/>
+              <circle cx="160" cy="56" r="4" fill="#d8b56a"/>
+            </svg>
+            <b>拾光里管理后台</b>
+            <span>ADMIN CONSOLE</span>
+          </div>
           <h2>管理员登录</h2>
           <p>如忘记密码，请联系项目负责人重置。</p>
           <input v-model="password" type="password" placeholder="输入管理员密码" @keyup.enter="login">
@@ -541,7 +616,7 @@ function statusClass(s) {
           <div class="admin-tabs">
             <button v-for="[id, name] in tabs" :key="id" type="button" :class="{ on: tab === id }" @click="selectTab(id)">{{ name }}<span v-if="id === 'reports'" class="tab-count">{{ reportTotal }}</span></button>
           </div>
-          <LoadingState v-if="tabLoading" :text="loadingPhrase" />
+          <AdminLoading v-if="tabLoading" :text="loadingPhrase" />
 
           <details v-if="tab === 'reports'" class="panel">
     <summary class="panel-summary"><h3>举报记录 <span class="panel-count">{{ reports.length }}</span></h3></summary>
@@ -706,7 +781,7 @@ function statusClass(s) {
               <input v-model="search" placeholder="搜索标题 / 地点 / 描述">
               <span>{{ filteredItems.length }} 条</span>
             </div>
-            <LoadingState v-if="loading" :text="loadingPhrase" />
+            <AdminLoading v-if="loading" :text="loadingPhrase" />
             <div v-else-if="!filteredItems.length" class="empty">暂无内容</div>
             <div v-else class="item-list">
               <article v-for="it in pagedItems" :key="it.id" class="admin-item">
@@ -743,7 +818,7 @@ function statusClass(s) {
                 <div v-if="it.photoUrl" class="photo-frame">
                   <span v-if="!photoLoaded[it.id] && !photoFailed[it.id]" class="photo-loading">正在加载图片…</span>
                   <span v-else-if="photoFailed[it.id]" class="photo-loading">图片暂时无法显示</span>
-                  <img v-if="!photoFailed[it.id]" :src="photoSrc(it.photoUrl)" class="ai-photo" :class="{ 'photo-ready': photoLoaded[it.id] }" alt="" @load="photoLoaded[it.id] = true" @error="photoFailed[it.id] = true" @click="viewingImage = photoSrc(it.photoUrl)">
+                  <img v-if="!photoFailed[it.id]" :src="photoSrc(it.photoUrl)" class="ai-photo" :class="{ 'photo-ready': photoLoaded[it.id] }" alt="" loading="lazy" decoding="async" @load="photoLoaded[it.id] = true" @error="photoFailed[it.id] = true" @click="viewingImage = photoSrc(it.photoUrl)">
                 </div>
                 <div v-if="it.contact && it.contact.phone" class="ai-phone">📞 联系电话：{{ it.contact.phone }}</div>
                 <div class="ai-actions">
@@ -785,23 +860,49 @@ function statusClass(s) {
 </template>
 
 <style scoped>
-.admin-shell { width: 100%; min-width: 0; min-height: 100vh; background: #F3EEFA; color: #241C2E; font-family: inherit; }
-.admin-header { background: linear-gradient(135deg, #3B1D63, #5B2A91 60%, #7A3CB0); color: #fff; padding: 22px 0 20px; box-shadow: 0 8px 24px rgba(59,29,99,.16); }
-.admin-wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
-.brand { display: flex; align-items: center; gap: 12px; }
-.brand-mark { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: visible; background: transparent; border: 0; }
-  .brand-mark svg { width: 44px; height: 44px; display: block; filter: drop-shadow(0 0 8px rgba(216,181,106,.25)); }
-.brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .03em; }
-.brand p { margin: 5px 0 0; font-size: 11px; color: #D9CCEC; }
-.header-actions { float: right; margin-top: -42px; display: flex; gap: 8px; }
-.header-actions button { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24); color: #fff; border-radius: 9px; padding: 8px 14px; font-family: inherit; font-size: 11px; }
-.admin-main { padding: 22px 0 50px; }
+.admin-shell { width: 100%; min-width: 0; min-height: 100vh; padding-left: 232px; background: #F3EEFA; color: #241C2E; font-family: inherit; transition: padding-left .2s ease; }
+.admin-shell.guest { padding-left: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 32%, rgba(200,169,106,.13), transparent 32%), linear-gradient(155deg,#140a22,#2b1645 58%,#4b2477); }
+.admin-side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 120; width: 232px; padding: 20px 13px 16px; display: flex; flex-direction: column; background: #1B0D2A; color: #fff; box-shadow: 10px 0 30px rgba(20,8,32,.12); overflow: hidden; }
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 3px 7px 18px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.side-brand-mark { width: 34px; height: 34px; flex: none; }
+.side-brand-mark svg { width: 34px; height: 34px; display: block; filter: drop-shadow(0 0 7px rgba(216,181,106,.22)); }
+.side-brand b { display: block; font-size: 16px; letter-spacing: .08em; line-height: 1.1; }
+.side-brand span { display: block; margin-top: 4px; color: #9F8CAF; font-size: 7px; letter-spacing: .13em; }
+.side-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 0 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.16) transparent; }
+.side-title { margin: 17px 9px 6px; color: #8F7B9F; font-size: 9px; letter-spacing: .15em; }
+.side-nav button { width: 100%; min-height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 10px; margin: 1px 0; border: 0; border-radius: 9px; background: transparent; color: #B9A8C9; font-family: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.side-nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+.side-nav button.on { background: #4B1F6F; color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 #C8A96A; }
+.side-icon { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; opacity: .9; }
+.side-icon svg { width: 16px; height: 16px; display: block; }
+.side-count { margin-left: auto; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 9px; background: #C8A96A; color: #2E1D42; font-style: normal; font-size: 9px; font-weight: 700; line-height: 18px; text-align: center; }
+.side-foot { display: flex; flex-direction: column; gap: 3px; padding: 13px 8px 0; border-top: 1px solid rgba(255,255,255,.07); color: #705D82; font-size: 8px; line-height: 1.4; }
+.side-mask { position: fixed; inset: 0; z-index: 110; background: rgba(15,7,24,.48); }
+.admin-header { position: sticky; top: 0; z-index: 90; background: linear-gradient(135deg, #24102F, #3B1D63 58%, #5B2A91); color: #fff; padding: 0; box-shadow: 0 8px 24px rgba(30,14,47,.16); }
+.admin-topbar { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 9px 24px; flex-wrap: wrap; }
+.admin-crumb { font-size: 11px; color: #D9CCEC; white-space: nowrap; }
+.admin-crumb b { color: #fff; font-weight: 600; }
+.side-toggle { display: none; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.24); border-radius: 9px; background: rgba(255,255,255,.1); color: #fff; font-size: 17px; cursor: pointer; }
+.admin-wrap { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+.header-actions { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.header-actions button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: #fff; border-radius: 8px; padding: 7px 11px; font-family: inherit; font-size: 11px; cursor: pointer; }
+.header-actions button:hover { background: rgba(255,255,255,.17); }
+.header-actions button:disabled { opacity: .55; cursor: default; }
+.admin-main { padding: 22px 24px 50px; }
 .login-card { width: min(420px, 100%); margin: 70px auto; background: #fff; border: 1px solid #E7DDF4; border-radius: 18px; padding: 28px; box-shadow: 0 16px 44px rgba(59,29,99,.1); text-align: center; }
 .login-card h2 { margin: 0 0 8px; font-size: 20px; }
 .login-card p { margin: 0 0 18px; font-size: 11px; color: #8E7FA3; }
 .login-card input { width: 100%; box-sizing: border-box; background: #F8F4FD; border: 1px solid #EDE3F8; border-radius: 10px; padding: 11px; font-family: inherit; font-size: 13px; margin-bottom: 10px; }
 .primary { background: linear-gradient(135deg,#5B2A91,#7A3CB0); color: #fff; border: 0; border-radius: 9px; padding: 9px 15px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .login-card .primary { width: 100%; padding: 11px; }
+.login-brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
+.login-brand svg { width: 54px; height: 54px; display: block; filter: drop-shadow(0 0 12px rgba(216,181,106,.2)); }
+.login-brand b { margin-top: 10px; color: #2E1D42; font-size: 18px; letter-spacing: .08em; }
+.login-brand span { margin-top: 4px; color: #9B8AA9; font-size: 8px; letter-spacing: .14em; }
+.login-foot { margin-top: 13px; color: #A99BB9; font-size: 10px; line-height: 1.5; }
+.admin-shell.guest .admin-main { width: 100%; min-height: 100vh; padding: 40px 20px; display: flex; align-items: center; justify-content: center; }
+.admin-shell.guest .admin-wrap { width: 100%; max-width: none; margin: 0; }
+.admin-shell.guest .login-card { margin: 0 auto; background: #fff; box-shadow: 0 24px 70px rgba(10,4,18,.35); }
 .ghost { background: #fff; border: 1px solid #E4D8F1; color: #5B2A91; border-radius: 9px; padding: 8px 12px; font-family: inherit; font-size: 11px; cursor: pointer; }
 .danger { background: #fff; border: 1px solid #F3CFCF; color: #C0392B; border-radius: 9px; padding: 8px 12px; font-family: inherit; font-size: 11px; cursor: pointer; }
 .error { color: #C0392B; font-size: 11px; margin-top: 10px; }
@@ -862,15 +963,32 @@ textarea.field { min-height: 78px; resize: vertical; }
 .form-grid span { display: block; font-size: 10px; color: #8E7FA3; margin-bottom: 4px; }
 .log-row { font-size: 10.5px; color: #6E607F; padding: 7px 0; border-bottom: 1px solid #F0EAF7; word-break: break-all; }
 .empty { text-align: center; color: #A99BB9; font-size: 11px; padding: 26px 0; }
-@media (max-width: 760px) {
+@media (min-width: 1101px) {
+  .side-mask { display: none; }
+}
+@media (max-width: 1100px) {
+  .admin-shell { padding-left: 0; }
+  .admin-side { transform: translateX(-100%); transition: transform .2s ease; }
+  .admin-side.open { transform: translateX(0); }
+  .side-toggle { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .admin-topbar { padding: 9px 14px; flex-wrap: wrap; }
+  .admin-crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; justify-content: flex-start; }
+  .header-actions button { white-space: nowrap; }
+  .admin-main { padding: 18px 0 44px; }
   .admin-wrap { width: calc(100% - 24px); }
+  .overview-strip { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 760px) {
+  .admin-topbar { align-items: flex-start; }
+  .header-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; min-width: 0; gap: 6px; padding-bottom: 2px; overflow: visible; }
+  .header-actions button { width: 100%; padding: 7px 4px; }
   .overview-strip { grid-template-columns: repeat(3, 1fr); }
   .panel-grid { grid-template-columns: 1fr; }
   .admin-tabs { flex-wrap: nowrap; }
   .admin-tabs button { flex: 0 0 auto; }
-  .header-actions { float: none; margin-top: 12px; }
   .form-grid { grid-template-columns: 1fr; }
-  .brand h1 { font-size: 16px; }
+  .admin-main { padding: 14px 0 40px; }
 }
 </style>
 
@@ -924,7 +1042,7 @@ textarea.field { min-height: 78px; resize: vertical; }
 
 
 <style scoped>
-.deploy-status { width:min(1120px,calc(100% - 48px)); margin:12px auto 0; background:#FFF8E8; border:1px solid #F2DFC0; color:#8A5A16; border-radius:10px; padding:9px 12px; font-size:11px; display:flex; align-items:center; justify-content:space-between; }
+.deploy-status { width:min(1280px,calc(100% - 48px)); margin:12px auto 0; background:#FFF8E8; border:1px solid #F2DFC0; color:#8A5A16; border-radius:10px; padding:9px 12px; font-size:11px; display:flex; align-items:center; justify-content:space-between; }
 .deploy-status b { color:#5B2A91; font-size:13px; }
 </style>
 

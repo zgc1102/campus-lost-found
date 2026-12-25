@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --admin-bg: #F3EEFA;
+  --admin-ink: #241C2E;
+  --admin-brand: #5B2A91;
+  --admin-brand-deep: #3B1D63;
+  --admin-gold: #C8A96A;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--admin-bg);
+  color: var(--admin-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
