@@ -25,9 +25,19 @@ const stats = computed(() => {
 })
 
 const shown = reactive({ total: 0, closed: 0, today: 0 })
+const STATS_ANIM_KEY = 'sg:home:stats-animated:v1'
 let countFrame = null
+let statsAnimatedThisMount = false
+let statsAlreadyAnimated = false
+try { statsAlreadyAnimated = sessionStorage.getItem(STATS_ANIM_KEY) === '1' } catch (_) {}
 watch(stats, (val) => {
   cancelAnimationFrame(countFrame)
+  if (statsAlreadyAnimated || statsAnimatedThisMount || (!val.total && !val.closed)) {
+    shown.total = val.total
+    shown.closed = val.closed
+    shown.today = val.today
+    return
+  }
   const from = { ...shown }
   const start = performance.now()
   const step = (now) => {
@@ -36,7 +46,12 @@ watch(stats, (val) => {
     shown.total = Math.round(from.total + (val.total - from.total) * ease)
     shown.closed = Math.round(from.closed + (val.closed - from.closed) * ease)
     shown.today = Math.round(from.today + (val.today - from.today) * ease)
-    if (p < 1) countFrame = requestAnimationFrame(step)
+    if (p < 1) {
+      countFrame = requestAnimationFrame(step)
+    } else {
+      statsAnimatedThisMount = true
+      try { sessionStorage.setItem(STATS_ANIM_KEY, '1') } catch (_) {}
+    }
   }
   countFrame = requestAnimationFrame(step)
 }, { immediate: true })
@@ -119,9 +134,11 @@ function openAnnouncements() {
         <i>校园失物招领</i>
       </div>
       <div class="sg-top-actions">
-        <button type="button" class="sg-icon-btn sg-help" title="使用引导" aria-label="使用引导" @click="replayTour">?</button>
         <button type="button" class="sg-icon-btn" title="通知" aria-label="通知" @click="$emit('nav', 'notices')">
-          <span aria-hidden="true">🔔</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
+          </svg>
           <span v-if="unread" class="sg-bell-dot">{{ unread > 99 ? '99+' : unread }}</span>
         </button>
         <button type="button" class="sg-icon-btn" title="我的" aria-label="我的" @click="$emit('nav', 'mine')">
@@ -161,6 +178,10 @@ function openAnnouncements() {
           <span>已找回 <b>{{ shown.closed }}</b></span>
           <button type="button" @click="replayTour">第一次用？看导览 →</button>
         </div>
+        <button type="button" class="sg-hero-all" @click="$emit('nav', 'lost')">
+          <span>查看全部失物 / 寻物</span>
+          <span aria-hidden="true">→</span>
+        </button>
       </section>
 
       <section class="sg-notice sg-announcement" role="region" aria-label="校园公告">
@@ -189,22 +210,7 @@ function openAnnouncements() {
         </div>
       </section>
 
-      <section class="sg-ai-card" aria-label="AI 智能审核系统">
-        <div class="sg-ai-top">
-          <span class="sg-ai-orb">AI</span>
-          <div class="sg-ai-title-wrap">
-            <span class="sg-kicker">AI 具体帮你做什么</span>
-            <h2>AI 智能审核系统</h2>
-            <p>从发布到认领，AI 全程把关。</p>
-          </div>
-          <span class="sg-ai-live">自动运行</span>
-        </div>
-        <div class="sg-ai-steps">
-          <div><span>01</span><b>内容审核</b><i>文字 + 图片</i></div>
-          <div><span>02</span><b>线索匹配</b><i>寻物 ↔ 招领</i></div>
-          <div><span>03</span><b>认领核验</b><i>物品特征</i></div>
-        </div>
-      </section>
+
 
       <section class="sg-section sg-secondary">
         <div class="sg-section-head">
@@ -270,6 +276,23 @@ function openAnnouncements() {
           <span><b>初来清华，想先问一句？</b><i>访客进校、校园卡丢了、食堂在哪。</i></span>
           <span aria-hidden="true">→</span>
         </button>
+      </section>
+
+      <section class="sg-ai-card" aria-label="AI 智能审核系统">
+        <div class="sg-ai-top">
+          <span class="sg-ai-orb">AI</span>
+          <div class="sg-ai-title-wrap">
+            <span class="sg-kicker">AI 具体帮你做什么</span>
+            <h2>AI 智能审核系统</h2>
+            <p>从发布到认领，AI 全程把关。</p>
+          </div>
+          <span class="sg-ai-live">自动运行</span>
+        </div>
+        <div class="sg-ai-steps">
+          <div><span>01</span><b>内容审核</b><i>文字 + 图片</i></div>
+          <div><span>02</span><b>线索匹配</b><i>寻物 ↔ 招领</i></div>
+          <div><span>03</span><b>认领核验</b><i>物品特征</i></div>
+        </div>
       </section>
 
       <footer class="sg-footer">
@@ -424,6 +447,13 @@ function openAnnouncements() {
   border: 0; background: transparent; padding: 0;
   color: #F0D8A6; font-family: inherit; font-size: 10px; cursor: pointer;
 }
+.sg-hero-all {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 9px; padding: 0; border: 0; background: transparent;
+  color: #F0D8A6; font-family: inherit; font-size: 10px; cursor: pointer;
+}
+.sg-hero-all span:last-child { font-size: 14px; line-height: 1; }
 
 .sg-notice {
   display: block;

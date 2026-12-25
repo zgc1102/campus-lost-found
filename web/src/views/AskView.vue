@@ -10,7 +10,7 @@ const answer = ref('')
 const sources = ref([])
 const loading = ref(false)
 
-const chips = ['校园卡丢了怎么办', '捡到东西应该交到哪里', '怎么认领丢的东西', '交接时要注意什么']
+const chips = ['访客怎么预约进清华', '校园卡丢了怎么办', '捡到东西应该交到哪里', '怎么认领丢的东西', '清华有哪些食堂']
 
 const cleanAnswer = computed(() => {
   const text = String(answer.value || '')
@@ -57,10 +57,10 @@ onMounted(() => {
       <div class="t">校园问答</div>
     </div>
     <div class="scroll">
-      <div class="ask-hint">基于校园失物知识库回答，答案会标注来源；知识库没有的会直接说不知道。</div>
+      <div class="ask-hint">基于校园知识库（入校、校园卡、食堂、失物招领和平台使用）回答，答案会标注来源；知识库没有的会直接说不知道。</div>
 
       <div class="ask-row">
-        <input v-model="question" maxlength="200" placeholder="输入问题，例如：校园卡丢了怎么办" @keyup.enter="ask()">
+        <input v-model="question" maxlength="200" placeholder="输入问题，例如：访客怎么预约进清华" @keyup.enter="ask()">
         <button type="button" class="btn" :disabled="loading" @click="ask()">问</button>
       </div>
 

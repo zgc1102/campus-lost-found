@@ -351,6 +351,13 @@ function back() {
 #screen-tag > .tag-top { background:linear-gradient(135deg,#3B1D63,#5A2A8C 65%,#7A3CB0) !important; color:#fff !important; border-bottom:1px solid rgba(200,169,106,.35); }
 #screen-tag .tag-page-title { color:#fff !important; }
 #screen-tag .tag-back, #screen-tag .tag-history { color:#fff !important; background:rgba(255,255,255,.08) !important; border:1px solid rgba(255,255,255,.4) !important; }
+.qr-frame { animation: qrReveal .78s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes qrReveal {
+  0% { clip-path: inset(49% 49% 49% 49% round 16px); opacity: 0; transform: scale(.92); }
+  55% { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0 round 0); opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .qr-frame { animation: none; } }
 .tag-lookup button { color: #fff !important; }
 .tag-sec > label.tag-mode { display: flex !important; align-items: center; gap: 7px; font-size: 10px !important; font-weight: 400 !important; color: var(--ink) !important; margin: 7px 0 0 !important; }
 .tag-sec > label.tag-mode input { width: auto !important; margin: 0; }

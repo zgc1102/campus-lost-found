@@ -107,9 +107,11 @@ body{
 .item .btn{padding:6px 12px;font-size:10.5px;border-radius:99px!important;background:#fff;border:1px solid var(--line-2);color:var(--primary);}
 
 /* 工具条 */
-.page-bar{padding:0 0 10px;margin:0 0 10px;background:transparent!important;border:0!important;}
-.pb-search{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px;padding:9px 12px;}
-.pb-search input{background:transparent!important;color:var(--ink)!important;}
+.page-bar{padding:6px 7px 6px 13px;margin:0 0 12px;background:#fff!important;border:1px solid #E9DFF4!important;border-radius:15px;box-shadow:0 8px 22px rgba(70,42,108,.06);}
+.pb-search{background:transparent!important;border:0!important;border-radius:0;padding:0;gap:8px;}
+.pb-mag{width:16px;height:16px;flex:0 0 16px;color:#A08DB5;}
+.pb-search input{background:transparent!important;color:var(--ink)!important;font-size:12px;}
+.pb-search input::placeholder{color:#AFA0BF;}
 .pb-ico{background:#fff!important;border:1px solid var(--line)!important;color:var(--primary)!important;}
 .pb-ico.primary{background:var(--primary)!important;color:#fff!important;border:0!important;}
 .tip-box,.warn-box{background:#F5FAF7;border:1px solid var(--line);border-left:3px solid var(--primary-2);border-radius:12px;color:#5E536F;}

@@ -74,7 +74,10 @@ function label(x) {
       <div v-else-if="!results.length" class="empty">没有找到相关内容</div>
       <div v-else class="vue-list">
         <article v-for="it in results" :key="it.id" class="item" @click="openResult(it)">
-          <div class="thumb">{{ it.type === 'help' ? '🤝' : '📦' }}</div>
+          <div class="thumb" :style="it.photoUrl ? 'padding:0;overflow:hidden' : ''">
+            <img v-if="it.photoUrl" :src="it.photoUrl" alt="" loading="lazy">
+            <span v-else>{{ it.type === 'help' ? '🤝' : '📦' }}</span>
+          </div>
           <div class="body">
             <div class="tt"><span class="src-tag">{{ label(it) }}</span>{{ it.title }}</div>
             <div class="dd">{{ it.desc }}</div>

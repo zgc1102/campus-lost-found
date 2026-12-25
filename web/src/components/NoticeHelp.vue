@@ -58,6 +58,10 @@ function submitPhone() {
   <div class="nd-card nd-help-card">
     <div class="nd-card-title">{{ notice.helpIsDonation ? '赠与申请' : '帮忙说明' }}</div>
     <div class="nd-message">{{ notice.claimMessage || notice.text }}</div>
+    <div v-if="notice.isPublisher && ['high','restricted'].includes(notice.claimantRisk?.level)" class="nd-risk-alert">
+      <b>安全提醒：{{ notice.claimantRisk.level === 'restricted' ? '该申请人近期有多次高风险内容记录' : '该申请人近期有高风险内容记录' }}</b>
+      <p>请优先在公共场所交接并核对物品细节，不要提前转账、提供验证码或点击陌生链接。</p>
+    </div>
     <div v-if="notice.claimAi" class="nd-ai-check">
       <b>信息对比度：{{ notice.claimAi.confidence }}%</b>
       <span>仅供发布者参考</span>

@@ -4,6 +4,9 @@
 .nd-kv b { color:#3F3350; font-weight:500; text-align:right; }
 .nd-message { margin-top:5px; font-size:9.5px; line-height:1.7; color:#6F607F; white-space:pre-wrap; }
 .nd-help-card { border-color:#D8E8DD; background:#FBFEFC; }
+.nd-risk-alert { margin-top:8px; padding:9px 10px; border:1px solid #F0C9BC; border-radius:9px; background:#FFF4F0; color:#7E2E20; }
+.nd-risk-alert b { display:block; font-size:10px; }
+.nd-risk-alert p { margin:4px 0 0; color:#9A5547; font-size:8.5px; line-height:1.65; }
 .nd-ai-check { margin-top:8px; padding:8px; border:1px solid #E7DCF4; border-radius:9px; background:#FBF8FF; }
 .nd-ai-check b { display:block; font-size:10.5px; color:#5B2A91; }
 .nd-ai-check span { display:block; margin-top:2px; font-size:8px; color:#9A8CAD; }

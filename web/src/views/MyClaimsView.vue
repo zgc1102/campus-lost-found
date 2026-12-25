@@ -107,6 +107,7 @@ function claimConfidence(c) {
             <div class="mc-card-line"><i>认领</i><b>{{ c.itemTitle }}</b><span>{{ claimStatus(c.status) }}</span></div>
             <div class="mc-card-meta">{{ claimLabel(c) }}</div>
             <p class="mc-msg">{{ c.message }}</p>
+            <div v-if="['high','restricted'].includes(c.claimantRisk?.level)" class="mc-risk">安全提醒：{{ c.claimantRisk.level === 'restricted' ? '该申请人近期有多次高风险内容记录' : '该申请人近期有高风险内容记录' }}，请谨慎交接。</div>
             <div v-if="c.aiCheck" class="mc-ai">信息对比度 {{ claimConfidence(c.aiCheck) }}% · {{ claimVerdict(c.aiCheck) }}</div>
             <div v-if="c.hint" class="mc-hint">{{ c.hint.text }}</div>
             <div class="mc-actions">
@@ -130,6 +131,7 @@ function claimConfidence(c) {
             <div class="mc-card-line"><i>互助</i><b>{{ c.itemTitle }}</b><span>{{ claimStatus(c.status) }}</span></div>
             <div class="mc-card-meta">{{ claimLabel(c) }}</div>
             <p class="mc-msg">{{ c.message }}</p>
+            <div v-if="['high','restricted'].includes(c.claimantRisk?.level)" class="mc-risk">安全提醒：{{ c.claimantRisk.level === 'restricted' ? '该申请人近期有多次高风险内容记录' : '该申请人近期有高风险内容记录' }}，请谨慎交接。</div>
             <div class="mc-actions">
               <template v-if="c.status === 'accepted'"><button type="button" class="primary" @click.stop="completeClaim(c)">{{ isDonation(c) ? '完成捐赠' : '完成帮助' }}</button></template>
               <template v-else-if="c.status === 'pending'"><button type="button" class="primary" @click.stop="actClaim(c, 'accepted')">{{ isDonation(c) ? '同意赠与' : '接受帮忙' }}</button><button type="button" class="ghost" @click.stop="actClaim(c, 'need_more')">补充说明</button><button type="button" class="ghost" @click.stop="actClaim(c, 'rejected')">{{ isDonation(c) ? '婉拒赠与' : '婉拒' }}</button></template>
@@ -175,6 +177,7 @@ function claimConfidence(c) {
 .mc-card-meta { margin-top: 4px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mc-msg { margin: 6px 0 0; color: #4d3a5b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.55; }
 .mc-ai { margin-top: 6px; color: #4b1f6f; background: #fbf7fc; border: 1px solid #f2eaf5; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mc-risk { margin-top: 6px; color: #9a5547; background: #fff4f0; border: 1px solid #f0c9bc; border-radius: 6px; padding: 5px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.55; }
 .mc-hint { margin-top: 5px; color: #b1843e; background: #fff9ed; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mc-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
 .mc-actions button { height: 29px; padding: 0 9px; border-radius: 7px; font-family: inherit; font-size: 9px; font-weight: 700; border: 1px solid transparent; cursor: pointer; }

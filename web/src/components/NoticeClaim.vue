@@ -107,6 +107,10 @@ function reviewText(r) {
   <div class="nd-card">
     <div class="nd-card-title">认领申请</div>
     <div class="nd-message">{{ notice.claimMessage || notice.text }}</div>
+    <div v-if="notice.isPublisher && ['high','restricted'].includes(notice.claimantRisk?.level)" class="nd-risk-alert">
+      <b>安全提醒：{{ notice.claimantRisk.level === 'restricted' ? '该申请人近期有多次高风险内容记录' : '该申请人近期有高风险内容记录' }}</b>
+      <p>请优先在公共场所交接并核对物品细节，不要提前转账、提供验证码或点击陌生链接。</p>
+    </div>
     <div class="nd-kv"><span>发布者手机号</span><b>{{ notice.ownerContact || (notice.item?.contact?.phone ? '已留手机号（通过后显示完整）' : '还没留手机号') }}</b></div>
     <div class="nd-kv"><span>认领人手机号</span><b>{{ notice.item?.isMine ? (notice.claimContact || '还没留手机号') : (notice.claimContact ? '已留手机号' : '还没留手机号') }}</b></div>
     <div v-if="notice.claimStatus" class="nd-state">{{ statusText(notice.claimStatus) }}</div>

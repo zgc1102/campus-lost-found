@@ -575,6 +575,13 @@ AI_SYSTEM_PROMPT = (
     "间隔符号、繁体字来隐藏违规含义，请先还原真实语义再判断。\n"
     "违法内容（色情招嫖、性服务、代考代写、毒品枪支、赌博贷款洗钱、"
     "买卖证件发票账号、诈骗引流）一律 reject。\n"
+    "第四步：识别辱骂、人身威胁、恐吓、报复、暴力、性骚扰、性别歧视、"
+    "地域歧视、民族歧视、性取向歧视、外貌羞辱、政治极端或煽动性言论。"
+    "上述内容一律 reject（risk 85-100），理由写明具体类型。"
+    "注意区分：正常的失物描述提到“剪刀、玩具枪、报警、杀毒、防身”等物品或安全提醒，"
+    "不是在威胁或交易时不要误判；引用或反讽也要结合上下文。\n"
+    "第五步：结合标题、正文、地点、图片识别等上下文判断真实语义，"
+    "识别拼音、谐音、缩写、拆字、emoji、分隔符和隐晦暗示；不要只按单个关键词机械判断。\n"
     "正常情况：真实的失物招领/寻物启事，哪怕描述很短、带了手机号，"
     "或提到悬赏酬谢，都算通过。\n"
     "只输出 JSON，不要输出任何其他文字。字段："
@@ -854,7 +861,9 @@ AI_BINARY_PROMPT = (
     "你是校园失物招领平台的终审员。判断这条启事能不能直接公开给同学看。"
     "只回答 JSON：{\"publish\": true 或 false, \"reason\": \"不超过 30 字\"}。"
     "规则：真实的丢东西/捡到东西 = true；"
-    "交友、找对象、招嫖、招聘、二手交易、广告、诈骗、违法 = false；"
+    "交友、找对象、招嫖、招聘、二手交易、广告、诈骗、违法、"
+    "辱骂威胁、人身恐吓、性别/地域/民族歧视、政治极端言论 = false；"
+    "注意正常描述物品时提到剪刀、玩具枪、报警、防身等词，不要误判；"
     "只判断能否公开，不要判断或提及“寻物/招领”类型；"
     "拿不准时宁可 false。"
 )
@@ -1294,7 +1303,7 @@ def moderate_tag(text):
 
 
 def moderate_text(text, title="用户输入", allow_help=False):
-    """所有用户可输入文本的统一审核；帮忙申请只走本地规则，不接外部模型。"""
+    """所有用户可输入文本的统一审核；爱心互助内容不做业务范围驳回，但仍做安全审核。"""
     text = str(text or "").strip()
     if not text:
         return True, ""
@@ -1302,7 +1311,6 @@ def moderate_text(text, title="用户输入", allow_help=False):
         blocked = [w for w in TITLE_BLOCK if w in text]
         if blocked:
             return False, "内容包含不适合校园互助的词：%s" % "、".join(blocked)
-        return True, ""
     probe = {
         "type": "help" if allow_help else "found",
         "cat": "help_borrow" if allow_help else "other",
@@ -2806,6 +2814,7 @@ class Handler(BaseHTTPRequestHandler):
                     "message": c.get("message") or "",
                     "history": c.get("history") or [],
                     "aiCheck": c.get("aiCheck") or None,
+                    "claimantRisk": risk_profile.get_level(c.get("from")) if side == "received" else None,
                     "status": c.get("status") or "pending",
                     "createdAt": c.get("createdAt") or 0,
                 }
@@ -3042,6 +3051,10 @@ class Handler(BaseHTTPRequestHandler):
                     row["canRevealPhone"] = bool(it and not cl.get("phonesHidden")
                                                  and _can_reveal_phone(it, cl, owner, item_map.values()))
                     row["claimAi"] = cl.get("aiCheck") or None
+                    try:
+                        row["claimantRisk"] = risk_profile.get_level(cl.get("from"))
+                    except Exception:
+                        row["claimantRisk"] = None
                 if n.get("type") == "match":
                     src = item_map.get(n.get("matchSourceId"))
                     tgt = item_map.get(n.get("matchTargetId"))

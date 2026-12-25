@@ -43,6 +43,9 @@ function chips(x) {
   return x.fields ? Object.values(x.fields).filter(Boolean).slice(0, 3) : []
 }
 
+const activeCat = computed(() => cats.find((c) => c.id === active.value) || cats[0])
+const searchPlaceholder = computed(() => '搜索' + activeCat.value.title)
+
 const visible = computed(() => {
   const q = query.value.trim().toLowerCase()
   return items.value
@@ -126,7 +129,7 @@ async function submitHelp() {
       <div class="page-bar">
         <div class="pb-search">
           <svg class="pb-mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
-          <input v-model="query" placeholder="搜索爱心求助">
+          <input v-model="query" :placeholder="searchPlaceholder">
         </div>
         <button type="button" class="pb-ico primary" title="发布求助" @click="$emit('publish', 'help', active)">＋</button>
         <button type="button" class="pb-ico" title="问一问" @click="$emit('nav', 'ask')">
