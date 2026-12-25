@@ -27,6 +27,11 @@ function openTag(tag) {
   emit('nav', 'tagshow')
 }
 
+function openNotify(tag) {
+  sessionStorage.setItem('sg:tagNotifyCode', tag.code)
+  emit('nav', 'tagnotify')
+}
+
 async function removeTag(tag) {
   if (busy.value) return
   if (!confirm('确定注销「' + tag.code + '」？注销后别人扫码会显示此码已注销。')) return
@@ -46,6 +51,13 @@ function fmt(ts) {
   if (!ts) return '刚刚'
   const d = new Date(ts)
   return d.toLocaleDateString('zh-CN')
+}
+
+function short(ts) {
+  if (!ts) return ''
+  const d = new Date(Number(ts) || 0)
+  if (!Number.isFinite(d.getTime())) return ''
+  return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 </script>
 
@@ -76,11 +88,17 @@ function fmt(ts) {
         <article v-for="tag in tags" :key="tag.code" class="mt-card">
           <div class="mt-qr" role="button" tabindex="0" @click="openTag(tag)" @keyup.enter="openTag(tag)"><img v-if="tag.qrData" :src="tag.qrData" alt="拾光码"></div>
           <div class="mt-info">
-            <div class="mt-card-head"><b>{{ tag.itemName || '我的物品' }}</b><span>有效</span></div>
-            <div class="mt-code">SG · {{ tag.code }}</div>
-            <div class="mt-meta">注册于 {{ fmt(tag.createdAt) }} · 已收到扫码通知 {{ tag.notifyCount || 0 }} 次</div>
+            <div class="mt-card-head">
+              <b>{{ tag.itemName || '我的物品' }}</b>
+              <span class="mt-valid">有效</span>
+              <span v-if="tag.newNotifyCount" class="mt-new">新通知 {{ tag.newNotifyCount }}</span>
+            </div>
+            <div class="mt-code">{{ tag.code }}</div>
+            <div class="mt-meta">注册于 {{ fmt(tag.createdAt) }}</div>
+            <div class="mt-meta">已收到扫码通知 {{ tag.notifyCount || 0 }} 次<span v-if="tag.lastNotifyAt"> · 最近 {{ short(tag.lastNotifyAt) }}</span></div>
             <div class="mt-actions">
               <button type="button" class="ghost" @click="openTag(tag)">查看二维码</button>
+              <button type="button" class="ghost" @click="openNotify(tag)">扫码记录</button>
               <button type="button" class="danger" :disabled="busy === tag.code" @click="removeTag(tag)">{{ busy === tag.code ? '注销中…' : '注销' }}</button>
             </div>
           </div>
@@ -103,7 +121,9 @@ function fmt(ts) {
 .mt-info { flex: 1; min-width: 0; }
 .mt-card-head { display: flex; align-items: center; gap: 6px; }
 .mt-card-head b { flex: 1; min-width: 0; color: #2e1d42; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mt-card-head span { flex: 0 0 auto; color: #3b8a6b; background: #edf6f2; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7px; }
+.mt-card-head span { flex: 0 0 auto; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7px; }
+.mt-card-head .mt-valid { color: #3b8a6b; background: #edf6f2; }
+.mt-card-head .mt-new { color: #a15f1d; background: #fff0d8; }
 .mt-code { margin-top: 4px; color: #5b2a82; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; letter-spacing: .08em; }
 .mt-meta { margin-top: 4px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
 .mt-actions { display: flex; gap: 6px; margin-top: 8px; }

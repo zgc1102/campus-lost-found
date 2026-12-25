@@ -1,10 +1,9 @@
 <script setup>
 import { ref } from 'vue'
-import ImageViewer from './ImageViewer.vue'
+import ImageHistory from './ImageHistory.vue'
 import { compressImage } from '../utils/image'
 const props = defineProps({ notice: { type: Object, required: true } })
 const emit = defineEmits(['reveal', 'publish', 'block', 'close', 'ignore', 'request-photo', 'supplement-photo', 'reopen', 'unblock'])
-const viewerUrl = ref('')
 const photoPreview = ref('')
 const photoMsg = ref('')
 const uploading = ref(false)
@@ -43,14 +42,6 @@ function time(ts) {
   if (!Number.isFinite(d.getTime())) return ''
   return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
-function openPhoto() {
-  if (props.notice.report?.photo) viewerUrl.value = props.notice.report.photo
-}
-function reviewText(r) {
-  if (!r || !r.safe) return ''
-  const pct = Math.round(Number(r.confidence || 0) * 100)
-  return `图片审核：通过 · ${r.category || '无'} · ${pct}%${r.reason ? ' · ' + r.reason : ''}`
-}
 </script>
 
 <template>
@@ -60,10 +51,10 @@ function reviewText(r) {
     <div class="nd-kv"><span>拾光码物品</span><b>{{ notice.report?.tagItem || '我的物品' }}</b></div>
     <div class="nd-kv"><span>上报时间</span><b>{{ time(notice.report?.at) }}</b></div>
     <div class="nd-message">{{ notice.report?.message }}</div>
-    <div v-if="notice.report?.photo" style="margin-top:8px">
-      <img :src="notice.report.photo" alt="物品照片" title="双击查看大图" style="max-width:100%;max-height:220px;border-radius:9px;border:1px solid #EADFF5;cursor:zoom-in" @dblclick="openPhoto">
-      <div v-if="reviewText(notice.report.photoReview)" class="nd-review">{{ reviewText(notice.report.photoReview) }}</div>
-    </div>
+    <ImageHistory
+      :images="notice.report?.photos?.length ? notice.report.photos : (notice.report?.photo ? [{ image: notice.report.photo, moderation: notice.report.photoReview || {} }] : [])"
+      original
+    />
     <div v-if="notice.isReportFinder && notice.report?.needPhoto" class="nd-phone-fill upload-box">
       <p>失主想请你补充一张物品照片，辛苦上传，谢谢配合。</p>
       <p class="upload-tip">建议选择 2MB 以内的 JPG / PNG，系统会自动压缩。</p>
@@ -92,7 +83,6 @@ function reviewText(r) {
     </template>
     <button type="button" class="btn ghost" @click="$emit('ignore')">忽略</button>
   </div>
-  <ImageViewer :src="viewerUrl" @close="viewerUrl = ''" />
 </template>
 
 <style src="../styles/notice-branch.css"></style>

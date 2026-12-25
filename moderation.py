@@ -71,8 +71,16 @@ def _text_of(messages):
     return "\n".join(rows)
 
 
+def _review_messages(report):
+    if report.get("scope") == "message":
+        selected = report.get("selectedMessages") or []
+        if selected:
+            return selected
+    return report.get("messages") or []
+
+
 def _local_risk(report):
-    text = _text_of(report.get("messages") or [])
+    text = _text_of(_review_messages(report))
     hits = []
     high = ("约炮", "裸照", "开房", "包养", "代考", "替考", "转账", "验证码", "二维码付款")
     mid = ("傻逼", "滚", "去死", "骚扰", "加微信", "私聊", "多少钱", "包夜")
@@ -108,7 +116,7 @@ def _call_ai(report):
     cfg = _ai_config()
     if not cfg["api_key"]:
         return None
-    text = _text_of(report.get("messages") or [])
+    text = _text_of(_review_messages(report))
     prompt = (
         "你是校园失物招领平台的安全审核员。只根据下面这段匿名聊天判断是否存在"
         "言语骚扰、色情擦边、诈骗、广告刷屏、代考或其他违规。"
@@ -284,6 +292,8 @@ def create(report):
         "detail": _clip(report.get("detail"), 500),
         "scope": "message" if report.get("scope") == "message" else "chat",
         "messageId": _clip(report.get("messageId"), 64),
+        "messageIds": [_clip(x, 64) for x in (report.get("messageIds") or []) if str(x or "").strip()][:60],
+        "selectedMessages": (report.get("selectedMessages") or [])[:60],
         "messages": (report.get("messages") or [])[-60:],
         "status": "pending",
         "createdAt": _now(),

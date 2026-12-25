@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { api } from '../api'
 import { compressImage } from '../utils/image'
 import ImageViewer from '../components/ImageViewer.vue'
+import { useChatScroll } from '../composables/useChatScroll'
 
 const props = defineProps({
   code: { type: String, default: '' }
@@ -22,6 +23,7 @@ const photoMsg = ref('')
 const viewerUrl = ref('')
 const chat = ref([])
 const chatText = ref('')
+const { listEl, onScroll, scrollToBottom } = useChatScroll(chat)
 
 onMounted(async () => {
   if (!props.code) { error.value = '拾光码链接不完整'; loading.value = false; return }
@@ -142,8 +144,10 @@ async function sendChat() {
         </div>
         <div v-if="sent && reportId" class="scan-chat">
           <div class="sc-title">和失主匿名沟通</div>
-          <div v-for="(m, i) in chat" :key="i" class="sc-msg" :class="m.from === 'finder' ? 'mine' : 'other'">
-            <span>{{ m.text }}</span>
+          <div ref="listEl" class="sc-messages" @scroll="onScroll">
+            <div v-for="(m, i) in chat" :key="i" class="sc-msg" :class="m.from === 'finder' ? 'mine' : 'other'">
+              <span>{{ m.text }}</span>
+            </div>
           </div>
           <div class="sc-input">
             <input v-model="chatText" maxlength="200" placeholder="回复失主，不需要暴露手机号">
@@ -222,6 +226,9 @@ async function sendChat() {
 <style scoped>
 .scan-chat { background:#fff; border:1px solid #EADFF5; border-radius:14px; padding:12px; margin-top:10px; }
 .sc-title { font-size:11px; font-weight:600; color:#3B1D63; margin-bottom:8px; }
+.sc-messages { height: min(42vh, 320px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -2px; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #d9c6ec transparent; }
+.sc-messages::-webkit-scrollbar { width: 5px; }
+.sc-messages::-webkit-scrollbar-thumb { background: #d9c6ec; border-radius: 99px; }
 .sc-msg { display:flex; margin:5px 0; }
 .sc-msg span { max-width:82%; font-size:11px; line-height:1.6; padding:7px 9px; border-radius:10px; }
 .sc-msg.other span { background:#F4EEFB; color:#4E445D; }

@@ -29,6 +29,8 @@ from urllib.parse import unquote, urlparse, parse_qs
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 import moderation
 import chat_guard
+import media_history
+import tag_activity
 import risk_profile
 import image_guard
 import enforcement
@@ -226,6 +228,7 @@ def _tag_public(tag, base_url="", with_qr=False):
         "phoneVisible": bool(phone and mode == "phone"),
         "createdAt": tag.get("createdAt"),
         "notifyCount": tag.get("notifyCount") or 0,
+        "lastNotifyAt": tag.get("lastNotifyAt") or 0,
         "deactivated": not tag.get("active", True),
         "inactiveReason": ("returned" if tag.get("pausedAt") else "deactivated") if not tag.get("active", True) else "",
         "verified": True,
@@ -1342,6 +1345,21 @@ def moderate_announcement(text):
     if hits:
         return False, "公告包含本地词库拦截词：%s" % "、".join(hits[:8])
     return True, ""
+
+
+def item_owner_phone(item, tags=None):
+    """发布者手机号：优先物品上留的号码，没有则使用其有效拾光码手机号。"""
+    phone = str(((item or {}).get("contact") or {}).get("phone") or "").strip()
+    if phone:
+        return phone
+    try:
+        rows = tags if tags is not None else load_tags()
+        owner = (item or {}).get("ownerToken")
+        tag = next((t for t in rows
+                    if t.get("owner") == owner and t.get("active", True) and t.get("phone")), None)
+        return str((tag or {}).get("phone") or "").strip()
+    except Exception:
+        return ""
 
 
 def _can_reveal_phone(item, claim, owner, all_items):
@@ -2581,7 +2599,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "物品不存在"}, 404)
                 if owner not in (item.get("ownerToken"), claim.get("from")):
                     return self._json({"error": "无权查看"}, 403)
-                return self._json({"image": claim.get("supplementImage") or ""})
+                images = media_history.claim_images(claim)
+                return self._json({"image": claim.get("supplementImage") or (images[-1]["image"] if images else ""),
+                                   "images": images})
 
         if path.startswith("/api/reports/") and path.endswith("/image"):
             owner = self._owner()
@@ -2592,7 +2612,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "上报不存在"}, 404)
                 if owner not in (report.get("owner"), report.get("finder")):
                     return self._json({"error": "无权查看"}, 403)
-                return self._json({"image": report.get("photo") or ""})
+                images = media_history.report_images(report)
+                return self._json({"image": report.get("photo") or (images[-1]["image"] if images else ""),
+                                   "images": images})
 
         if path.startswith("/api/photo/"):
             item_id = path[len("/api/photo/"):]
@@ -2688,7 +2710,12 @@ class Handler(BaseHTTPRequestHandler):
             host = self.headers.get("Host") or "127.0.0.1:8000"
             scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
             base = scheme + "://" + host
-            return self._json([_tag_public(x, base, with_qr=True) for x in tags])
+            out = []
+            for x in tags:
+                row = _tag_public(x, base, with_qr=True)
+                row.update(tag_activity.owner_activity(x))
+                out.append(row)
+            return self._json(out)
 
         if path.startswith("/api/tags/") and len(path) > len("/api/tags/"):
             code = path[len("/api/tags/"):].strip("/")
@@ -2863,10 +2890,11 @@ class Handler(BaseHTTPRequestHandler):
                             else mask_contact(c.get("contact"))
                         )
                 if (c.get("status") in ("accepted", "completed") or c.get("phoneRevealed")):
-                    _phones_ready = bool((c.get("contact") or "").strip() and ((it.get("contact") or {}).get("phone") or "").strip())
+                    _owner_phone = item_owner_phone(it)
+                    _phones_ready = bool((c.get("contact") or "").strip() and _owner_phone)
                     if it.get("type") == "help" and not _phones_ready:
                         return out
-                    out["ownerContact"] = (it.get("contact") or {}).get("phone") or ""
+                    out["ownerContact"] = _owner_phone
                     out["claimContact"] = c.get("contact") or ""
                     out["phoneRevealed"] = bool(c.get("phoneRevealed"))
                 if c.get("status") == "accepted" and c.get("returnCode"):
@@ -2987,7 +3015,10 @@ class Handler(BaseHTTPRequestHandler):
                         "at": rp.get("createdAt"),
                         "itemId": rp.get("itemId") or "",
                         "phoneRevealed": bool(rp.get("phoneRevealed")),
-                        "ownerContact": _tag.get("phone") if rp.get("phoneRevealed") else "",
+                        # 失主本人始终能看到自己拾光码上的手机号；捡到者只有公布后
+                        # 才能看到。这样“公布双方手机号”弹窗不会在已有号码时
+                        # 还误让失主重新填写。
+                        "ownerContact": (_tag.get("phone") or "") if (rp.get("phoneRevealed") or owner == rp.get("owner")) else "",
                     }
                 it = item_map.get(n.get("itemId"))
                 if it:
@@ -3045,8 +3076,8 @@ class Handler(BaseHTTPRequestHandler):
                                            else mask_contact(cl.get("contact")))
                     if cl.get("phonesHidden"):
                         row["claimContact"] = ""
-                    if _revealed and it:
-                        row["ownerContact"] = (it.get("contact") or {}).get("phone") or ""
+                    if it and not cl.get("phonesHidden") and (_revealed or it.get("ownerToken") == owner):
+                        row["ownerContact"] = item_owner_phone(it, list(tags_by_code.values()))
                     if cl.get("phonesHidden"):
                         row["ownerContact"] = ""
                     row["canRevealPhone"] = bool(it and not cl.get("phonesHidden")
@@ -3481,6 +3512,7 @@ class Handler(BaseHTTPRequestHandler):
                     "code": code, "owner": owner, "itemName": item_name,
                     "phone": phone, "mode": mode, "note": note,
                     "createdAt": now_ms(), "notifyCount": 0,
+                    "notifySeenCount": 0, "lastNotifyAt": 0,
                 }
                 tags.append(tag)
                 save_tags(tags)
@@ -3489,6 +3521,29 @@ class Handler(BaseHTTPRequestHandler):
             out = _tag_public(tag, scheme + "://" + host, with_qr=True)
             out["reused"] = False
             return self._json(out)
+
+        if path == "/api/tags/mine/notifications":
+            owner = self._owner()
+            if not owner:
+                return self._json({"error": "请先登录"}, 401)
+            body = self._read_body()
+            code = str(body.get("code") or "").strip()
+            with LOCK:
+                tags = load_tags()
+                tag = next((x for x in tags if x.get("owner") == owner
+                            and x.get("active", True) and x.get("code") == code), None)
+                if not tag:
+                    return self._json({"error": "拾光码不存在或已注销"}, 404)
+                tag_activity.mark_notifications_seen(tag)
+                save_tags(tags)
+                reports = [r for r in load_tag_reports() if r.get("tagCode") == code]
+            reports.sort(key=lambda x: x.get("createdAt") or 0, reverse=True)
+            items = [tag_activity.notification_row(r) for r in reports[:100]]
+            host = self.headers.get("Host") or "127.0.0.1:8000"
+            scheme = "https" if self.headers.get("X-Forwarded-Proto") == "https" else "http"
+            out = _tag_public(tag, scheme + "://" + host, with_qr=True)
+            out.update(tag_activity.owner_activity(tag))
+            return self._json({"ok": True, "items": items, "tag": out})
 
         if path == "/api/tags/mine/delete":
             owner = self._owner()
@@ -3556,6 +3611,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not tag.get("active", True):
                     return self._json({"error": "此码已注销，感谢您的一份好意"}, 410)
                 tag["notifyCount"] = int(tag.get("notifyCount") or 0) + 1
+                tag["lastNotifyAt"] = now
                 save_tags(tags)
                 reports = load_tag_reports()
                 report = {
@@ -3569,6 +3625,9 @@ class Handler(BaseHTTPRequestHandler):
                     "contact": contact,
                     "photo": photo,
                     "photoModeration": {k: v for k, v in _mod.items() if k in ("ok", "safe", "category", "confidence", "reason")} if photo else {},
+                    "photos": ([{"image": photo,
+                                 "moderation": {k: v for k, v in _mod.items() if k in ("ok", "safe", "category", "confidence", "reason")},
+                                 "at": now_ms()}] if photo else []),
                     "status": "pending",
                     "createdAt": now_ms(),
                     "updatedAt": now_ms(),
@@ -4321,8 +4380,8 @@ class Handler(BaseHTTPRequestHandler):
                 if claim.get("from") != owner:
                     return self._json({"error": "只有申请人能补充图片"}, 403)
                 item = next((x for x in load_items() if x.get("id") == claim.get("itemId")), None)
-                claim["supplementImage"] = image
-                claim["imageModeration"] = {k: v for k, v in _mod.items() if k in ("ok", "safe", "category", "confidence", "reason")}
+                _mod_row = {k: v for k, v in _mod.items() if k in ("ok", "safe", "category", "confidence", "reason")}
+                media_history.append_claim_image(claim, image, _mod_row, now_ms())
                 claim["needImage"] = False
                 if claim.get("status") != "accepted":
                     claim["status"] = "pending"
@@ -4485,10 +4544,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "物品不存在"}, 404)
                 if not _can_reveal_phone(item, claim, owner, items):
                     return self._json({"error": "当前只有发布者可以公布双方手机号"}, 403)
-                owner_phone = (item.get("contact") or {}).get("phone") or ""
+                owner_phone = item_owner_phone(item)
                 claimer_phone = claim.get("contact") or ""
                 if not owner_phone:
                     return self._json({"error": "发布者还没有留手机号，请先补充"}, 400)
+                item.setdefault("contact", {})["phone"] = owner_phone
+                save_items(items)
                 if not claimer_phone:
                     return self._json({"error": "认领人还没有留手机号"}, 400)
                 claim["phoneRevealed"] = True
@@ -4824,9 +4885,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "只有捡到者能补充照片"}, 403)
                 if report.get("status") == "closed":
                     return self._json({"error": "这次上报已经关闭"}, 409)
-                report["photo"] = image
-                report["photoModeration"] = {k: v for k, v in _mod.items()
-                                             if k in ("ok", "safe", "category", "confidence", "reason")}
+                _mod_row = {k: v for k, v in _mod.items()
+                            if k in ("ok", "safe", "category", "confidence", "reason")}
+                media_history.append_report_image(report, image, _mod_row, now_ms())
                 report["needPhoto"] = False
                 report["updatedAt"] = now_ms()
                 save_tag_reports(reports)
@@ -5107,6 +5168,20 @@ class Handler(BaseHTTPRequestHandler):
                 "at": m.get("at"),
                 "id": m.get("id"),
             } for m in (messages or [])[-60:]]
+            raw_ids = body.get("messageIds")
+            if not isinstance(raw_ids, list):
+                raw_ids = [body.get("messageId")] if body.get("messageId") else []
+            message_ids = []
+            for value in raw_ids:
+                value = str(value or "").strip()
+                if value and value not in message_ids:
+                    message_ids.append(value)
+            snapshot_ids = {m.get("id") for m in snapshot if m.get("id")}
+            message_ids = [m for m in message_ids if m in snapshot_ids]
+            scope = "message" if body.get("scope") == "message" else "chat"
+            if scope == "message" and not message_ids:
+                return self._json({"error": "请选择要举报的消息"}, 400)
+            selected = [m for m in snapshot if m.get("id") in message_ids] if scope == "message" else []
             row = moderation.create({
                 "reporter": owner,
                 "targetOwner": target_owner,
@@ -5117,8 +5192,10 @@ class Handler(BaseHTTPRequestHandler):
                 "itemTitle": owner_title,
                 "reason": body.get("reason"),
                 "detail": body.get("detail"),
-                "scope": body.get("scope"),
-                "messageId": body.get("messageId"),
+                "scope": scope,
+                "messageId": message_ids[0] if scope == "message" and message_ids else body.get("messageId"),
+                "messageIds": message_ids if scope == "message" else [],
+                "selectedMessages": selected,
                 "messages": snapshot,
             })
             return self._json({"ok": True, "report": row}, 201)
@@ -6036,8 +6113,10 @@ class Handler(BaseHTTPRequestHandler):
                 if status == "accepted":
                     if not (claim.get("contact") or "").strip():
                         return self._json({"error": "认领人还没有预留手机号，请先请对方补充"}, 400)
-                    if not ((item.get("contact") or {}).get("phone") or "").strip():
+                    _owner_phone = item_owner_phone(item)
+                    if not _owner_phone:
                         return self._json({"error": "请先补充你的手机号，再通过认领并公布双方手机号"}, 400)
+                    item.setdefault("contact", {})["phone"] = _owner_phone
                     claim["phoneRevealed"] = True
                     claim["phoneRevealedBy"] = owner
                     claim["phoneRevealedAt"] = now_ms()

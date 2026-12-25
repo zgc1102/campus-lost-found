@@ -1,17 +1,20 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { api } from '../api'
 
 const props = defineProps({
   kind: { type: String, required: true },
   targetId: { type: String, required: true },
   itemTitle: { type: String, default: '' },
-  messageId: { type: String, default: '' }
+  messageId: { type: String, default: '' },
+  messages: { type: Array, default: () => [] },
+  side: { type: String, default: 'owner' }
 })
 const emit = defineEmits(['close', 'submitted'])
 const reason = ref('言语骚扰')
 const detail = ref('')
 const scope = ref(props.messageId ? 'message' : 'chat')
+const selectedIds = ref(props.messageId ? [props.messageId] : [])
 const busy = ref(false)
 const error = ref('')
 const done = ref(false)
@@ -27,10 +30,38 @@ const reasons = [
   '其他'
 ]
 
+const available = computed(() => (props.messages || [])
+  .filter((m) => m && m.id)
+  .slice()
+  .sort((a, b) => Number(a.at || 0) - Number(b.at || 0)))
+
+function timeOf(at) {
+  const d = new Date(Number(at) || 0)
+  if (!Number.isFinite(d.getTime())) return ''
+  return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+function isSelected(id) {
+  return selectedIds.value.includes(id)
+}
+function toggle(id) {
+  if (isSelected(id)) selectedIds.value = selectedIds.value.filter((x) => x !== id)
+  else selectedIds.value = [...selectedIds.value, id]
+}
+function selectAll() {
+  selectedIds.value = available.value.map((m) => m.id)
+}
+function clearAll() {
+  selectedIds.value = []
+}
+
 async function submit() {
   if (busy.value) return
   if (!reason.value) {
     error.value = '请选择举报分类'
+    return
+  }
+  if (scope.value === 'message' && !selectedIds.value.length) {
+    error.value = '请至少选择一条要举报的消息'
     return
   }
   busy.value = true
@@ -42,7 +73,8 @@ async function submit() {
       reason: reason.value,
       detail: detail.value.trim(),
       scope: scope.value,
-      messageId: props.messageId || ''
+      messageId: scope.value === 'message' ? (selectedIds.value[0] || '') : '',
+      messageIds: scope.value === 'message' ? selectedIds.value.slice() : []
     })
     done.value = true
     emit('submitted')
@@ -60,6 +92,7 @@ async function submit() {
       <button type="button" class="rp-x" @click="emit('close')">✕</button>
       <div class="rp-kicker">安全举报</div>
       <h3>{{ done ? '举报已提交' : '举报这次沟通' }}</h3>
+      <p class="rp-lead">请 AI 审核介入，处理不文明发言。</p>
       <p v-if="itemTitle" class="rp-item">《{{ itemTitle }}》</p>
 
       <template v-if="!done">
@@ -70,14 +103,31 @@ async function submit() {
 
         <label class="rp-label">举报范围</label>
         <div class="rp-tags">
-          <button type="button" :class="{ on: scope === 'message' }" @click="scope = 'message'">这一条消息</button>
+          <button type="button" :class="{ on: scope === 'message' }" @click="scope = 'message'">选择消息（可单选或多选）</button>
           <button type="button" :class="{ on: scope === 'chat' }" @click="scope = 'chat'">整段聊天</button>
+        </div>
+
+        <div v-if="scope === 'message'" class="rp-messages">
+          <div v-if="!available.length" class="rp-no-msg">当前没有可选择的已发送消息。</div>
+          <template v-else>
+            <div class="rp-msg-tools">
+              <span>已选 {{ selectedIds.length }} 条</span>
+              <button type="button" @click="selectAll">全选</button>
+              <button type="button" @click="clearAll">清空</button>
+            </div>
+            <label v-for="m in available" :key="m.id" class="rp-msg-row" :class="{ on: isSelected(m.id) }">
+              <input type="checkbox" :checked="isSelected(m.id)" @change="toggle(m.id)">
+              <span class="rp-msg-who">{{ m.from === side ? '我' : '对方' }}</span>
+              <span class="rp-msg-text">{{ m.text }}</span>
+              <time>{{ timeOf(m.at) }}</time>
+            </label>
+          </template>
         </div>
 
         <label class="rp-label">补充说明（可选）</label>
         <textarea v-model="detail" maxlength="500" placeholder="请简单描述发生了什么，方便安全审核判断"></textarea>
 
-        <p class="rp-note">举报后 AI 会审核相关聊天内容。审核期间请继续使用平台沟通。举报人身份不会展示给对方。</p>
+        <p class="rp-note">举报后 AI 会审核{{ scope === 'message' ? '所选消息' : '整段聊天内容' }}。审核期间请继续使用平台沟通。举报人身份不会展示给对方。</p>
         <div v-if="error" class="rp-error">{{ error }}</div>
 
         <div class="rp-actions">
@@ -102,12 +152,24 @@ async function submit() {
 .rp-card { width:min(460px,94vw); max-height:90vh; overflow:auto; background:#fff; border-radius:16px; padding:16px; box-shadow:0 18px 50px rgba(0,0,0,.25); position:relative; }
 .rp-x { position:absolute; right:10px; top:9px; border:0; background:#F3EEFA; color:#5B2A91; width:25px; height:25px; border-radius:50%; }
 .rp-kicker { font-size:9px; letter-spacing:.12em; color:#A99BB9; }
-.rp-card h3 { margin:3px 0 8px; font-size:16px; color:#3B1D63; }
+.rp-card h3 { margin:3px 0 3px; font-size:16px; color:#3B1D63; }
+.rp-lead { margin:0 0 8px; font-size:10px; line-height:1.6; color:#7E6E92; }
 .rp-item { margin:0 0 10px; font-size:10px; color:#7E6E92; }
 .rp-label { display:block; margin:9px 0 5px; font-size:9px; font-weight:600; color:#5B2A91; }
 .rp-tags { display:flex; flex-wrap:wrap; gap:5px; }
 .rp-tags button { border:1px solid #E6D8F3; background:#fff; color:#6F607F; border-radius:7px; padding:4px 7px; font-family:inherit; font-size:9px; }
 .rp-tags button.on { background:#F1E8FB; border-color:#C9A9E8; color:#5B2A91; }
+.rp-messages { max-height:190px; overflow-y:auto; overscroll-behavior:contain; margin-top:6px; border:1px solid #eadff5; border-radius:9px; background:#fcf9ff; padding:6px; scrollbar-width:thin; }
+.rp-msg-tools { display:flex; align-items:center; gap:5px; margin-bottom:4px; color:#9a8cab; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:8px; }
+.rp-msg-tools span { margin-right:auto; }
+.rp-msg-tools button { border:0; background:transparent; color:#5B2A91; font-family:inherit; font-size:8px; padding:2px 3px; }
+.rp-msg-row { display:flex; align-items:flex-start; gap:6px; padding:5px 3px; border-radius:6px; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.5; color:#5e506c; cursor:pointer; }
+.rp-msg-row.on { background:#f2e8fc; }
+.rp-msg-row input { margin-top:2px; accent-color:#5b2a91; flex:0 0 auto; }
+.rp-msg-who { flex:0 0 auto; color:#9b6a3f; }
+.rp-msg-text { flex:1; min-width:0; overflow-wrap:anywhere; }
+.rp-msg-row time { flex:0 0 auto; color:#b3a0c4; font-size:7px; }
+.rp-no-msg { padding:10px 2px; color:#9b8aa9; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; }
 .rp-card textarea { width:100%; box-sizing:border-box; min-height:62px; background:#FAF7FE; border:1px solid #EADFF5; border-radius:9px; padding:8px; font-family:inherit; font-size:10px; }
 .rp-note { margin:9px 0 0; font-size:8.5px; line-height:1.6; color:#8E7FA3; }
 .rp-error { margin-top:7px; color:#A23B2A; font-size:9px; }

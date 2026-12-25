@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import ReportDialog from './ReportDialog.vue'
 import ModerationNotice from './ModerationNotice.vue'
+import { useChatScroll } from '../composables/useChatScroll'
 
 const props = defineProps({
   reportId: { type: String, default: '' },
@@ -44,6 +45,7 @@ const display = computed(() => {
   ]
   return rows.sort((a, b) => Number(a.at || 0) - Number(b.at || 0))
 })
+const { listEl, onScroll, scrollToBottom } = useChatScroll(display)
 
 async function load(incremental = false) {
   if (!props.reportId) return
@@ -67,6 +69,7 @@ async function load(incremental = false) {
     messages.value = [...merged.values()].sort((a, b) => Number(a.at || 0) - Number(b.at || 0))
     const ids = new Set(messages.value.map((m) => m.clientMsgId).filter(Boolean))
     outbox.value = outbox.value.filter((m) => !m.clientMsgId || !ids.has(m.clientMsgId))
+    await scrollToBottom(!incremental)
   } catch (e) {
     error.value = e.message || '聊天记录加载失败'
   } finally {
@@ -151,15 +154,17 @@ watch(() => props.reportId, () => {
         <span>聊天记录加载失败：{{ error }}</span>
         <button type="button" @click="load(false)">重试</button>
       </div>
-      <div v-if="loading && !display.length" class="cc-empty">正在加载聊天记录…</div>
-      <div v-else-if="!display.length" class="cc-empty">还没有消息，可以先回复对方。</div>
-      <div v-for="m in display" :key="key(m)" class="cc-row" :class="{ mine: (m.from || side) === side, pending: m.pending }">
-        <span>
-          <template v-if="m.status === 'failed'">! {{ m.text }}</template>
-          <template v-else>{{ m.text }}</template>
-          <em class="cc-time">{{ m.pending ? (m.status === 'failed' ? '发送失败，点此重试' : '正在发布中…') : timeOf(m.at) }}</em>
-        </span>
-        <button v-if="m.status === 'failed'" type="button" class="cc-retry" @click="retry(m)">重试</button>
+      <div ref="listEl" class="cc-messages" @scroll="onScroll">
+        <div v-if="loading && !display.length" class="cc-empty">正在加载聊天记录…</div>
+        <div v-else-if="!display.length" class="cc-empty">还没有消息，可以先回复对方。</div>
+        <div v-for="m in display" :key="key(m)" class="cc-row" :class="{ mine: (m.from || side) === side, pending: m.pending }">
+          <span>
+            <template v-if="m.status === 'failed'">! {{ m.text }}</template>
+            <template v-else>{{ m.text }}</template>
+            <em class="cc-time">{{ m.pending ? (m.status === 'failed' ? (m.error || '发送失败，点此重试') : '正在发布中…') : timeOf(m.at) }}</em>
+          </span>
+          <button v-if="m.status === 'failed'" type="button" class="cc-retry" @click="retry(m)">重试</button>
+        </div>
       </div>
       <div v-if="!closed" class="cc-input">
         <input v-model="text" maxlength="200" :placeholder="placeholder" @keyup.enter="send">
@@ -171,7 +176,7 @@ watch(() => props.reportId, () => {
       </div>
       <div v-else class="cc-closed">这次沟通已经结束，不能再发送新消息。</div>
     </template>
-    <ReportDialog v-if="showReport" kind="report" :target-id="reportId" :item-title="itemTitle" @close="showReport = false" />
+    <ReportDialog v-if="showReport" kind="report" :target-id="reportId" :item-title="itemTitle" :messages="messages" :side="side" @close="showReport = false" />
   </div>
 </template>
 
@@ -184,6 +189,10 @@ watch(() => props.reportId, () => {
 .cc-blocked { margin:8px 0; padding:9px 10px; border-radius:9px; background:#F3F0F7; border:1px solid #DED4EA; display:flex; flex-direction:column; gap:3px; }
 .cc-blocked b { font-size:10px; color:#5B2A91; }
 .cc-blocked span { font-size:8.5px; line-height:1.6; color:#7E6E92; }
+.cc-messages { height: min(52vh, 380px); min-height: 220px; overflow-y: auto; overscroll-behavior: contain; margin: 6px -2px 0; padding: 2px 2px 4px; scrollbar-width: thin; scrollbar-color: #d9c6ec transparent; }
+.cc-messages::-webkit-scrollbar { width: 5px; }
+.cc-messages::-webkit-scrollbar-thumb { background: #d9c6ec; border-radius: 99px; }
+.cc-messages .cc-empty { display: flex; align-items: center; justify-content: center; height: 100%; }
 .cc-row { display:flex; margin:5px 0; }
 .cc-row span { max-width:82%; font-size:11px; line-height:1.6; padding:7px 9px; border-radius:10px; background:#F4EEFB; color:#4E445D; }
 .cc-row.mine { justify-content:flex-end; }

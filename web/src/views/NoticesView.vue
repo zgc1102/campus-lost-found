@@ -322,13 +322,23 @@ async function hydrateNoticeImages(n) {
   if (n.hasClaimImage && n.claimId) {
     try {
       const r = await api.claimImage(n.claimId)
-      if (selected.value?.id === n.id && r?.image) selected.value.claimImage = r.image
+      if (selected.value?.id === n.id) {
+        const list = Array.isArray(r?.images) ? r.images : (r?.image ? [{ image: r.image }] : [])
+        selected.value.claimImages = list
+        if (r?.image) selected.value.claimImage = r.image
+        else if (list.length) selected.value.claimImage = list[list.length - 1].image
+      }
     } catch (_) {}
   }
   if (n.hasReportPhoto && n.report?.id) {
     try {
       const r = await api.reportImage(n.report.id)
-      if (selected.value?.id === n.id && r?.image) selected.value.report.photo = r.image
+      if (selected.value?.id === n.id) {
+        const list = Array.isArray(r?.images) ? r.images : (r?.image ? [{ image: r.image }] : [])
+        selected.value.report.photos = list
+        if (r?.image) selected.value.report.photo = r.image
+        else if (list.length) selected.value.report.photo = list[list.length - 1].image
+      }
     } catch (_) {}
   }
 }
@@ -615,8 +625,6 @@ async function supplementPickupPhoto(image) {
   if (!rid || !image) return
   try {
     await api.supplementReportPhoto(rid, image)
-    selected.value.report.photo = image
-    selected.value.report.needPhoto = false
     actionMsg.value = '照片已通过审核并上传'
     await refreshSelected()
   } catch (e) {
@@ -691,15 +699,8 @@ async function supplementClaimImage(image) {
   claimImageError.value = ''
   try {
     await api.claimSupplementImage(rid, image)
-    if (selected.value?.claimId === rid) {
-      selected.value.claimImage = image
-      if (selected.value.claimStatus !== 'accepted') selected.value.claimStatus = 'pending'
-      selected.value.claimNeedImage = false
-      selected.value.hasClaimImage = true
-    }
     actionMsg.value = '图片已通过审核并上传，等待发布者查看'
     await refreshSelected()
-    if (selected.value?.claimId === rid && !selected.value.claimImage) selected.value.claimImage = image
   } catch (e) {
     claimImageError.value = e.message || '图片上传失败'
     actionMsg.value = claimImageError.value
@@ -1314,11 +1315,11 @@ function back() {
 
 <style scoped>
 .reveal-overlay { position:fixed; inset:0; z-index:10000; background:rgba(28,18,42,.62); display:flex; align-items:center; justify-content:center; padding:18px; }
-.reveal-card { width:min(400px,100%); background:#fff; border-radius:14px; padding:16px; box-shadow:0 18px 50px rgba(20,10,35,.3); }
-.reveal-card h3 { margin:6px 0 7px; font-size:15px; color:#3B1D63; }
-.reveal-card p { margin:0; font-size:10px; line-height:1.7; color:#6F607F; }
+.reveal-card { width:min(400px,100%); box-sizing:border-box; max-height:90vh; overflow-y:auto; background:#fff; border-radius:14px; padding:16px; box-shadow:0 18px 50px rgba(20,10,35,.3); }
+.reveal-card h3 { margin:6px 0 7px; font-size:15px; color:#3B1D63; overflow-wrap:anywhere; }
+.reveal-card p { margin:0; font-size:10px; line-height:1.7; color:#6F607F; overflow-wrap:anywhere; }
 .reveal-actions { display:flex; flex-direction:column; gap:7px; margin-top:12px; }
-.reveal-actions .btn { width:100%; }
+.reveal-actions .btn { width:100%; box-sizing:border-box; }
 </style>
 
 <style scoped>
@@ -1334,9 +1335,10 @@ function back() {
 </style>
 
 <style scoped>
-.reveal-phones { margin-top:9px; border:1px solid #E7DCF4; border-radius:9px; background:#FBF8FF; padding:7px 9px; }
-.reveal-phones > div { display:flex; justify-content:space-between; gap:12px; padding:4px 0; font-size:9px; color:#7C6A8E; }
-.reveal-phones b { color:#3B1D63; font-weight:600; text-align:right; }
+.reveal-phones { margin-top:9px; border:1px solid #E7DCF4; border-radius:9px; background:#FBF8FF; padding:9px 11px; }
+.reveal-phones > div { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:5px 0; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.55; color:#7C6A8E; }
+.reveal-phones span { flex:0 0 auto; max-width:42%; font-size:10px; line-height:1.55; color:#7C6A8E; }
+.reveal-phones b { flex:1; min-width:0; color:#3B1D63; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; font-weight:600; line-height:1.55; text-align:right; white-space:normal; overflow-wrap:anywhere; word-break:break-word; }
 </style>
 <style scoped>
 .score-explain { margin-top:7px; padding:7px 9px; border-radius:8px; background:#FBF8FF; border:1px solid #EFE7F7; }

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import ImageViewer from './ImageViewer.vue'
+import ImageHistory from './ImageHistory.vue'
 import { compressImage } from '../utils/image'
 const props = defineProps({
   notice: { type: Object, required: true },
@@ -123,10 +124,9 @@ function reviewText(r) {
   </div>
     <div v-if="notice.claimPickupCode" class="nd-pickup-code">取件码：<b>{{ notice.claimPickupCode }}</b><span>双方核对后交接</span></div>
     <button v-if="notice.canGeneratePickupCode" type="button" class="btn ghost" style="margin-top:8px" @click="$emit('pickup-code')">生成取件码</button>
-    <div v-if="notice.claimImage" style="margin-top:8px">
-      <img :src="notice.claimImage" alt="补充图片" title="双击查看大图" style="max-width:100%;max-height:220px;border-radius:9px;border:1px solid #EADFF5;cursor:zoom-in" @dblclick="openImage">
-      <div v-if="reviewText(notice.claimImageReview)" class="nd-review">{{ reviewText(notice.claimImageReview) }}</div>
-    </div>
+    <ImageHistory
+      :images="notice.claimImages?.length ? notice.claimImages : (notice.claimImage ? [{ image: notice.claimImage, moderation: notice.claimImageReview || {} }] : [])"
+    />
     <div v-if="(notice.isPublisher || notice.item?.isMine) && (notice.claimNeedImage || notice.claimStatus === 'need_more')" class="nd-exchange-tip" style="color:#5B2A91">
       已请求对方补充图片，等待对方上传；上传后会自动显示在这里。
     </div>

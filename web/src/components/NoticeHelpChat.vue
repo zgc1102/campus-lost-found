@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { api } from '../api'
 import ReportDialog from './ReportDialog.vue'
 import ModerationNotice from './ModerationNotice.vue'
+import { useChatScroll } from '../composables/useChatScroll'
 const props = defineProps({
   claimId: { type: String, default: '' },
   itemTitle: { type: String, default: '' },
@@ -38,6 +39,7 @@ const displayMessages = computed(() => {
   ]
   return rows.sort((a, b) => Number(a.at || 0) - Number(b.at || 0))
 })
+const { listEl, onScroll, scrollToBottom } = useChatScroll(displayMessages)
 async function load(silent = false, incremental = false) {
   if (!props.claimId) return
   if (!silent) loading.value = true
@@ -52,6 +54,7 @@ async function load(silent = false, incremental = false) {
     messages.value = [...merged.values()].sort((a, b) => Number(a.at || 0) - Number(b.at || 0))
     const ids = new Set(messages.value.map((m) => m.clientMsgId).filter(Boolean))
     outbox.value = outbox.value.filter((m) => !m.clientMsgId || !ids.has(m.clientMsgId))
+    await scrollToBottom(!incremental)
   } catch (e) {
     error.value = e.message || '聊天记录加载失败'
   } finally {
@@ -105,15 +108,17 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
     </div>
     <ModerationNotice kind="help" :target-id="claimId" />
     <div class="hc-hint">这里只用于沟通捐赠细节，不会自动公开手机号。</div>
-    <div v-if="loading && !displayMessages.length" class="hc-empty">正在加载消息…</div>
-    <div v-else-if="!displayMessages.length" class="hc-empty">还没有消息，可以先打个招呼。</div>
-    <div v-for="m in displayMessages" :key="key(m)" class="hc-row" :class="{ mine: m.from ? m.from === side : true, pending: m.pending }">
-      <span>
-        <template v-if="m.status === 'failed'">! {{ m.text }}</template>
-        <template v-else>{{ m.text }}</template>
-        <em class="hc-time">{{ m.pending ? (m.status === 'failed' ? '发送失败，点击重试' : '正在发布中…') : timeOf(m.at) }}</em>
-      </span>
-      <button v-if="m.status === 'failed'" type="button" class="hc-retry" @click="deliver(m)">重试</button>
+    <div ref="listEl" class="hc-messages" @scroll="onScroll">
+      <div v-if="loading && !displayMessages.length" class="hc-empty">正在加载消息…</div>
+      <div v-else-if="!displayMessages.length" class="hc-empty">还没有消息，可以先打个招呼。</div>
+      <div v-for="m in displayMessages" :key="key(m)" class="hc-row" :class="{ mine: m.from ? m.from === side : true, pending: m.pending }">
+        <span>
+          <template v-if="m.status === 'failed'">! {{ m.text }}</template>
+          <template v-else>{{ m.text }}</template>
+          <em class="hc-time">{{ m.pending ? (m.status === 'failed' ? '发送失败，点击重试' : '正在发布中…') : timeOf(m.at) }}</em>
+        </span>
+        <button v-if="m.status === 'failed'" type="button" class="hc-retry" @click="deliver(m)">重试</button>
+      </div>
     </div>
     <div v-if="error" class="hc-error">{{ error }}</div>
     <div v-if="closed" class="hc-closed">这次沟通已经结束。</div>
@@ -123,7 +128,7 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
     </div>
     <button type="button" class="hc-refresh" :disabled="loading" @click="load">{{ loading ? '刷新中…' : '刷新消息' }}</button>
     <div class="hc-auto-hint">发送后会自动拉取对方的新消息（可能多条）；也可以点“刷新消息”手动获取。</div>
-    <ReportDialog v-if="showReport" kind="help" :target-id="claimId" :item-title="itemTitle" @close="showReport = false" />
+    <ReportDialog v-if="showReport" kind="help" :target-id="claimId" :item-title="itemTitle" :messages="messages" :side="side" @close="showReport = false" />
   </div>
 </template>
 
@@ -132,6 +137,10 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
 .hc-title { font-size:11px; font-weight:600; color:#3B1D63; }
 .hc-hint { font-size:8.5px; color:#8E7FA3; margin:4px 0 8px; line-height:1.6; }
 .hc-empty { font-size:9px; color:#9A8CAB; padding:8px 0; }
+.hc-messages { height: min(52vh, 380px); min-height: 220px; overflow-y: auto; overscroll-behavior: contain; margin: 6px -2px 0; padding: 2px 2px 4px; scrollbar-width: thin; scrollbar-color: #d9c6ec transparent; }
+.hc-messages::-webkit-scrollbar { width: 5px; }
+.hc-messages::-webkit-scrollbar-thumb { background: #d9c6ec; border-radius: 99px; }
+.hc-messages .hc-empty { display: flex; align-items: center; justify-content: center; height: 100%; }
 .hc-row { display:flex; margin:5px 0; }
 .hc-row span { max-width:82%; font-size:10px; line-height:1.6; padding:7px 9px; border-radius:10px; background:#F4EEFB; color:#4E445D; }
 .hc-row.mine { justify-content:flex-end; }

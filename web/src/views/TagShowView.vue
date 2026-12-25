@@ -29,6 +29,19 @@ function fmt(ts) {
   return new Date(ts).toLocaleDateString('zh-CN')
 }
 
+function short(ts) {
+  if (!ts) return ''
+  const d = new Date(Number(ts) || 0)
+  if (!Number.isFinite(d.getTime())) return ''
+  return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function openNotify() {
+  if (!tag.value) return
+  sessionStorage.setItem('sg:tagNotifyCode', tag.value.code)
+  emit('nav', 'tagnotify')
+}
+
 function copyLink() {
   if (tag.value && tag.value.url && navigator.clipboard) navigator.clipboard.writeText(tag.value.url)
 }
@@ -89,15 +102,15 @@ onMounted(async () => {
             <div class="ts-qr">
               <img :src="qrSrc" alt="拾光码" @error="qrError">
               <span class="ts-scan" aria-hidden="true"></span>
-              <span class="ts-flash" aria-hidden="true"></span>
               <i class="ts-corner tl"></i><i class="ts-corner tr"></i>
               <i class="ts-corner bl"></i><i class="ts-corner br"></i>
             </div>
           </div>
 
-          <div class="ts-code">SG · {{ tag.code }}</div>
+          <div class="ts-code">{{ tag.code }}</div>
           <div class="ts-item">{{ tag.itemName || '我的物品' }}</div>
-          <div class="ts-meta">注册于 {{ fmt(tag.createdAt) }} · 已收到扫码通知 {{ tag.notifyCount || 0 }} 次</div>
+          <div class="ts-meta">注册于 {{ fmt(tag.createdAt) }} · 已收到扫码通知 {{ tag.notifyCount || 0 }} 次<span v-if="tag.lastNotifyAt"> · 最近 {{ short(tag.lastNotifyAt) }}</span></div>
+          <button type="button" class="ts-record" @click="openNotify">查看扫码记录<span v-if="tag.newNotifyCount"> · 新 {{ tag.newNotifyCount }}</span></button>
         </div>
 
         <div class="ts-actions">
@@ -124,7 +137,6 @@ onMounted(async () => {
 .ts-error button { margin-top: 12px; height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: #5b2a82; color: #fff; font-family: inherit; font-size: 9px; }
 .ts-wrap { width: 100%; }
 .ts-card { position: relative; width: min(100%, 342px); margin: 0 auto; padding: 22px 20px 18px; box-sizing: border-box; overflow: hidden; text-align: center; background: #fff; border: 1px solid #efe3f8; border-radius: 22px; box-shadow: 0 18px 48px rgba(48,24,78,.14); }
-.ts-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #c9a96a, #8a5bc0 55%, #c9a96a); }
 .ts-logo { width: 30px; height: 30px; margin: 0 auto 4px; object-fit: contain; display: block; }
 .ts-card-title { display: block; color: #2e1d42; font-size: 20px; font-weight: 800; letter-spacing: .08em; }
 .ts-card-sub { margin: 5px 0 15px; color: #9b8aa9; font-size: 9px; }
@@ -137,7 +149,7 @@ onMounted(async () => {
 .ts-edge.left, .ts-edge.right { top: 0; width: 2px; height: 100%; background: linear-gradient(180deg, transparent, #c9a96a, transparent); transform-origin: center; animation: tsEdgeY .58s cubic-bezier(.2,.8,.2,1) both; }
 .ts-edge.left { left: 0; }
 .ts-edge.right { right: 0; }
-.ts-qr { position: absolute; inset: 21px; padding: 7px; box-sizing: border-box; background: #fff; animation: tsQrFlash .86s .26s cubic-bezier(.2,.8,.2,1) both; }
+.ts-qr { position: absolute; inset: 21px; padding: 7px; box-sizing: border-box; background: #fff; animation: tsQrIn .52s .22s cubic-bezier(.2,.8,.2,1) both; }
 .ts-qr > img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .ts-corner { position: absolute; width: 18px; height: 18px; border-color: #c9a96a; border-style: solid; opacity: 0; animation: tsCorner .35s .72s ease-out both; }
 .ts-corner.tl { left: 0; top: 0; border-width: 2px 0 0 2px; }
@@ -145,10 +157,10 @@ onMounted(async () => {
 .ts-corner.bl { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
 .ts-corner.br { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
 .ts-scan { position: absolute; left: 7px; right: 7px; top: 7px; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #c9a96a 24%, #f3e0ae 50%, #c9a96a 76%, transparent); box-shadow: 0 0 10px rgba(201,169,106,.75); animation: tsScan .74s .32s ease-in-out both; }
-.ts-flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(circle at 50% 48%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.45) 34%, rgba(255,255,255,0) 68%); animation: tsFlash .46s .3s ease-out both; }
 .ts-code { margin-top: 10px; color: #5b2a82; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; letter-spacing: .16em; }
 .ts-item { margin-top: 4px; color: #2e1d42; font-size: 13px; font-weight: 700; }
 .ts-meta { margin-top: 5px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.6; }
+.ts-record { margin-top: 8px; border: 1px solid #e6d8f3; border-radius: 7px; background: #faf7fe; color: #5b2a82; font-family: inherit; font-size: 8.5px; padding: 5px 9px; cursor: pointer; }
 .ts-actions { display: flex; gap: 8px; width: min(100%, 342px); margin: 14px auto 0; }
 .ts-actions a, .ts-actions button { flex: 1; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: inherit; font-size: 10px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .ts-save { border: 0; background: #5b2a82; color: #fff; }
@@ -156,24 +168,19 @@ onMounted(async () => {
 .ts-hint { margin: 10px auto 0; text-align: center; color: #a795b7; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 @keyframes tsEdgeX { 0% { transform: scaleX(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
 @keyframes tsEdgeY { 0% { transform: scaleY(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }
-@keyframes tsQrFlash {
-  0% { opacity: 0; transform: scale(.92); filter: brightness(1.7); }
-  28% { opacity: .28; }
-  44% { opacity: 1; filter: brightness(1.25); }
-  54% { opacity: .42; }
-  64% { opacity: 1; filter: brightness(1.1); }
-  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+@keyframes tsQrIn {
+  0% { opacity: 0; transform: scale(.96); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes tsScan { 0% { top: 7px; opacity: 0; } 14% { opacity: 1; } 86% { opacity: 1; } 100% { top: 197px; opacity: 0; } }
-@keyframes tsFlash { 0% { opacity: 0; } 32% { opacity: .82; } 100% { opacity: 0; } }
 @keyframes tsCorner { 0% { opacity: 0; transform: scale(.7); } 100% { opacity: 1; transform: scale(1); } }
 @media (max-width: 420px) {
   .ts-body { padding-left: 16px !important; padding-right: 16px !important; }
   .ts-card { padding-left: 16px; padding-right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ts-edge, .ts-qr, .ts-scan, .ts-flash, .ts-corner { animation: none; }
+  .ts-edge, .ts-qr, .ts-scan, .ts-corner { animation: none; }
   .ts-corner { opacity: 1; }
-  .ts-scan, .ts-flash { display: none; }
+  .ts-scan { display: none; }
 }
 </style>
