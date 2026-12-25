@@ -188,6 +188,15 @@ export const api = {
   accountLogin(body) {
     return call('/account/login', { method: 'POST', body: JSON.stringify(body) })
   },
+  accountSendCode(body) {
+    return call('/account/send-code', { method: 'POST', body: JSON.stringify(body), skipCacheClear: true })
+  },
+  accountRegister(body) {
+    return call('/account/register', { method: 'POST', body: JSON.stringify(body) })
+  },
+  accountResetPassword(body) {
+    return call('/account/reset-password', { method: 'POST', body: JSON.stringify(body) })
+  },
   accountLogout() {
     return call('/account/logout', { method: 'POST', body: '{}' })
   },

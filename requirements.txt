@@ -2,6 +2,8 @@
 # 拾光码二维码生成依赖（未安装时前端会用备用二维码）
 qrcode[pil]>=7.4
 Pillow>=10.0
+# 阿里云号码认证服务（短信认证）Python SDK
+alibabacloud_dypnsapi20170525>=2.0.0
 # 若后续引入（如 requests、pytest），在此追加，例如：
 # requests>=2.31
 # pytest>=8.0

@@ -42,6 +42,7 @@ import lexicon_miner
 import chat_escalation
 import ai_budget
 import ai_audit
+import sms_dypns
 
 
 def load_dotenv(path=None):
@@ -92,6 +93,11 @@ ACCOUNT_SESSIONS = {}  # sha256(token) -> {"accountId": str, "expiresAt": float}
 ACCOUNT_SESSIONS_LOCK = threading.Lock()
 ACCOUNT_SESSIONS_FILE = os.path.join(BASE_DIR, "account_sessions.json")
 ACCOUNT_SESSIONS_LOADED = False
+SMS_SEND_LOCK = threading.Lock()
+SMS_SEND_LOG = {}       # phone|purpose -> [timestamps]
+SMS_IP_SEND_LOG = {}    # ip -> [timestamps]
+SMS_CHECK_FAILS = {}    # phone|purpose -> [timestamps]
+SMS_USED_CODES = {}     # sha256(phone|purpose|code) -> expire ts
 
 PUBLIC_STATUS = ("approved", "claimed", "closed")
 ALLOWED_STATUS = ("pending", "approved", "rejected", "claimed", "closed", "removed", "hidden")
@@ -402,6 +408,116 @@ def revoke_account_sessions(account_id):
             ACCOUNT_SESSIONS.clear()
             ACCOUNT_SESSIONS.update(keep)
             _save_account_sessions_locked()
+
+
+def adopt_guest_assets(account_id, guest_owner):
+    """只迁移同一浏览器游客创建的数据，不再按手机号批量接管账号。"""
+    if not guest_owner or guest_owner.startswith("acc_"):
+        return 0
+    adopted = 0
+    with LOCK:
+        items = load_items()
+        for x in items:
+            if x.get("ownerToken") == guest_owner and x.get("ownerToken") != account_id:
+                x["ownerToken"] = account_id
+                x["ownerId"] = account_id
+                x["updatedAt"] = now_ms()
+                adopted += 1
+        if adopted:
+            save_items(items)
+        tags = load_tags()
+        tag_changed = False
+        for t in tags:
+            if t.get("owner") == guest_owner and t.get("owner") != account_id:
+                t["owner"] = account_id
+                t["updatedAt"] = now_ms()
+                tag_changed = True
+        if tag_changed:
+            save_tags(tags)
+    return adopted
+
+
+def _sms_send_allow(phone, purpose, ip):
+    now = time.time()
+    key = phone + "|" + purpose
+    with SMS_SEND_LOCK:
+        phone_arr = [x for x in SMS_SEND_LOG.get(key, []) if now - x < 3600]
+        if phone_arr and now - max(phone_arr) < 60:
+            return False, "发送太频繁，请 60 秒后再试"
+        if len(phone_arr) >= 5:
+            return False, "该手机号 1 小时内最多发送 5 次验证码"
+        ip_key = ip or "unknown"
+        ip_arr = [x for x in SMS_IP_SEND_LOG.get(ip_key, []) if now - x < 3600]
+        if len(ip_arr) >= 60:
+            return False, "当前网络发送次数过多，请稍后再试"
+        SMS_SEND_LOG[key] = (phone_arr + [now])[-20:]
+        SMS_IP_SEND_LOG[ip_key] = (ip_arr + [now])[-120:]
+    for key2 in list(SMS_SEND_LOG.keys()):
+        if len(SMS_SEND_LOG[key2]) > 20:
+            SMS_SEND_LOG[key2] = SMS_SEND_LOG[key2][-20:]
+    return True, ""
+
+
+def _sms_check_allow(phone, purpose):
+    now = time.time()
+    key = phone + "|" + purpose
+    with SMS_SEND_LOCK:
+        arr = [x for x in SMS_CHECK_FAILS.get(key, []) if now - x < 600]
+        SMS_CHECK_FAILS[key] = arr
+        if len(arr) >= 5:
+            return False
+    return True
+
+
+def _sms_check_failed(phone, purpose):
+    now = time.time()
+    key = phone + "|" + purpose
+    with SMS_SEND_LOCK:
+        arr = [x for x in SMS_CHECK_FAILS.get(key, []) if now - x < 600]
+        arr.append(now)
+        SMS_CHECK_FAILS[key] = arr[-10:]
+
+
+def _sms_check_success(phone, purpose):
+    SMS_CHECK_FAILS.pop(phone + "|" + purpose, None)
+
+
+def _sms_code_key(phone, purpose, code):
+    return hashlib.sha256((phone + "|" + purpose + "|" + str(code)).encode("utf-8")).hexdigest()
+
+
+def _sms_code_used(phone, purpose, code):
+    key = _sms_code_key(phone, purpose, code)
+    now = time.time()
+    with SMS_SEND_LOCK:
+        exp = SMS_USED_CODES.get(key)
+        if exp and exp > now:
+            return True
+        if exp:
+            SMS_USED_CODES.pop(key, None)
+    return False
+
+
+def _sms_mark_code_used(phone, purpose, code):
+    key = _sms_code_key(phone, purpose, code)
+    with SMS_SEND_LOCK:
+        SMS_USED_CODES[key] = time.time() + 370
+        now = time.time()
+        for k in [k for k, exp in SMS_USED_CODES.items() if exp <= now]:
+            SMS_USED_CODES.pop(k, None)
+
+
+def _sms_provider_message(result, fallback="短信服务暂时不可用，请稍后再试"):
+    code = str((result or {}).get("providerCode") or "")
+    if code in ("FREQUENCY_FAIL", "BUSINESS_LIMIT_CONTROL"):
+        return "发送太频繁，请稍后再试"
+    if code in ("MOBILE_NUMBER_ILLEGAL", "INVALID_PARAMETERS"):
+        return "手机号或短信参数不正确"
+    if "Permission" in code:
+        return "短信服务权限不足，请联系管理员"
+    if code in ("FUNCTION_NOT_OPENED", "CONFIG"):
+        return "短信认证服务尚未配置完成，请联系管理员"
+    return fallback
 
 
 def load_claims():
@@ -4005,6 +4121,123 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(vision_analyze(img, mime))
 
 
+        if path == "/api/account/send-code":
+            body = self._read_body()
+            phone = re.sub(r"\D", "", str(body.get("phone") or ""))
+            purpose = str(body.get("purpose") or "register")
+            _chk = phone_check(phone)
+            if _chk["status"] == "red" or _chk["type"] != "mobile":
+                return self._json({"error": "请用 11 位手机号"}, 400)
+            if purpose not in ("register", "reset"):
+                return self._json({"error": "验证码用途不正确"}, 400)
+            with LOCK:
+                accs = load_accounts()
+                acc = next((a for a in accs if a.get("phone") == phone), None)
+            if purpose == "register":
+                if acc:
+                    return self._json({"error": "该手机号已注册，请直接登录"}, 409)
+            else:
+                # 不泄露手机号是否注册；未注册时不发送。
+                if not acc:
+                    return self._json({"ok": True, "message": "如果手机号已注册，验证码会发送到该手机"})
+            _ip = self._client_ip()
+            _ok, _msg = _sms_send_allow(phone, purpose, _ip)
+            if not _ok:
+                return self._json({"error": _msg}, 429)
+            result = sms_dypns.send_code(phone, purpose)
+            if not result.get("ok"):
+                print("[SMS] send failed purpose=%s provider=%s" % (purpose, result.get("providerCode") or ""), flush=True)
+                code = str(result.get("providerCode") or "")
+                status = 403 if "Permission" in code or code == "CONFIG" else 502
+                return self._json({"error": _sms_provider_message(result)}, status)
+            return self._json({"ok": True, "message": "验证码已发送，5分钟内有效"})
+
+        if path == "/api/account/register":
+            body = self._read_body()
+            phone = re.sub(r"\D", "", str(body.get("phone") or ""))
+            pwd = str(body.get("password") or "")
+            code = re.sub(r"\D", "", str(body.get("code") or ""))
+            _chk = phone_check(phone)
+            if _chk["status"] == "red" or _chk["type"] != "mobile":
+                return self._json({"error": "请用 11 位手机号注册"}, 400)
+            if len(pwd) < 8 or len(pwd) > 64:
+                return self._json({"error": "密码需为 8-64 位"}, 400)
+            if not re.match(r"^\d{6}$", code):
+                return self._json({"error": "请输入 6 位短信验证码"}, 400)
+            with LOCK:
+                accs = load_accounts()
+                if any(a.get("phone") == phone for a in accs):
+                    return self._json({"error": "该手机号已注册，请直接登录"}, 409)
+            if _sms_code_used(phone, "register", code):
+                return self._json({"error": "验证码已使用，请重新获取"}, 409)
+            if not _sms_check_allow(phone, "register"):
+                return self._json({"error": "验证码错误次数过多，请稍后再试"}, 429)
+            result = sms_dypns.check_code(phone, code, "register")
+            if not result.get("ok"):
+                _sms_check_failed(phone, "register")
+                print("[SMS] register check failed provider=%s" % (result.get("providerCode") or ""), flush=True)
+                return self._json({"error": "验证码错误或已过期"}, 400)
+            _sms_check_success(phone, "register")
+            _sms_mark_code_used(phone, "register", code)
+            salt = uuid.uuid4().hex[:16]
+            with LOCK:
+                accs = load_accounts()
+                if any(a.get("phone") == phone for a in accs):
+                    return self._json({"error": "该手机号已注册，请直接登录"}, 409)
+                acc = {"id": "acc_" + uuid.uuid4().hex[:10], "phone": phone,
+                       "salt": salt,
+                       "hash": hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
+                                                   salt.encode("utf-8"), 120000).hex(),
+                       "createdAt": now_ms(), "lastLoginAt": now_ms()}
+                accs.append(acc)
+                save_accounts(accs)
+            adopted = adopt_guest_assets(acc["id"], self._owner())
+            token = create_account_session(acc["id"])
+            return self._json({"ok": True, "accountId": acc["id"], "phone": phone,
+                               "token": token, "created": True, "adopted": adopted})
+
+        if path == "/api/account/reset-password":
+            body = self._read_body()
+            phone = re.sub(r"\D", "", str(body.get("phone") or ""))
+            pwd = str(body.get("password") or "")
+            code = re.sub(r"\D", "", str(body.get("code") or ""))
+            _chk = phone_check(phone)
+            if _chk["status"] == "red" or _chk["type"] != "mobile":
+                return self._json({"error": "请用 11 位手机号"}, 400)
+            if len(pwd) < 8 or len(pwd) > 64:
+                return self._json({"error": "新密码需为 8-64 位"}, 400)
+            if not re.match(r"^\d{6}$", code):
+                return self._json({"error": "请输入 6 位短信验证码"}, 400)
+            with LOCK:
+                accs = load_accounts()
+                acc = next((a for a in accs if a.get("phone") == phone), None)
+            if not acc:
+                return self._json({"error": "验证码错误或已过期"}, 400)
+            if _sms_code_used(phone, "reset", code):
+                return self._json({"error": "验证码已使用，请重新获取"}, 409)
+            if not _sms_check_allow(phone, "reset"):
+                return self._json({"error": "验证码错误次数过多，请稍后再试"}, 429)
+            result = sms_dypns.check_code(phone, code, "reset")
+            if not result.get("ok"):
+                _sms_check_failed(phone, "reset")
+                print("[SMS] reset check failed provider=%s" % (result.get("providerCode") or ""), flush=True)
+                return self._json({"error": "验证码错误或已过期"}, 400)
+            _sms_check_success(phone, "reset")
+            _sms_mark_code_used(phone, "reset", code)
+            salt = uuid.uuid4().hex[:16]
+            with LOCK:
+                accs = load_accounts()
+                acc = next((a for a in accs if a.get("phone") == phone), None)
+                if not acc:
+                    return self._json({"error": "验证码错误或已过期"}, 400)
+                acc["salt"] = salt
+                acc["hash"] = hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
+                                                  salt.encode("utf-8"), 120000).hex()
+                acc["passwordChangedAt"] = now_ms()
+                save_accounts(accs)
+            revoke_account_sessions(acc["id"])
+            return self._json({"ok": True, "message": "密码已重置，请重新登录"})
+
         if path == "/api/account/login":
             body = self._read_body()
             phone = re.sub(r"\D", "", str(body.get("phone") or ""))
@@ -4025,58 +4258,21 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 accs = load_accounts()
                 acc = next((a for a in accs if a.get("phone") == phone), None)
-                created = False
                 if not acc:
-                    if len(pwd) < 8:
-                        return self._json({"error": "新账号密码至少 8 位"}, 400)
-                    salt = uuid.uuid4().hex[:16]
-                    acc = {"id": "acc_" + uuid.uuid4().hex[:10], "phone": phone,
-                           "salt": salt,
-                           "hash": hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
-                                                       salt.encode("utf-8"), 120000).hex(),
-                           "createdAt": now_ms()}
-                    accs.append(acc)
-                    save_accounts(accs)
-                    created = True
-                else:
-                    if acc.get("banned"):
-                        return self._json({"error": "账号已被停用，请联系管理员"}, 403)
-                    if hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
-                                           (acc.get("salt") or "").encode("utf-8"), 120000).hex() != acc.get("hash"):
-                        ACCOUNT_LOGIN_FAILS[_fail_key] = (_fails + [_now])[-8:]
-                        return self._json({"error": "密码不对"}, 401)
+                    return self._json({"error": "账号不存在，请先注册"}, 404)
+                if acc.get("banned"):
+                    return self._json({"error": "账号已被停用，请联系管理员"}, 403)
+                if hashlib.pbkdf2_hmac("sha256", pwd.encode("utf-8"),
+                                       (acc.get("salt") or "").encode("utf-8"), 120000).hex() != acc.get("hash"):
+                    ACCOUNT_LOGIN_FAILS[_fail_key] = (_fails + [_now])[-8:]
+                    return self._json({"error": "密码不对"}, 401)
                 acc["lastLoginAt"] = now_ms()
                 save_accounts(accs)
-            adopted = 0
-            guest_owner = self._owner()
-            with LOCK:
-                items = load_items()
-                for x in items:
-                    _owned_by_device = (guest_owner and not guest_owner.startswith("acc_")
-                                        and x.get("ownerToken") == guest_owner)
-                    if (_owned_by_device and x.get("ownerToken") != acc["id"]):
-                        x["ownerToken"] = acc["id"]
-                        x["ownerId"] = acc["id"]
-                        x["updatedAt"] = now_ms()
-                        adopted += 1
-                if adopted:
-                    save_items(items)
-                # 拾光码也跟随账号，避免先生成码再登录就丢失
-                tags = load_tags()
-                tag_changed = False
-                for t in tags:
-                    _owned_by_device = (guest_owner and not guest_owner.startswith("acc_")
-                                        and t.get("owner") == guest_owner)
-                    if (_owned_by_device and t.get("owner") != acc["id"]):
-                        t["owner"] = acc["id"]
-                        t["updatedAt"] = now_ms()
-                        tag_changed = True
-                if tag_changed:
-                    save_tags(tags)
+            adopted = adopt_guest_assets(acc["id"], self._owner())
             ACCOUNT_LOGIN_FAILS.pop(_fail_key, None)
             token = create_account_session(acc["id"])
             return self._json({"ok": True, "accountId": acc["id"], "phone": phone,
-                               "token": token, "created": created, "adopted": adopted})
+                               "token": token, "created": False, "adopted": adopted})
 
         if path == "/api/account/logout":
             token = (self.headers.get("X-Auth-Token") or "").strip()

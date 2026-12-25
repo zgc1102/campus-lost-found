@@ -25,12 +25,148 @@ const account = ref(localStorage.getItem('sg:account:v1') || '')
 const accountPhone = ref(localStorage.getItem('sg:account:phone') || '')
 const origin = location.origin
 const myTag = ref(null)
+const authMode = ref('login')
+const regCode = ref('')
+const regPassword = ref('')
+const regPassword2 = ref('')
+const resetCode = ref('')
+const resetPassword = ref('')
+const resetPassword2 = ref('')
+const smsBusy = ref(false)
+const smsCountdown = ref(0)
+let smsTimer = null
+
+function setAuthMode(mode) {
+  authMode.value = mode
+  authMsg.value = ''
+  regCode.value = ''
+  resetCode.value = ''
+  regPassword.value = ''
+  regPassword2.value = ''
+  resetPassword.value = ''
+  resetPassword2.value = ''
+}
+
+function startSmsCountdown() {
+  if (smsTimer) clearInterval(smsTimer)
+  smsCountdown.value = 60
+  smsTimer = setInterval(() => {
+    smsCountdown.value = Math.max(0, smsCountdown.value - 1)
+    if (smsCountdown.value <= 0) {
+      clearInterval(smsTimer)
+      smsTimer = null
+    }
+  }, 1000)
+}
+
+function saveSession(r) {
+  if (!r.token) throw new Error('登录服务正在升级，请刷新页面后重试')
+  localStorage.setItem('sg:account:v1', r.accountId)
+  localStorage.setItem('sg:account:token:v1', r.token)
+  localStorage.setItem('sg:account:phone', r.phone || phone.value.trim())
+  account.value = r.accountId
+  accountPhone.value = r.phone || phone.value.trim()
+  clearApiCache()
+}
+
+async function sendSmsCode(purpose) {
+  authMsg.value = ''
+  const p = phone.value.trim()
+  if (!/^\d{11}$/.test(p)) {
+    authMsg.value = '请输入 11 位手机号'
+    return
+  }
+  if (smsBusy.value || smsCountdown.value > 0) return
+  smsBusy.value = true
+  try {
+    const r = await api.accountSendCode({ phone: p, purpose })
+    authMsg.value = r.message || '验证码已发送'
+    startSmsCountdown()
+  } catch (e) {
+    authMsg.value = e.message || '验证码发送失败'
+  } finally {
+    smsBusy.value = false
+  }
+}
+
+async function registerAccount() {
+  authMsg.value = ''
+  if (!/^\d{11}$/.test(phone.value.trim())) {
+    authMsg.value = '请输入 11 位手机号'
+    return
+  }
+  if (!/^\d{6}$/.test(regCode.value.trim())) {
+    authMsg.value = '请输入 6 位短信验证码'
+    return
+  }
+  if (regPassword.value.length < 8) {
+    authMsg.value = '密码至少 8 位'
+    return
+  }
+  if (regPassword.value !== regPassword2.value) {
+    authMsg.value = '两次输入的密码不一致'
+    return
+  }
+  try {
+    const r = await api.accountRegister({
+      phone: phone.value.trim(),
+      code: regCode.value.trim(),
+      password: regPassword.value
+    })
+    saveSession(r)
+    regPassword.value = ''
+    regPassword2.value = ''
+    regCode.value = ''
+    password.value = ''
+    authMode.value = 'login'
+    authMsg.value = ''
+    await load(true)
+  } catch (e) {
+    authMsg.value = e.message || '注册失败'
+  }
+}
+
+async function resetAccountPassword() {
+  authMsg.value = ''
+  if (!/^\d{11}$/.test(phone.value.trim())) {
+    authMsg.value = '请输入 11 位手机号'
+    return
+  }
+  if (!/^\d{6}$/.test(resetCode.value.trim())) {
+    authMsg.value = '请输入 6 位短信验证码'
+    return
+  }
+  if (resetPassword.value.length < 8) {
+    authMsg.value = '新密码至少 8 位'
+    return
+  }
+  if (resetPassword.value !== resetPassword2.value) {
+    authMsg.value = '两次输入的密码不一致'
+    return
+  }
+  try {
+    await api.accountResetPassword({
+      phone: phone.value.trim(),
+      code: resetCode.value.trim(),
+      password: resetPassword.value
+    })
+    resetPassword.value = ''
+    resetPassword2.value = ''
+    resetCode.value = ''
+    password.value = ''
+    authMode.value = 'login'
+    authMsg.value = '密码已重置，请用新密码登录'
+  } catch (e) {
+    authMsg.value = e.message || '重置密码失败'
+  }
+}
 
 function authExpired() {
   account.value = ''
   accountPhone.value = ''
   phone.value = ''
   password.value = ''
+  authMode.value = 'login'
   authMsg.value = '登录状态已过期，请重新登录'
   load(true)
 }
@@ -38,7 +174,10 @@ onMounted(() => {
   window.addEventListener('sg:auth-expired', authExpired)
   load()
 })
-onUnmounted(() => window.removeEventListener('sg:auth-expired', authExpired))
+onUnmounted(() => {
+  window.removeEventListener('sg:auth-expired', authExpired)
+  if (smsTimer) clearInterval(smsTimer)
+})
 async function load(silent = false) {
   if (!silent) loading.value = true
   claimsLoading.value = true
@@ -61,14 +200,10 @@ async function login() {
   authMsg.value = ''
   try {
     const r = await api.accountLogin({ phone: phone.value.trim(), password: password.value })
-    if (!r.token) throw new Error('登录服务正在升级，请刷新页面后重试')
-    localStorage.setItem('sg:account:v1', r.accountId)
-    localStorage.setItem('sg:account:token:v1', r.token)
-    localStorage.setItem('sg:account:phone', r.phone || phone.value.trim())
-    account.value = r.accountId
-    accountPhone.value = r.phone || phone.value.trim()
+    saveSession(r)
     password.value = ''
-    clearApiCache()
+    authMode.value = 'login'
+    authMsg.value = ''
     await load(true)
   } catch (e) {
     authMsg.value = e.message || '登录失败'
@@ -84,6 +219,7 @@ async function logout() {
   accountPhone.value = ''
   phone.value = ''
   password.value = ''
+  authMode.value = 'login'
   authMsg.value = ''
   load(true)
 }
@@ -253,14 +389,63 @@ function openAnnouncements() {
       <div class="mine-title"><h1>我的</h1><p>我的发布 / 认领 / 通知</p></div>
 
       <div v-if="!account" class="mine-login">
-        <div class="mine-login-head"><b>登录后管理你的发布</b><span>新手机号首次登录会注册，密码至少 8 位</span></div>
-        <div class="mine-login-row">
-          <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
-          <input v-model="password" type="password" maxlength="30" placeholder="密码（新账号至少 8 位）" autocomplete="new-password">
-        </div>
-        <button type="button" class="mine-primary" @click="login">登录 / 注册</button>
+        <template v-if="authMode === 'login'">
+          <div class="mine-login-head"><b>登录后管理你的发布</b><span>使用手机号和密码登录</span></div>
+          <div class="mine-login-row">
+            <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
+            <input v-model="password" type="password" maxlength="64" placeholder="密码" autocomplete="current-password">
+          </div>
+          <button type="button" class="mine-primary" @click="login">登录</button>
+          <div class="mine-auth-links">
+            <button type="button" @click="setAuthMode('register')">注册新账号</button>
+            <button type="button" @click="setAuthMode('reset')">忘记密码</button>
+          </div>
+        </template>
+
+        <template v-else-if="authMode === 'register'">
+          <div class="mine-login-head"><b>注册新账号</b><span>需要短信验证，密码至少 8 位</span></div>
+          <div class="mine-login-row single">
+            <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="手机号" autocomplete="off">
+          </div>
+          <div class="mine-code-row">
+            <input v-model="regCode" inputmode="numeric" maxlength="6" placeholder="6 位短信验证码" autocomplete="one-time-code">
+            <button type="button" class="mine-code-btn" :disabled="smsBusy || smsCountdown > 0" @click="sendSmsCode('register')">
+              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '发送中…' : '获取验证码') }}
+            </button>
+          </div>
+          <div class="mine-login-row">
+            <input v-model="regPassword" type="password" maxlength="64" placeholder="设置密码（至少 8 位）" autocomplete="new-password">
+            <input v-model="regPassword2" type="password" maxlength="64" placeholder="确认密码" autocomplete="new-password">
+          </div>
+          <button type="button" class="mine-primary" @click="registerAccount">注册</button>
+          <div class="mine-auth-links single">
+            <button type="button" @click="setAuthMode('login')">返回登录</button>
+          </div>
+        </template>
+
+        <template v-else>
+          <div class="mine-login-head"><b>找回密码</b><span>通过短信验证码重置密码</span></div>
+          <div class="mine-login-row single">
+            <input v-model="phone" inputmode="numeric" maxlength="20" placeholder="注册手机号" autocomplete="off">
+          </div>
+          <div class="mine-code-row">
+            <input v-model="resetCode" inputmode="numeric" maxlength="6" placeholder="6 位短信验证码" autocomplete="one-time-code">
+            <button type="button" class="mine-code-btn" :disabled="smsBusy || smsCountdown > 0" @click="sendSmsCode('reset')">
+              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '发送中…' : '获取验证码') }}
+            </button>
+          </div>
+          <div class="mine-login-row">
+            <input v-model="resetPassword" type="password" maxlength="64" placeholder="新密码（至少 8 位）" autocomplete="new-password">
+            <input v-model="resetPassword2" type="password" maxlength="64" placeholder="确认新密码" autocomplete="new-password">
+          </div>
+          <button type="button" class="mine-primary" @click="resetAccountPassword">重置密码</button>
+          <div class="mine-auth-links single">
+            <button type="button" @click="setAuthMode('login')">返回登录</button>
+          </div>
+        </template>
+
         <div v-if="authMsg" class="mine-error">{{ authMsg }}</div>
-        <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。</p>
+        <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。验证码短信发送方由阿里云认证服务提供。</p>
       </div>
 
       <template v-else>
@@ -383,6 +568,14 @@ function openAnnouncements() {
 .mine-primary { width: 100%; height: 39px; border: 0; border-radius: 10px; background: #5b2a82; color: #fff; font-family: inherit; font-size: 11px; font-weight: 700; margin-top: 10px; cursor: pointer; }
 .mine-error { margin: 7px 0 0; color: #c05c56; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mine-login-note { margin: 9px 0 0; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
+.mine-login-row.single input { width: 100%; }
+.mine-code-row { display: flex; gap: 7px; margin-top: 10px; }
+.mine-code-row input { flex: 1; height: 38px; border-radius: 9px; border: 1px solid #eadfef; background: #fbf7fc; padding: 0 10px; font-family: inherit; font-size: 10px; color: #2e1d42; min-width: 0; }
+.mine-code-btn { flex: 0 0 auto; height: 38px; padding: 0 12px; border: 1px solid #d9c8e9; border-radius: 9px; background: #f5eefb; color: #6e3a9a; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.mine-code-btn:disabled { opacity: .55; cursor: default; }
+.mine-auth-links { display: flex; justify-content: space-between; margin-top: 10px; }
+.mine-auth-links.single { justify-content: center; }
+.mine-auth-links button { border: 0; background: transparent; padding: 0; color: #7e4bb0; font-family: inherit; font-size: 10px; cursor: pointer; }
 
 .mine-profile { margin-top: 13px; border-radius: 16px; background: linear-gradient(135deg, #3b1d63, #5b2a82); padding: 16px; color: #fff; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(50,24,83,.2); }
 .mine-profile::after { content: ''; position: absolute; right: -28px; top: -30px; width: 120px; height: 120px; border: 1px solid rgba(246,219,155,.18); border-radius: 50%; }
