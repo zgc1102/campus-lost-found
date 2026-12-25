@@ -303,6 +303,9 @@ function openAnnouncements() {
           <button type="button" @click="$emit('nav', 'legacy', 'privacy')">隐私保护</button>
         </div>
         <div class="sg-footer-copy">清华校园拾光里 · 公益失物招领平台 · 不要求转账付款</div>
+        <div class="sg-footer-beian">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026086408号-1</a>
+        </div>
       </footer>
     </div>
   </section>
@@ -642,6 +645,9 @@ function openAnnouncements() {
 .sg-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
 .sg-footer-links button { border: 0; background: transparent; padding: 0; color: #9786A6; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; cursor: pointer; }
 .sg-footer-copy { margin-top: 7px; color: #B4A7BE; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.sg-footer-beian { margin-top: 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
+.sg-footer-beian a { color: #B4A7BE; text-decoration: none; }
+.sg-footer-beian a:hover { text-decoration: underline; }
 
 @media (max-width: 720px) {
   .sg-topbar { height: 58px; padding: 0 10px; }
