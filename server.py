@@ -3448,6 +3448,21 @@ class Handler(BaseHTTPRequestHandler):
                     result["announcements"] = len(body["announcements"])
             return self._json({"ok": True, "imported": result})
 
+        if path == "/api/admin/acme-challenge":
+            if not self._need_admin():
+                return
+            body = self._read_body()
+            token = re.sub(r"[^A-Za-z0-9_-]", "", str(body.get("token") or ""))
+            content = str(body.get("content") or "").strip()
+            if len(token) < 10 or len(content) < 10 or len(content) > 300:
+                return self._json({"error": "bad challenge"}, 400)
+            with LOCK:
+                dir_path = os.path.join(BASE_DIR, ".well-known", "acme-challenge")
+                os.makedirs(dir_path, exist_ok=True)
+                with open(os.path.join(dir_path, token), "w", encoding="utf-8") as f:
+                    f.write(content)
+            return self._json({"ok": True})
+
         if path == "/api/admin/restore":
             if not self._need_admin():
                 return
