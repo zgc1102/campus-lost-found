@@ -1587,7 +1587,7 @@ def _ask_general(question):
 
 
 def ask_kb(question):
-    hits = kb_search(question, 4)
+    hits = kb_search(question, 8)
     answer = _ask_llm(question, hits) if hits else ""
     if not answer and not hits:
         answer = _ask_general(question)

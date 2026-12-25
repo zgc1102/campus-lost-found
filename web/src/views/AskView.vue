@@ -33,7 +33,7 @@ async function ask(q) {
   try {
     const data = await api.askStream(text, (chunk) => { answer.value += chunk })
     if (data.answer && !answer.value) answer.value = data.answer
-    sources.value = (data.sources || []).slice(0, 4)
+    sources.value = (data.sources || []).slice(0, 8)
   } catch (e) {
     answer.value = e.message || '问答服务暂时不可用'
   } finally {
