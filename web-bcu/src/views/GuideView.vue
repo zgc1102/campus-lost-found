@@ -44,7 +44,7 @@ function back() {
       </div>
 
       <div class="sectitle" style="margin-top:14px">选择你想用的服务</div>
-      <button type="button" class="g-card" @click="$emit('nav', 'map')">
+      <button type="button" class="g-card guide-map-card" @click="$emit('nav', 'map')">
         <div style="width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px">🗺️</div>
         <div><div>北城校园地图与 3D 大地图</div><div class="sa">顺义校区 3D 校园地图，可旋转查看；顶部可返回北城站</div></div>
         <div class="gb-arrow">›</div>

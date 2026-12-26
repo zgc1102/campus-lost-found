@@ -4,7 +4,7 @@ import GuideCard from './GuideCard.vue'
 import AiCompareDemo from './AiCompareDemo.vue'
 import { guideSteps } from './guideSteps'
 
-const KEY = 'sg:tour:v14'
+const KEY = 'sg:tour:v15'
 const show = ref(false)
 const index = ref(0)
 const holeStyle = ref({ display: 'none' })
