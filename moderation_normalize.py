@@ -21,6 +21,11 @@ except Exception:  # pragma: no cover - the server still runs without pinyin
     Style = None
     lazy_pinyin = None
 
+try:
+    from zhconv import convert as _to_simplified
+except Exception:  # pragma: no cover
+    _to_simplified = None
+
 _ZERO_WIDTH = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]")
 _HAN = r"\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
 _KEEP = re.compile(r"[^a-z0-9" + _HAN + r"]")
@@ -57,7 +62,13 @@ _FOLD_PAIRS.sort(key=lambda x: len(x[0]), reverse=True)
 
 
 def _readable(text):
-    return _ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", str(text or "")).lower())
+    value = _ZERO_WIDTH.sub("", unicodedata.normalize("NFKC", str(text or ""))).lower()
+    if _to_simplified:
+        try:
+            value = _to_simplified(value, "zh-cn")
+        except Exception:
+            pass
+    return value
 
 
 def _compact(text):
@@ -142,6 +153,50 @@ def pinyin_available():
     return lazy_pinyin is not None
 
 
+def _edit_distance_leq1(a, b):
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        diff = sum(1 for x, y in zip(a, b) if x != y)
+        return diff <= 1
+    # one insertion/deletion
+    if len(a) > len(b):
+        a, b = b, a
+    i = j = 0
+    skipped = False
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            i += 1; j += 1
+        elif skipped:
+            return False
+        else:
+            skipped = True
+            j += 1
+    return True
+
+
+def _fuzzy_pinyin_hit(text_pinyin, word_pinyin):
+    """Conservative fuzzy matching for longer pinyin words.
+
+    Used only as a recall trigger (never as a final verdict); short initials
+    are deliberately excluded to avoid matching ordinary English words.
+    """
+    if not text_pinyin or not word_pinyin or len(word_pinyin) < 5:
+        return False
+    if not word_pinyin.isascii() or not re.fullmatch(r"[a-z]+", word_pinyin):
+        return False
+    for start in range(0, max(0, len(text_pinyin) - len(word_pinyin) + 2)):
+        for length in (len(word_pinyin) - 1, len(word_pinyin), len(word_pinyin) + 1):
+            if length <= 0:
+                continue
+            chunk = text_pinyin[start:start + length]
+            if abs(len(chunk) - len(word_pinyin)) <= 1 and _edit_distance_leq1(chunk, word_pinyin):
+                return True
+    return False
+
+
 def contains_variant(text, word):
     """Return True when text matches word in normal, compact, rare/homophone
     or pinyin/initial form. This is a recall function, not a punishment.
@@ -150,10 +205,6 @@ def contains_variant(text, word):
     if not base_forms:
         return False
     t = forms(text)
-    haystacks = {
-        t["compact"], t["canonical"], t["pinyin"],
-        t["canonical_pinyin"], t["initials"], t["canonical_initials"],
-    }
     for variant in base_forms:
         if variant.isascii():
             # Short initials such as "sb" should not match inside an English
@@ -165,6 +216,15 @@ def contains_variant(text, word):
                 return True
         elif variant in t["compact"] or variant in t["canonical"]:
             return True
+    # Fuzzy pinyin (one edit) for longer words, e.g. shapi vs shabi.
+    if pinyin_available():
+        base = _compact(_readable(word))
+        for value in {base, _canonical(base)}:
+            if len(re.findall(r"[" + _HAN + r"]", value)) < 2:
+                continue
+            py = _pinyin(value)
+            if _fuzzy_pinyin_hit(t["pinyin"], py) or _fuzzy_pinyin_hit(t["canonical_pinyin"], py):
+                return True
     return False
 
 

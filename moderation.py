@@ -211,7 +211,8 @@ def _process(report_id):
         result = _local_risk(report)
     try:
         _text = _text_of(_review_messages(report))
-        if moderation_web.enabled() and (result.get("verdict") != "safe" or is_obfuscated(_text)):
+        _need_web = moderation_web.reports_all() or result.get("verdict") != "safe" or is_obfuscated(_text)
+        if moderation_web.enabled() and _need_web:
             _cfg = _ai_config()
             _web = moderation_web.review(
                 _text,
@@ -221,7 +222,7 @@ def _process(report_id):
                 base_url=_cfg.get("base_url") or "",
             )
             if _web:
-                result = _web
+                result = moderation_web.merge_chat(result, _web)
     except Exception:
         pass
     with _LOCK:

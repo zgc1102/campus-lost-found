@@ -1,4 +1,4 @@
-# 拾光里 · 校园失物招领与互助平台
+﻿# 拾光里 · 校园失物招领与互助平台
 
 > 2026 第九届传智杯全国大学生数智创新与 AI 应用大赛 · AI WEB 网页开发挑战赛 · B 组参赛作品  
 > 学校：北京城市学院　信息学部  
@@ -76,7 +76,8 @@ AI 不是页面上的一个聊天窗口，而是落在审核、核验、匹配�
 |---|---|---|
 | 内容审核 | DeepSeek + 多层审核、风险分、规则兜底 | 判断是否属于校园失物、是否违规，拦截规避写法 |
 | 词义规范化 | NFKC、去空格/符号、拼音/首字母、生僻字/谐音变体 | 识别拆字、空格、拼音和网络变体；只作召回/模型参考 |
-| 可选联网复核 | DeepSeek API `deepseek_web_search`（仅存疑/混淆文本） | 对网络用语和生僻字做第二意见；结果不直接展示 |
+| 可选联网复核 | DeepSeek API `deepseek_web_search` | 发布审核全量联网；举报全量联网；聊天仍只在有风险/混淆时联网；结果不直接展示 |
+| 联网缓存/双模型 | 规范化文本缓存、主审+联网复核一致性 | 降低重复调用；结论不一致时发布进终审，聊天/举报先提醒 |
 | 反规避治理 | 拼音、英文、谐音、拆字、跨行断句、图片文字 | 避免关键词过滤被轻易绕过 |
 | 类型识别 | LLM 判断更像寻物还是招领 | 发布前提醒，减少填错类型 |
 | 核验 Agent | 5 个工具、证据链、LLM 裁决、规则兜底 | 认领时只提供证据，帮助发布者判断 |
@@ -269,8 +270,12 @@ python server.py
 | `REPORT_AI_API_KEY` | 否 | 举报/复核使用的独立模型密钥 |
 | `REPORT_AI_BASE_URL` | 否 | 举报/复核模型地址 |
 | `REPORT_AI_MODEL` | 否 | 举报/复核模型名 |
-| `MODERATION_WEB_SEARCH` | 否 | 设为 `1` 时，对存疑或混淆文本启用服务端联网词义复核 |
+| `MODERATION_WEB_SEARCH` | 否 | 设为 `1` 开启服务端联网复核；范围由 ITEMS/REPORTS 控制 |
 | `MODERATION_WEB_SEARCH_MODEL` | 否 | 联网复核模型，默认 `deepseek-flash` |
+| `MODERATION_WEB_SEARCH_ITEMS` | 否 | 发布审核联网范围：`all`（每条发布；当前）或 `uncertain` |
+| `MODERATION_WEB_SEARCH_REPORTS` | 否 | 举报审核联网范围：`all`（当前）或 `uncertain` |
+| `MODERATION_WEB_CACHE_TTL` | 否 | 联网结果缓存秒数，默认 7 天 |
+| 测试集 | — | `tests/moderation_cases.json`（30 条）和 `tests/run_moderation_eval.py` |
 | `SG_PORT` | 否 | 服务监听端口，默认 `8000`；北城用 `8001` |
 | `PUBLIC_BASE_URL` | 否 | 公网地址，北城为 `https://shiguangli.work/bcu` |
 | `SG_STARTUP_SKIP` | 否 | 北城生产设为 `1`，跳过启动时不需要的任务 |
@@ -341,7 +346,8 @@ python server.py
 - **代码仓库**：本仓库（公开）；保留完整 Git 提交历史，体现开发过程。
 - **环境配置**：`.env.example` + `requirements.txt` + 本 README；密钥不入库。
 - **演示视频**：MP4，1080p，5–8 分钟；包含项目介绍、核心功能演示与 AI 技术亮点。
-- **技术文档**：PDF，23 页；包含项目概述、需求分析、系统架构、AI 技术方案、核心功能、测试部署、总结与创新点。
+- **技术文档**：PDF，24 页；包含项目概述、需求分析、系统架构、AI 技术方案、核心功能、测试部署、总结与创新点。
 - **在线演示**：<https://shiguangli.work/>；评审账号见上文。
 
 > 演示视频与技术文档为独立提交文件；如需与最新双校园前端对应的补充说明，请同时查看 [DUAL_CAMPUS.md](DUAL_CAMPUS.md)。
+

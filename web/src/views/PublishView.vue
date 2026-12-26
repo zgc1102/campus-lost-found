@@ -492,9 +492,9 @@ function askDetective() {
         </label>
 
         <button type="button" class="submit-btn" :disabled="submitting || prechecking" @click="submit">
-          {{ prechecking ? 'AI 正在核对类型…' : (submitting ? '正在提交…' : '提交发布 · 先核对类型再审核') }}
+          {{ prechecking ? 'AI 正在审核（含联网复核）…' : (submitting ? '正在提交…' : '提交发布 · 先核对类型再审核') }}
         </button>
-        <div class="pub-note">提交前先核对类型；提交后 AI 审核文字和图片，通过后上架。智能匹配仅供参考，实际以现场和校方失物招领点为准</div>
+        <div class="pub-note">提交前先核对类型；提交后 AI 审核文字和图片，必要时联网复核网络用语，通过后上架。智能匹配仅供参考，实际以现场和校方失物招领点为准</div>
         <button type="button" class="btn ghost" style="width:100%;margin:10px 0 20px;padding:11px" @click="fillDemo">一键填入示例，快速体验</button>
       </template>
     </div>
