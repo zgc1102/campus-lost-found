@@ -240,7 +240,7 @@ body:has(#helpSheet.show) .bottom-nav{transform:translate(-50%,120%);}
 .btn:active,.fab-pub:active{transform:scale(.97);}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 @media (min-width:900px){
-  body::before{content:"拾光里";position:fixed;left:3vw;top:50%;transform:translateY(-50%);font:600 12vw/1 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:rgba(23,54,46,.06);pointer-events:none;}
+  body::before{content:"";position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:min(34vw,420px);height:min(34vw,420px);background:url('../assets/logo-mark.svg') center/contain no-repeat;opacity:.07;pointer-events:none;}
   .bottom-nav{left:calc(50% + 0px);}
 }
 

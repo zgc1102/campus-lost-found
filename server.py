@@ -105,7 +105,7 @@ CAPTCHA_CREATE_LOG = {}  # ip -> [timestamps]
 CAPTCHA_DISABLED_FILE = os.path.join(PRIVATE_DIR, "captcha_disabled")
 CAPTCHA_WIDTH = 320
 CAPTCHA_HEIGHT = 180
-CAPTCHA_PIECE = 50
+CAPTCHA_PIECE = 56
 CAPTCHA_TTL = 180
 CAPTCHA_MAX_ATTEMPTS = 3
 CAPTCHA_TOLERANCE = 0.02
@@ -557,62 +557,148 @@ def _captcha_create_allow(ip):
     return True
 
 
-def _captcha_generate():
-    """服务端生成拾光里配色的拼图；正确答案只返回给服务端内部。"""
-    import io as _io
+def _captcha_piece_mask():
+    """生成真正的拼图块蒙版：右侧/上侧凸起，左侧/下侧凹口，并居中。"""
     from PIL import Image, ImageDraw
+
+    p = CAPTCHA_PIECE
+    scale = 4
+    s = p * scale
+    mask = Image.new("L", (s, s), 0)
+    d = ImageDraw.Draw(mask)
+    # 拼图主体
+    d.rounded_rectangle((6 * scale, 6 * scale, 49 * scale, 49 * scale),
+                        radius=8 * scale, fill=255)
+    # 右侧、上侧凸起
+    d.ellipse((39 * scale, 20 * scale, 55 * scale, 36 * scale), fill=255)
+    d.ellipse((21 * scale, 1 * scale, 35 * scale, 15 * scale), fill=255)
+    # 左侧、下侧凹口
+    d.ellipse((-2 * scale, 20 * scale, 14 * scale, 36 * scale), fill=0)
+    d.ellipse((21 * scale, 42 * scale, 35 * scale, 56 * scale), fill=0)
+    mask = mask.resize((p, p), Image.LANCZOS)
+    bbox = mask.getbbox()
+    if bbox:
+        bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        dx = int(round((p - bw) / 2 - bbox[0]))
+        dy = int(round((p - bh) / 2 - bbox[1]))
+        shifted = Image.new("L", (p, p), 0)
+        shifted.paste(mask, (dx, dy))
+        mask = shifted
+    return mask
+
+
+def _captcha_generate():
+    """服务端生成高随机性的拾光里拼图；正确答案只返回给服务端内部。"""
+    import io as _io
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
     w, h, p = CAPTCHA_WIDTH, CAPTCHA_HEIGHT, CAPTCHA_PIECE
     rng = random.Random()
+    palettes = [
+        ((34, 14, 60), (94, 45, 151), (236, 207, 140), (168, 116, 221), (248, 242, 255)),
+        ((24, 25, 74), (87, 53, 154), (237, 211, 154), (126, 98, 219), (248, 243, 255)),
+        ((50, 20, 64), (131, 53, 143), (240, 207, 143), (185, 111, 193), (251, 242, 255)),
+        ((28, 15, 48), (78, 38, 124), (232, 197, 127), (144, 95, 190), (247, 239, 255)),
+        ((40, 26, 80), (105, 64, 176), (241, 215, 164), (162, 127, 226), (250, 246, 255)),
+    ]
+    top, bottom, gold, accent, pale = rng.choice(palettes)
+
+    # 随机渐变方向与色阶，不只是重复同一张底图
     base = Image.new("RGB", (w, h))
     draw = ImageDraw.Draw(base)
-    top = (42, 18, 68)
-    bottom = (91, 42, 145)
-    for y in range(h):
-        t = y / max(1, h - 1)
-        color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
-        draw.line((0, y, w, y), fill=color)
+    horizontal = rng.choice([True, False, False])
+    if horizontal:
+        for x in range(w):
+            t = x / max(1, w - 1)
+            color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+            draw.line((x, 0, x, h), fill=color)
+    else:
+        for y in range(h):
+            t = y / max(1, h - 1)
+            color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+            draw.line((0, y, w, y), fill=color)
+
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
-    palette = [(236, 207, 140), (164, 116, 214), (248, 240, 255), (25, 12, 38), (116, 67, 168)]
-    for _ in range(20):
+    colors = [gold, accent, pale, (255, 255, 255), (18, 9, 30), (113, 68, 170)]
+
+    # 大色块
+    for _ in range(rng.randint(16, 25)):
+        cx = rng.randint(-30, w + 30)
+        cy = rng.randint(-30, h + 30)
+        radius = rng.randint(14, 68)
+        color = rng.choice(colors) + (rng.randint(22, 72),)
+        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
+
+    # 半透明圆环 / 弧线
+    for _ in range(rng.randint(2, 5)):
         cx = rng.randint(-20, w + 20)
         cy = rng.randint(-20, h + 20)
-        radius = rng.randint(14, 54)
-        color = rng.choice(palette) + (rng.randint(28, 82),)
-        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
-    for _ in range(7):
+        radius = rng.randint(28, 95)
+        start = rng.randint(0, 300)
+        end = start + rng.randint(35, 140)
+        color = rng.choice([gold, accent, pale]) + (rng.randint(40, 100),)
+        od.arc((cx - radius, cy - radius, cx + radius, cy + radius), start, end,
+               fill=color, width=rng.randint(1, 4))
+
+    # 随机圆角方块 / 菱形，增加构图差异
+    for _ in range(rng.randint(3, 7)):
+        cx = rng.randint(10, w - 10)
+        cy = rng.randint(10, h - 10)
+        side = rng.randint(12, 42)
+        color = rng.choice(colors) + (rng.randint(16, 48),)
+        if rng.random() < 0.5:
+            od.rounded_rectangle((cx - side // 2, cy - side // 2, cx + side // 2, cy + side // 2),
+                                 radius=rng.randint(3, 10), fill=color)
+        else:
+            od.polygon([(cx, cy - side // 2), (cx + side // 2, cy),
+                        (cx, cy + side // 2), (cx - side // 2, cy)], fill=color)
+
+    # 拾光星与散点
+    for _ in range(rng.randint(4, 9)):
         cx = rng.randint(12, w - 12)
         cy = rng.randint(12, h - 12)
-        radius = rng.randint(4, 9)
-        color = rng.choice([(236, 207, 140, 185), (255, 255, 255, 155), (164, 116, 214, 160)])
-        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
-    for _ in range(4):
-        cx = rng.randint(20, w - 20)
-        cy = rng.randint(20, h - 20)
-        size = rng.randint(8, 16)
-        color = rng.choice([(236, 207, 140, 150), (255, 255, 255, 125)])
+        size = rng.randint(6, 19)
+        color = rng.choice([gold, pale, (255, 255, 255)]) + (rng.randint(120, 210),)
         points = [(cx, cy - size), (cx + size // 4, cy - size // 4), (cx + size, cy),
                   (cx + size // 4, cy + size // 4), (cx, cy + size),
                   (cx - size // 4, cy + size // 4), (cx - size, cy),
                   (cx - size // 4, cy - size // 4)]
         od.polygon(points, fill=color)
+    for _ in range(rng.randint(12, 24)):
+        cx = rng.randint(5, w - 5)
+        cy = rng.randint(5, h - 5)
+        radius = rng.randint(1, 4)
+        color = rng.choice([gold, accent, pale, (255, 255, 255)]) + (rng.randint(70, 190),)
+        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
+
+    # 细颗粒噪声
+    for _ in range(rng.randint(180, 320)):
+        cx = rng.randint(0, w - 1)
+        cy = rng.randint(0, h - 1)
+        color = rng.choice([(255, 255, 255, rng.randint(10, 36)), (16, 8, 28, rng.randint(8, 28))])
+        od.point((cx, cy), fill=color)
+
     base = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
 
     max_x = w - p
     target_x = 28 + secrets.randbelow(max(1, max_x - 48))
     target_y = (h - p) // 2
+    mask = _captcha_piece_mask()
+    ring = ImageChops.subtract(mask, mask.filter(ImageFilter.MinFilter(5)))
+
     piece = base.crop((target_x, target_y, target_x + p, target_y + p)).convert("RGBA")
-    mask = Image.new("L", (p, p), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, p - 1, p - 1), radius=9, fill=255)
     piece.putalpha(mask)
-    ImageDraw.Draw(piece).rounded_rectangle((1, 1, p - 2, p - 2), radius=9,
-                                           outline=(226, 196, 126, 255), width=2)
+    piece = Image.composite(Image.new("RGBA", (p, p), (226, 196, 126, 255)), piece, ring)
+
     bg = base.copy()
-    ImageDraw.Draw(bg).rounded_rectangle(
-        (target_x, target_y, target_x + p, target_y + p), radius=9,
-        fill=(242, 234, 251), outline=(216, 181, 106), width=2
-    )
+    hole_mask = Image.new("L", (w, h), 0)
+    hole_mask.paste(mask, (target_x, target_y))
+    bg.paste(Image.new("RGB", (w, h), (242, 234, 251)), mask=hole_mask)
+    ring_mask = Image.new("L", (w, h), 0)
+    ring_mask.paste(ring, (target_x, target_y))
+    bg.paste((216, 181, 106), mask=ring_mask)
+
     b1 = _io.BytesIO()
     b2 = _io.BytesIO()
     bg.save(b1, format="PNG", optimize=True)
@@ -630,7 +716,6 @@ def _captcha_generate():
         "height": h,
         "target": target_x / max_x,
     }
-
 
 def _captcha_create(phone, purpose, owner):
     challenge = _captcha_generate()
