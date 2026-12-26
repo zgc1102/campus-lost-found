@@ -93,26 +93,26 @@ function openDetail(it) {
 </template>
 
 <style scoped>
-.rv-screen { background: #f9f8f6; }
+.rv-screen { background: #f7f8f8; }
 .rv-top-space { width: 30px; }
 .rv-body { padding-top: 10px !important; padding-bottom: 96px !important; }
-.rv-title h1 { margin: 0; color: #243b30; font-size: 26px; font-weight: 800; }
-.rv-title p { margin: 5px 0 0; color: #90a39a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
+.rv-title h1 { margin: 0; color: #252f3a; font-size: 26px; font-weight: 800; }
+.rv-title p { margin: 5px 0 0; color: #919aa2; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
 .rv-list { display: flex; flex-direction: column; gap: 9px; margin-top: 13px; }
-.rv-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #f2f0ed; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(41,76,60,.03); cursor: pointer; }
-.rv-photo { width: 66px; height: 66px; flex: 0 0 66px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: #f4f2ee; color: #3b7158; font-size: 24px; }
-.rv-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; background: #f8f7f4; }
+.rv-card { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #eef0f1; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(43,58,74,.03); cursor: pointer; }
+.rv-photo { width: 66px; height: 66px; flex: 0 0 66px; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: #eff1f3; color: #3e566e; font-size: 24px; }
+.rv-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; background: #f5f6f7; }
 .rv-copy { flex: 1; min-width: 0; }
 .rv-card-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .rv-tag { flex: 0 0 auto; color: #b1843e; font-size: 8px; font-weight: 700; }
-.rv-card-title b { flex: 1; min-width: 0; color: #243b30; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rv-copy p { margin: 4px 0 0; color: #74867e; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rv-copy i { display: block; margin-top: 4px; color: #a7bdb3; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rv-chev { flex: 0 0 auto; color: #b7cdc3; font-size: 19px; }
-.rv-empty { padding: 42px 10px; text-align: center; color: #90a39a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
-.rv-empty b { display: block; color: #243b30; font-size: 12px; }
+.rv-card-title b { flex: 1; min-width: 0; color: #252f3a; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-copy p { margin: 4px 0 0; color: #757d85; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-copy i { display: block; margin-top: 4px; color: #a8b2bc; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-chev { flex: 0 0 auto; color: #b8c2cc; font-size: 19px; }
+.rv-empty { padding: 42px 10px; text-align: center; color: #919aa2; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
+.rv-empty b { display: block; color: #252f3a; font-size: 12px; }
 .rv-empty span { display: block; margin-top: 5px; line-height: 1.7; }
-.rv-empty button { margin-top: 10px; height: 31px; border: 1px solid #ebe8e3; border-radius: 8px; background: #fff; color: #2e6049; font-family: inherit; font-size: 9px; padding: 0 14px; cursor: pointer; }
+.rv-empty button { margin-top: 10px; height: 31px; border: 1px solid #e5e7e9; border-radius: 8px; background: #fff; color: #30475e; font-family: inherit; font-size: 9px; padding: 0 14px; cursor: pointer; }
 @media (max-width: 720px) {
   .rv-title h1 { font-size: 24px; }
   .rv-photo { width: 60px; height: 60px; flex-basis: 60px; border-radius: 14px; }

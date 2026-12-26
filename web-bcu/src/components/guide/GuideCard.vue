@@ -58,7 +58,7 @@ const last = computed(() => props.index >= props.total - 1)
 .guide-card .tour-body { font-size: 13px; line-height: 1.75; }
 .guide-card .tour-step { font-size: 11px; }
 .guide-card .tour-acts .btn { font-size: 13px; }
-.guide-arrow { position: absolute; z-index: -1; width: 14px; height: 14px; background: #fff; border: 1px solid #ece8e1; }
+.guide-arrow { position: absolute; z-index: -1; width: 14px; height: 14px; background: #fff; border: 1px solid #e3e6ea; }
 .guide-card.arrow-left .guide-arrow { left: -8px; top: 54px; transform: rotate(45deg); border-right: 0; border-top: 0; }
 .guide-card.arrow-right .guide-arrow { right: -8px; top: 54px; transform: rotate(225deg); border-right: 0; border-top: 0; }
 .guide-card.arrow-below .guide-arrow { left: 50%; margin-left: -7px; top: -8px; transform: rotate(45deg); border-right: 0; border-bottom: 0; }

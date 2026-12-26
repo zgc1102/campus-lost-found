@@ -85,25 +85,25 @@ onMounted(load)
 </template>
 
 <style scoped>
-.tn-screen { background: #f9f8f6; }
-.tn-top { display:flex; align-items:center; gap:10px; flex:0 0 auto; padding:14px 20px 10px; background:linear-gradient(135deg,#2a5641,#244d3a 65%,#3c7359); color:#fff; border-bottom:1px solid rgba(200,169,106,.35); box-sizing:border-box; }
+.tn-screen { background: #f7f8f8; }
+.tn-top { display:flex; align-items:center; gap:10px; flex:0 0 auto; padding:14px 20px 10px; background:linear-gradient(135deg,#2c4054,#26384b 65%,#3f5770); color:#fff; border-bottom:1px solid rgba(200,169,106,.35); box-sizing:border-box; }
 .tn-back { width:30px; height:30px; flex:0 0 30px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid rgba(255,255,255,.4); border-radius:50%; background:rgba(255,255,255,.08); color:#fff; }
 .tn-back svg { width:14px; height:14px; }
 .tn-title { flex:1; text-align:center; font-size:16px; font-weight:600; letter-spacing:.08em; }
 .tn-mine { border:1px solid rgba(255,255,255,.36); border-radius:6px; background:rgba(255,255,255,.08); color:#fff; padding:5px 6px; font-family:inherit; font-size:8px; }
 .tn-body { padding:16px 20px 104px !important; }
-.tn-head h1 { margin:0; color:#243b30; font-size:25px; font-weight:800; }
-.tn-head p { margin:5px 0 0; color:#90a39a; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.6; }
+.tn-head h1 { margin:0; color:#252f3a; font-size:25px; font-weight:800; }
+.tn-head p { margin:5px 0 0; color:#919aa2; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.6; }
 .tn-list { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
-.tn-card { background:#fff; border:1px solid #f3f0eb; border-radius:15px; padding:12px; box-shadow:0 6px 16px rgba(41,76,60,.04); }
+.tn-card { background:#fff; border:1px solid #edeff1; border-radius:15px; padding:12px; box-shadow:0 6px 16px rgba(43,58,74,.04); }
 .tn-card-head { display:flex; align-items:center; gap:7px; margin-bottom:8px; font-family:-apple-system,"Microsoft YaHei",sans-serif; }
-.tn-index { width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#f4f2ef; color:#3b7158; font-size:8px; font-weight:700; }
-.tn-card-head time { color:#a7bdb3; font-size:8px; }
-.tn-card-head em { margin-left:auto; color:#869c92; font-size:8px; font-style:normal; background:#f9f8f6; border-radius:5px; padding:2px 6px; }
-.tn-item { color:#243b30; font-size:11px; font-weight:700; }
-.tn-message { margin-top:4px; color:#55675f; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
-.tn-empty { margin-top:30px; padding:30px 10px; text-align:center; color:#90a39a; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; }
-.tn-empty b { display:block; color:#243b30; font-size:12px; }
+.tn-index { width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#f0f2f3; color:#3e566e; font-size:8px; font-weight:700; }
+.tn-card-head time { color:#a8b2bc; font-size:8px; }
+.tn-card-head em { margin-left:auto; color:#87919b; font-size:8px; font-style:normal; background:#f7f8f8; border-radius:5px; padding:2px 6px; }
+.tn-item { color:#252f3a; font-size:11px; font-weight:700; }
+.tn-message { margin-top:4px; color:#565e66; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.tn-empty { margin-top:30px; padding:30px 10px; text-align:center; color:#919aa2; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; }
+.tn-empty b { display:block; color:#252f3a; font-size:12px; }
 .tn-empty span { display:block; margin-top:5px; }
 .tn-error { margin-top:20px; padding:16px; background:#fff4f0; border:1px solid #f0c9bc; border-radius:10px; color:#a15445; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; text-align:center; }
 @media (max-width:420px) { .tn-body { padding-left:16px !important; padding-right:16px !important; } .tn-head h1 { font-size:23px; } }

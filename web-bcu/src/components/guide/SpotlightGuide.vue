@@ -134,7 +134,7 @@ onUnmounted(() => {
 <style scoped>
 .guide-layer { position: fixed; inset: 0; z-index: 9998; }
 .guide-blocker { position: absolute; inset: 0; background: transparent; }
-.guide-layer.dim .guide-blocker { background: rgba(22,49,37, .72); }
+.guide-layer.dim .guide-blocker { background: rgba(23,35,48, .72); }
 .guide-card-wrap { position: fixed !important; z-index: 10000; box-sizing: border-box; opacity: 1; }
-.guide-hole { position: fixed; z-index: 9999; border-radius: 16px; border: 0; box-shadow: 0 0 0 9999px rgba(22,49,37, .80), 0 0 34px rgba(232, 205, 142, .12); pointer-events: none; transition: left .08s linear, top .08s linear, width .08s linear, height .08s linear; }
+.guide-hole { position: fixed; z-index: 9999; border-radius: 16px; border: 0; box-shadow: 0 0 0 9999px rgba(23,35,48, .80), 0 0 34px rgba(232, 205, 142, .12); pointer-events: none; transition: left .08s linear, top .08s linear, width .08s linear, height .08s linear; }
 </style>

@@ -88,7 +88,7 @@ function back() {
   min-width: 0;
 }
 .g-card .gb-arrow {
-  color: #244d3a;
+  color: #26384b;
 }
 .guide-ai .gai-row {
   display: flex;

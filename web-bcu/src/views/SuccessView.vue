@@ -100,19 +100,19 @@ function backToDetective() {
 </template>
 
 <style scoped>
-.review-panel { display:flex; gap:12px; align-items:center; background:#fcfcfb; border:1px solid #efebe5; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
-.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #ece8e1; border-top-color:#244d3a; display:flex; align-items:center; justify-content:center; color:#244d3a; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
-.review-ring.done { animation:none; background:#EAF7EE; border-color:#BFE3CB; color:#2F7D46; font-size:19px; }
+.review-panel { display:flex; gap:12px; align-items:center; background:#fbfcfc; border:1px solid #e7eaed; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
+.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #e3e6ea; border-top-color:#26384b; display:flex; align-items:center; justify-content:center; color:#26384b; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
+.review-ring.done { animation:none; background:#ebf0f6; border-color:#c1d1e1; color:#2F7D46; font-size:19px; }
 .review-ring.bad { background:#FDECEA; border-color:#F2C1BA; color:#C0392B; }
 @keyframes reviewSpin { to { transform:rotate(360deg); } }
 .review-main { min-width:0; }
-.review-main > b { display:block; font-size:12px; color:#386550; }
+.review-main > b { display:block; font-size:12px; color:#3a4e63; }
 .review-steps { display:flex; gap:10px; margin-top:5px; flex-wrap:wrap; }
-.review-steps span { font-size:9px; color:#aabfb5; position:relative; padding-left:8px; }
-.review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#d1e3db; position:absolute; left:0; top:5px; }
-.review-steps span.on { color:#244d3a; }
-.review-steps span.on::before { background:#244d3a; }
-.review-ai { margin-top:4px; font-size:9px; color:#869c92; }
+.review-steps span { font-size:9px; color:#abb4be; position:relative; padding-left:8px; }
+.review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#d2dae2; position:absolute; left:0; top:5px; }
+.review-steps span.on { color:#26384b; }
+.review-steps span.on::before { background:#26384b; }
+.review-ai { margin-top:4px; font-size:9px; color:#87919b; }
 </style>
 
 <style scoped>
