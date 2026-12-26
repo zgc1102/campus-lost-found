@@ -52,10 +52,10 @@ function time(ts) {
 
 <style scoped>
 .ih-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.ih-item { padding: 8px; border: 1px solid #e7eaed; border-radius: 10px; background: #fbfcfd; }
+.ih-item { padding: 8px; border: 1px solid #dfeaf5; border-radius: 10px; background: #f9fcff; }
 .ih-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; }
-.ih-head b { color: #26384b; font-size: 9px; font-weight: 600; }
-.ih-head span { color: #a8b2bc; font-size: 8px; }
-.ih-item img { display: block; max-width: 100%; max-height: 210px; margin: 0 auto; border-radius: 8px; border: 1px solid #e7eaed; object-fit: contain; cursor: zoom-in; }
-.ih-review { margin-top: 5px; color: #87919b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
+.ih-head b { color: #173B5A; font-size: 9px; font-weight: 600; }
+.ih-head span { color: #a0b2c4; font-size: 8px; }
+.ih-item img { display: block; max-width: 100%; max-height: 210px; margin: 0 auto; border-radius: 8px; border: 1px solid #dfeaf5; object-fit: contain; cursor: zoom-in; }
+.ih-review { margin-top: 5px; color: #7f91a3; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
 </style>

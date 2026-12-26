@@ -31,7 +31,7 @@ const selected = ref(null)
       <div class="t">常问的问题</div>
     </div>
     <div class="scroll">
-      <div class="q" style="background:linear-gradient(135deg,#f3f4f5,#fff8ec);border-color:var(--purple-ll)" @click="$emit('nav', 'phones')">
+      <div class="q" style="background:linear-gradient(135deg,#eef5fa,#fff8ec);border-color:var(--purple-ll)" @click="$emit('nav', 'phones')">
         <div class="qt"><b>📞 常见电话</b><br><span style="font-size:12px;color:var(--sub)">校园服务 · 保卫处 · 后勤 · 招生，一键拨打</span></div>
         <div class="qa">›</div>
       </div>

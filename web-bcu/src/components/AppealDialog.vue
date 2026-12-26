@@ -93,21 +93,21 @@ async function submit() {
 </template>
 
 <style scoped>
-.ap-overlay { position:fixed; inset:0; z-index:1600; background:rgba(28,35,43,.58); display:flex; align-items:center; justify-content:center; padding:20px; }
+.ap-overlay { position:fixed; inset:0; z-index:1600; background:rgba(22,35,48,.58); display:flex; align-items:center; justify-content:center; padding:20px; }
 .ap-card { width:min(440px,94vw); background:#fff; border-radius:15px; padding:16px; box-shadow:0 16px 45px rgba(0,0,0,.25); position:relative; }
-.ap-x { position:absolute; right:10px; top:9px; border:0; background:#f3f4f5; color:#26384b; width:25px; height:25px; border-radius:50%; }
-.ap-kicker { font-size:9px; letter-spacing:.12em; color:#a2aab2; }
-.ap-card h3 { margin:3px 0 8px; font-size:15px; color:#2c4054; }
-.ap-note { margin:0 0 9px; font-size:9px; line-height:1.6; color:#87919b; }
-.ap-card label { display:block; margin:8px 0 5px; font-size:9px; font-weight:600; color:#26384b; }
-.ap-card textarea { width:100%; box-sizing:border-box; min-height:90px; background:#fafafb; border:1px solid #e7eaed; border-radius:9px; padding:8px; font-family:inherit; font-size:10px; }
+.ap-x { position:absolute; right:10px; top:9px; border:0; background:#eef4fa; color:#173B5A; width:25px; height:25px; border-radius:50%; }
+.ap-kicker { font-size:9px; letter-spacing:.12em; color:#9baab9; }
+.ap-card h3 { margin:3px 0 8px; font-size:15px; color:#1d4063; }
+.ap-note { margin:0 0 9px; font-size:9px; line-height:1.6; color:#7f91a3; }
+.ap-card label { display:block; margin:8px 0 5px; font-size:9px; font-weight:600; color:#173B5A; }
+.ap-card textarea { width:100%; box-sizing:border-box; min-height:90px; background:#f7fbfe; border:1px solid #dfeaf5; border-radius:9px; padding:8px; font-family:inherit; font-size:10px; }
 .ap-error { margin-top:6px; font-size:9px; color:#A23B2A; }
 .ap-actions { display:flex; gap:7px; margin-top:11px; }
 .ap-primary, .ap-ghost { flex:1; border-radius:8px; padding:8px; font-family:inherit; font-size:10px; }
-.ap-primary { border:0; background:#26384b; color:#fff; }
+.ap-primary { border:0; background:#173B5A; color:#fff; }
 .ap-primary:disabled { opacity:.55; }
-.ap-ghost { border:1px solid #d0dbe6; background:#fff; color:#26384b; }
+.ap-ghost { border:1px solid #c8dbee; background:#fff; color:#173B5A; }
 </style>
 <style scoped>
-.ap-result { margin:0 0 9px; padding:7px 8px; border-radius:8px; background:#eef3f8; color:#2F7D46; font-size:10px; line-height:1.6; }
+.ap-result { margin:0 0 9px; padding:7px 8px; border-radius:8px; background:#EEF8F1; color:#2F7D46; font-size:10px; line-height:1.6; }
 </style>

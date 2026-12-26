@@ -52,13 +52,13 @@ const last = computed(() => props.index >= props.total - 1)
 .guide-card::-webkit-scrollbar { display: none; width: 0; }
 .guide-icon-row { display: flex; align-items: center; gap: 9px; position: relative; }
 .guide-emoji { margin: 10px 0 4px; }
-.deepseek-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; border-radius: 99px; background: linear-gradient(135deg,#3faf7b,#57d79b); color: #fff; font-size: 10px; font-weight: 600; padding: 4px 9px; letter-spacing: .02em; }
+.deepseek-chip { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; border-radius: 99px; background: linear-gradient(135deg,#1d5fd1,#2f8cff); color: #fff; font-size: 10px; font-weight: 600; padding: 4px 9px; letter-spacing: .02em; }
 .deepseek-chip i { font-style: normal; font-size: 11px; }
 .guide-card .tour-title { font-size: 19px; }
 .guide-card .tour-body { font-size: 13px; line-height: 1.75; }
 .guide-card .tour-step { font-size: 11px; }
 .guide-card .tour-acts .btn { font-size: 13px; }
-.guide-arrow { position: absolute; z-index: -1; width: 14px; height: 14px; background: #fff; border: 1px solid #e3e6ea; }
+.guide-arrow { position: absolute; z-index: -1; width: 14px; height: 14px; background: #fff; border: 1px solid #d6e6f7; }
 .guide-card.arrow-left .guide-arrow { left: -8px; top: 54px; transform: rotate(45deg); border-right: 0; border-top: 0; }
 .guide-card.arrow-right .guide-arrow { right: -8px; top: 54px; transform: rotate(225deg); border-right: 0; border-top: 0; }
 .guide-card.arrow-below .guide-arrow { left: 50%; margin-left: -7px; top: -8px; transform: rotate(45deg); border-right: 0; border-bottom: 0; }

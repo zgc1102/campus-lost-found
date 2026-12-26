@@ -13,7 +13,7 @@ html, body, #app {
 body {
   display: block !important;
   padding: 0 !important;
-  background: #e7eaec;
+  background: #e1eaf2;
 }
 
 .phone {
@@ -117,7 +117,7 @@ body { overflow-y: scroll !important; }
 
 /* 普通弹窗的暗色遮罩 */
 .sheet.show:not(.help-screen):not(.tag-screen):not(.agent-sheet) {
-  box-shadow: 0 0 0 100vmax rgba(23,36,49,.70), 0 26px 70px rgba(23,36,49,.38) !important;
+  box-shadow: 0 0 0 100vmax rgba(7,18,31,.70), 0 26px 70px rgba(7,18,31,.38) !important;
   clip-path: inset(-100vmax -100vmax);
 }
 

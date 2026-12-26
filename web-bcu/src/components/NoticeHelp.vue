@@ -141,16 +141,16 @@ function submitPhone() {
 
 <style src="../styles/notice-branch.css"></style>
 <style scoped>
-.nd-phone-fill textarea { width:100%; box-sizing:border-box; min-height:58px; background:#fff; border:1px solid #e0e4e8; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
-.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#26384b; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
+.nd-phone-fill textarea { width:100%; box-sizing:border-box; min-height:58px; background:#fff; border:1px solid #d6e4f2; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
+.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#173B5A; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
 </style>
 <style scoped>
-.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f8f8f9; border:1px solid #e7eaed; display:flex; flex-direction:column; gap:3px; }
-.nd-ask-prompt b { font-size:9px; color:#26384b; }
-.nd-ask-prompt span { font-size:9px; line-height:1.6; color:#4a5057; }
+.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f4f9fd; border:1px solid #dfeaf5; display:flex; flex-direction:column; gap:3px; }
+.nd-ask-prompt b { font-size:9px; color:#173B5A; }
+.nd-ask-prompt span { font-size:9px; line-height:1.6; color:#44505d; }
 </style>
 <style scoped>
 .nd-privacy-actions { display:flex; gap:6px; margin-top:6px; }
-.nd-privacy-actions button { border:0; background:#26384b; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
-.nd-privacy-actions button.ghost { background:#f0f2f3; color:#26384b; }
+.nd-privacy-actions button { border:0; background:#173B5A; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
+.nd-privacy-actions button.ghost { background:#e8f2fb; color:#173B5A; }
 </style>

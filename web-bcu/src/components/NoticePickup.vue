@@ -63,7 +63,7 @@ function time(ts) {
         <span>{{ uploading ? '正在上传…' : '选择照片' }}</span>
       </label>
       <div v-if="photoPreview" style="margin-top:7px">
-        <img :src="photoPreview" alt="预览" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid #e7eaed">
+        <img :src="photoPreview" alt="预览" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid #dfeaf5">
       </div>
       <button v-if="photoPreview" type="button" class="btn" style="margin-top:7px;width:100%" :disabled="uploading" @click="submitPhoto">{{ uploading ? '审核上传中…' : '确认上传' }}</button>
       <div v-if="photoMsg" class="nd-phone-msg">{{ photoMsg }}</div>
@@ -88,7 +88,7 @@ function time(ts) {
 <style src="../styles/notice-branch.css"></style>
 <style scoped>
 .upload-box { text-align:center; }
-.upload-pick { display:inline-flex; align-items:center; justify-content:center; min-width:130px; padding:9px 14px; border-radius:9px; background:#26384b; color:#fff; font-size:10px; cursor:pointer; }
+.upload-pick { display:inline-flex; align-items:center; justify-content:center; min-width:130px; padding:9px 14px; border-radius:9px; background:#173B5A; color:#fff; font-size:10px; cursor:pointer; }
 .upload-pick input { display:none; }
-.upload-tip { font-size:8px; color:#87919b; margin:2px 0 7px; line-height:1.6; }
+.upload-tip { font-size:8px; color:#7f91a3; margin:2px 0 7px; line-height:1.6; }
 </style>

@@ -159,7 +159,7 @@ onMounted(() => {
 }
 .ask-src-item {
   padding: 6px 0;
-  border-top: 1px solid #f1f2f4;
+  border-top: 1px solid #ecf2f9;
 }
 .ask-src-item b {
   display: block;
