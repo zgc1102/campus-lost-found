@@ -52,6 +52,25 @@ function openSpot(s) {
   active.value = s
 }
 function shortName(n) { return n.replace(/（.*?）/, '') }
+const studyNames = {
+  '二校门': '二校门',
+  '清华学堂': '清华学堂',
+  '大礼堂': '大礼堂',
+  '老图书馆': '图书馆老馆',
+  '近春园（荷塘）': '自清亭',
+  '艺术博物馆': '艺术博物馆',
+  '综合体育馆': '综合体育馆',
+  '西门（主校门）': '清华大学西门',
+  '观畴园（食堂）': '观畴园餐厅',
+  '图书馆（北馆）': '李文正馆',
+  '校史馆': '校史馆'
+}
+const map3dBase = '/web/assets/campus-3d-v1/index.html'
+function map3dUrl(name) {
+  if (name === '二校门') return '/web/assets/two-gate-pilot-v2/index.html'
+  const study = studyNames[name]
+  return study ? `${map3dBase}?study=${encodeURIComponent(study)}` : `${map3dBase}?overview`
+}
 function up(i) {
   const y = spots[i].y
   return y < 20 ? false : (y > 78 ? true : i % 2 === 1)
@@ -65,6 +84,10 @@ function up(i) {
       <div class="t">清华大学全景地图</div>
     </div>
     <div class="scroll">
+      <a class="map3d-banner" :href="map3dBase + '?overview'" target="_blank" rel="noopener">
+        <div class="map3d-copy"><b>清华园 · 3D 校园大地图</b><span>87 个建筑模型 · 点击地标可单独查看 · 支持旋转缩放</span></div>
+        <span class="map3d-go">进入 3D 大地图 →</span>
+      </a>
       <div class="heat-panel">
         <div class="heat-head">🔥 失物热力<span>共 73 条发布</span></div>
         <div class="heat-sub">图书馆最容易丢东西；已闭环 6 条，闭环率 8%。</div>
@@ -110,12 +133,21 @@ function up(i) {
       <div class="sh">{{ active.name }}</div>
       <div class="sa">{{ active.desc }}</div>
       <div class="sa" style="margin-top:8px">{{ photos[active.name] ? (photoNotes[active.name] || '📷 实景图来源：清华大学官网公开组图') : '📷 校园实景图（待补充，敬请期待）' }}</div>
+      <a class="map3d-open" :href="map3dUrl(active.name)" target="_blank" rel="noopener">{{ active.name === '二校门' ? '进入二校门 3D 专题页 →' : (studyNames[active.name] ? '在 3D 大地图中单独查看 ' + shortName(active.name) + ' →' : '打开 3D 校园大地图 →') }}</a>
 
     </div>
   </section>
 </template>
 
 
+<style scoped>
+.map3d-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0 12px; padding:12px 14px; border-radius:14px; background:linear-gradient(135deg,#2b1740,#4a2c66); color:#fff; text-decoration:none; box-shadow:0 10px 24px rgba(46,22,70,.18); }
+.map3d-copy { min-width:0; }
+.map3d-copy b { display:block; font-size:14px; letter-spacing:.04em; color:#fff7e8; }
+.map3d-copy span { display:block; margin-top:3px; font-size:9px; color:rgba(255,244,225,.64); }
+.map3d-go { flex:0 0 auto; padding:8px 12px; border-radius:99px; background:linear-gradient(135deg,#e3c181,#b88a4a); color:#28142d; font-size:10px; font-weight:700; white-space:nowrap; }
+.map3d-open { display:flex; align-items:center; justify-content:center; min-height:38px; margin-top:12px; padding:0 12px; border-radius:11px; background:linear-gradient(135deg,#4b2b6a,#70479a); color:#fff; font-size:11px; font-weight:700; text-decoration:none; }
+</style>
 <style scoped>
 #screen-map { background:#fbf7ef !important; }
 .map-wrap { background:#f3ead6 !important; }
