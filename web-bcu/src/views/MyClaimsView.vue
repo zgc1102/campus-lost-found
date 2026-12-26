@@ -159,34 +159,34 @@ function claimConfidence(c) {
 </template>
 
 <style scoped>
-.mc-screen { background: #f4f8fb; }
+.mc-screen { background: #f9f8f6; }
 .mc-top-space { width: 30px; }
 .mc-body { padding-top: 10px !important; padding-bottom: 96px !important; }
-.mc-title h1 { margin: 0; color: #1d2f42; font-size: 26px; font-weight: 800; }
-.mc-title p { margin: 4px 0 0; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
+.mc-title h1 { margin: 0; color: #243b30; font-size: 26px; font-weight: 800; }
+.mc-title p { margin: 4px 0 0; color: #90a39a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 .mc-success { margin-top: 10px; color: #3b8a6b; background: #edf6f2; border-radius: 7px; padding: 8px 9px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 .mc-error { margin-top: 10px; color: #c05c56; background: #fbedeb; border-radius: 7px; padding: 8px 9px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 .mc-group { margin-top: 4px; }
-.mc-section-title { display: flex; justify-content: space-between; align-items: baseline; color: #1d2f42; font-size: 13px; font-weight: 800; padding: 18px 0 8px; }
-.mc-section-title span { color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-weight: 400; }
-.mc-card { background: #fff; border: 1px solid #eaf0f5; border-radius: 13px; padding: 11px; margin-bottom: 9px; box-shadow: 0 6px 16px rgba(31,58,86,.03); }
+.mc-section-title { display: flex; justify-content: space-between; align-items: baseline; color: #243b30; font-size: 13px; font-weight: 800; padding: 18px 0 8px; }
+.mc-section-title span { color: #90a39a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-weight: 400; }
+.mc-card { background: #fff; border: 1px solid #f2f0ed; border-radius: 13px; padding: 11px; margin-bottom: 9px; box-shadow: 0 6px 16px rgba(41,76,60,.03); }
 .mc-card-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mc-card-line i { flex: 0 0 auto; color: #b1843e; font-size: 8px; font-style: normal; font-weight: 700; }
-.mc-card-line b { flex: 1; min-width: 0; color: #1d2f42; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-card-line span { flex: 0 0 auto; color: #1f476f; background: #ecf3fa; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
-.mc-card-meta { margin-top: 4px; color: #a0b2c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
-.mc-msg { margin: 6px 0 0; color: #3a4a5b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.55; }
-.mc-ai { margin-top: 6px; color: #1f476f; background: #f7fafc; border: 1px solid #eaf0f5; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mc-card-line b { flex: 1; min-width: 0; color: #243b30; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-card-line span { flex: 0 0 auto; color: #2e6049; background: #f6f4f0; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mc-card-meta { margin-top: 4px; color: #a7bdb3; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mc-msg { margin: 6px 0 0; color: #40554b; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.55; }
+.mc-ai { margin-top: 6px; color: #2e6049; background: #fbfaf8; border: 1px solid #f2f0ed; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mc-risk { margin-top: 6px; color: #9a5547; background: #fff4f0; border: 1px solid #f0c9bc; border-radius: 6px; padding: 5px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.55; }
 .mc-hint { margin-top: 5px; color: #b1843e; background: #fff9ed; border-radius: 6px; padding: 4px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mc-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
 .mc-actions button { height: 29px; padding: 0 9px; border-radius: 7px; font-family: inherit; font-size: 9px; font-weight: 700; border: 1px solid transparent; cursor: pointer; }
-.mc-actions .primary { background: #2a5682; color: #fff; }
-.mc-actions .ghost { background: #fff; border-color: #dfe7ef; color: #1f476f; }
-.mc-empty { padding: 42px 10px; text-align: center; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
-.mc-empty b { display: block; color: #1d2f42; font-size: 12px; }
+.mc-actions .primary { background: #3b7158; color: #fff; }
+.mc-actions .ghost { background: #fff; border-color: #ebe8e3; color: #2e6049; }
+.mc-empty { padding: 42px 10px; text-align: center; color: #90a39a; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
+.mc-empty b { display: block; color: #243b30; font-size: 12px; }
 .mc-empty span { display: block; margin-top: 5px; line-height: 1.7; }
-.mc-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #e9f0f8; color: #2a5682; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.mc-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #f4f1ed; color: #3b7158; display: flex; align-items: center; justify-content: center; font-size: 22px; }
 .claim-click { cursor: pointer; }
 @media (min-width: 900px) { .mc-body { padding-bottom: 26px !important; } }
 </style>

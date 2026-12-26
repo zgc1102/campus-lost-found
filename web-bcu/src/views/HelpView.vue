@@ -164,7 +164,7 @@ async function submitHelp() {
     <div v-if="selected" class="sheet vue-sheet show help-detail-modal">
       <button type="button" class="sheet-x" aria-label="关闭" @click="selected = null">✕</button>
       <div class="big-thumb" @click="selected.photoUrl && (photoSrc = selected.photoUrl, photoOpen = true)">
-        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:18px;background:#f1f6fb">
+        <img v-if="selected.photoUrl" :src="selected.photoUrl" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:18px;background:#f8f7f4">
         <span v-else>{{ thumb(selected) }}</span>
       </div>
       <div class="sh">{{ selected.title }}</div>
@@ -178,12 +178,12 @@ async function submitHelp() {
       <div v-if="selected.status !== 'approved'" class="sa" style="margin-top:10px;color:var(--sub)">
         {{ isDonation(selected) ? (selected.status === 'closed' ? '这次捐赠已经结束。' : '已经有同学申请，等待发布者确认。') : ('这条求助' + (selected.status === 'closed' ? '已经结束' : '已经有人帮忙，正在进行中') + '。') }}
       </div>
-      <div v-if="selected.askPrompt" class="sa" style="margin-top:8px;background:#f4f9fd;border:1px solid #dfeaf5;border-radius:9px;padding:8px">
+      <div v-if="selected.askPrompt" class="sa" style="margin-top:8px;background:#faf9f7;border:1px solid #efebe5;border-radius:9px;padding:8px">
         <b>发布者希望你说明：</b>{{ selected.askPrompt }}
       </div>
       <template v-else>
-        <textarea v-model="goMsg" maxlength="120" :placeholder="isDonation(selected) ? '说一句你想要这个物品，例如：我正需要这个台灯，今天可以来取' : '说一句你能怎么帮，例如：我明天上午可以带过去'" style="width:100%;box-sizing:border-box;margin-top:10px;background:#f4f9fd;border:1px solid #e3eef8;border-radius:11px;padding:10px;font-family:inherit;font-size:11px;min-height:64px"></textarea>
-        <input v-model="goPhone" maxlength="20" placeholder="你的手机号（必填，对方确认后可见）" style="width:100%;box-sizing:border-box;margin-top:7px;background:#f4f9fd;border:1px solid #e3eef8;border-radius:11px;padding:10px;font-family:inherit;font-size:11px">
+        <textarea v-model="goMsg" maxlength="120" :placeholder="isDonation(selected) ? '说一句你想要这个物品，例如：我正需要这个台灯，今天可以来取' : '说一句你能怎么帮，例如：我明天上午可以带过去'" style="width:100%;box-sizing:border-box;margin-top:10px;background:#faf9f7;border:1px solid #f1efea;border-radius:11px;padding:10px;font-family:inherit;font-size:11px;min-height:64px"></textarea>
+        <input v-model="goPhone" maxlength="20" placeholder="你的手机号（必填，对方确认后可见）" style="width:100%;box-sizing:border-box;margin-top:7px;background:#faf9f7;border:1px solid #f1efea;border-radius:11px;padding:10px;font-family:inherit;font-size:11px">
         <div v-if="goState" class="sa" style="margin-top:6px">{{ goState }}</div>
         <button type="button" class="btn" style="width:100%;margin-top:12px" :disabled="going" @click="submitHelp">{{ going ? '发送中…' : '发送' }}</button>
       </template>
@@ -204,8 +204,8 @@ async function submitHelp() {
   font-size: 24px;
 }
 .help-cats button.on {
-  border-color: #173B5A;
-  background: #173B5A;
+  border-color: #244d3a;
+  background: #244d3a;
 }
 .help-cats button.on b,
 .help-cats button.on span {
@@ -220,31 +220,31 @@ async function submitHelp() {
 
 
 <style>
-.help-photo-viewer { position:fixed; inset:0; z-index:800; background:rgba(5,12,20,.88); display:flex; align-items:center; justify-content:center; padding:24px; }
+.help-photo-viewer { position:fixed; inset:0; z-index:800; background:rgba(22,49,37,.88); display:flex; align-items:center; justify-content:center; padding:24px; }
 .help-photo-viewer img { max-width:94vw; max-height:88vh; border-radius:12px; }
 .help-photo-viewer button { position:absolute; top:18px; right:20px; width:38px; height:38px; border:0; border-radius:50%; background:rgba(255,255,255,.16); color:#fff; font-size:16px; }
 </style>
 
 
 <style scoped>
-.help-done { margin-left:5px; font-size:9px; color:#7f91a3; background:#edf1f5; border-radius:99px; padding:2px 5px; vertical-align:middle; }
-.help-state { font-size:10px; color:#7f91a3; white-space:nowrap; }
+.help-done { margin-left:5px; font-size:9px; color:#869c92; background:#f3f1ef; border-radius:99px; padding:2px 5px; vertical-align:middle; }
+.help-state { font-size:10px; color:#869c92; white-space:nowrap; }
 </style>
 
 
 <style scoped>
-.help-ai-line { margin-top:5px; font-size:9px; color:#5a81a8; background:#f0f8ff; border-radius:5px; padding:3px 5px; display:inline-block; }
-.help-ai-box { margin-top:9px; padding:8px 9px; border-radius:9px; background:#f0f8ff; border:1px solid #ddeaf7; }
-.help-ai-box b { font-size:10px; color:#173B5A; }
-.help-ai-box p { margin:3px 0 0; font-size:10px; line-height:1.6; color:#606f7f; }
+.help-ai-line { margin-top:5px; font-size:9px; color:#699983; background:#f9f8f6; border-radius:5px; padding:3px 5px; display:inline-block; }
+.help-ai-box { margin-top:9px; padding:8px 9px; border-radius:9px; background:#f9f8f6; border:1px solid #efebe5; }
+.help-ai-box b { font-size:10px; color:#244d3a; }
+.help-ai-box p { margin:3px 0 0; font-size:10px; line-height:1.6; color:#667970; }
 </style>
 
 
 
 
 <style scoped>
-.modal-backdrop { position:fixed; inset:0; z-index:150; background:rgba(5,12,20,.62); }
-.sheet.help-detail-modal { z-index:160; box-shadow:0 26px 70px rgba(7,18,31,.38) !important; clip-path:none !important; }
+.modal-backdrop { position:fixed; inset:0; z-index:150; background:rgba(22,49,37,.62); }
+.sheet.help-detail-modal { z-index:160; box-shadow:0 26px 70px rgba(22,50,37,.38) !important; clip-path:none !important; }
 </style>
 
 

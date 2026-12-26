@@ -18,14 +18,14 @@ defineProps({
   justify-content: center;
   gap: 10px;
   padding: 30px 16px;
-  color: #6a7c8d;
+  color: #71867c;
   font-size: 12px;
 }
 .spinner {
   width: 24px;
   height: 24px;
-  border: 3px solid #d9e6f4;
-  border-top-color: #173B5A;
+  border: 3px solid #ece8e1;
+  border-top-color: #244d3a;
   border-radius: 50%;
   animation: adminSpin .8s linear infinite;
   flex: none;

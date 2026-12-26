@@ -37,7 +37,7 @@ onUnmounted(() => clearInterval(timer))
   max-width: calc(100% - 24px);
   margin: 0 auto !important;
   padding: 28px 16px;
-  color: #6a7c8d;
+  color: #71867c;
   font-size: 12px;
   line-height: 1.5;
   vertical-align: middle;
@@ -55,8 +55,8 @@ onUnmounted(() => clearInterval(timer))
   margin: 0 !important;
   width: 22px;
   height: 22px;
-  border: 3px solid #d9e6f4;
-  border-top-color: #173B5A;
+  border: 3px solid #ece8e1;
+  border-top-color: #244d3a;
   border-radius: 50%;
   animation: loadingSpin .8s linear infinite;
   flex: none;
