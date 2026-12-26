@@ -178,12 +178,12 @@ async function submitHelp() {
       <div v-if="selected.status !== 'approved'" class="sa" style="margin-top:10px;color:var(--sub)">
         {{ isDonation(selected) ? (selected.status === 'closed' ? '这次捐赠已经结束。' : '已经有同学申请，等待发布者确认。') : ('这条求助' + (selected.status === 'closed' ? '已经结束' : '已经有人帮忙，正在进行中') + '。') }}
       </div>
-      <div v-if="selected.askPrompt" class="sa" style="margin-top:8px;background:#f7f8fa;border:1px solid #f3e8f7;border-radius:9px;padding:8px">
+      <div v-if="selected.askPrompt" class="sa" style="margin-top:8px;background:#f7f8fa;border:1px solid #f1eaf9;border-radius:9px;padding:8px">
         <b>发布者希望你说明：</b>{{ selected.askPrompt }}
       </div>
       <template v-else>
-        <textarea v-model="goMsg" maxlength="120" :placeholder="isDonation(selected) ? '说一句你想要这个物品，例如：我正需要这个台灯，今天可以来取' : '说一句你能怎么帮，例如：我明天上午可以带过去'" style="width:100%;box-sizing:border-box;margin-top:10px;background:#f7f8fa;border:1px solid #f4ecf8;border-radius:11px;padding:10px;font-family:inherit;font-size:11px;min-height:64px"></textarea>
-        <input v-model="goPhone" maxlength="20" placeholder="你的手机号（必填，对方确认后可见）" style="width:100%;box-sizing:border-box;margin-top:7px;background:#f7f8fa;border:1px solid #f4ecf8;border-radius:11px;padding:10px;font-family:inherit;font-size:11px">
+        <textarea v-model="goMsg" maxlength="120" :placeholder="isDonation(selected) ? '说一句你想要这个物品，例如：我正需要这个台灯，今天可以来取' : '说一句你能怎么帮，例如：我明天上午可以带过去'" style="width:100%;box-sizing:border-box;margin-top:10px;background:#f7f8fa;border:1px solid #f5effa;border-radius:11px;padding:10px;font-family:inherit;font-size:11px;min-height:64px"></textarea>
+        <input v-model="goPhone" maxlength="20" placeholder="你的手机号（必填，对方确认后可见）" style="width:100%;box-sizing:border-box;margin-top:7px;background:#f7f8fa;border:1px solid #f5effa;border-radius:11px;padding:10px;font-family:inherit;font-size:11px">
         <div v-if="goState" class="sa" style="margin-top:6px">{{ goState }}</div>
         <button type="button" class="btn" style="width:100%;margin-top:12px" :disabled="going" @click="submitHelp">{{ going ? '发送中…' : '发送' }}</button>
       </template>
@@ -204,8 +204,8 @@ async function submitHelp() {
   font-size: 24px;
 }
 .help-cats button.on {
-  border-color: #660874;
-  background: #660874;
+  border-color: #5b2a91;
+  background: #5b2a91;
 }
 .help-cats button.on b,
 .help-cats button.on span {
@@ -233,9 +233,9 @@ async function submitHelp() {
 
 
 <style scoped>
-.help-ai-line { margin-top:5px; font-size:9px; color:#7a5aa8; background:#f3e8f7; border-radius:5px; padding:3px 5px; display:inline-block; }
-.help-ai-box { margin-top:9px; padding:8px 9px; border-radius:9px; background:#f3e8f7; border:1px solid #eaddf7; }
-.help-ai-box b { font-size:10px; color:#660874; }
+.help-ai-line { margin-top:5px; font-size:9px; color:#7a5aa8; background:#f1eaf9; border-radius:5px; padding:3px 5px; display:inline-block; }
+.help-ai-box { margin-top:9px; padding:8px 9px; border-radius:9px; background:#f1eaf9; border:1px solid #eaddf7; }
+.help-ai-box b { font-size:10px; color:#5b2a91; }
 .help-ai-box p { margin:3px 0 0; font-size:10px; line-height:1.6; color:#646a73; }
 </style>
 

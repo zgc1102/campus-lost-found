@@ -93,22 +93,22 @@ function fmt(ts) {
 .mp-empty { padding: 42px 10px; text-align: center; color: #7b7f89; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
 .mp-empty b { display: block; color: #1f2329; font-size: 12px; }
 .mp-empty span { display: block; margin-top: 5px; line-height: 1.7; }
-.mp-empty button { margin: 10px 4px 0; height: 31px; border: 1px solid #eadfef; border-radius: 8px; background: #fff; color: #660874; font-family: inherit; font-size: 9px; padding: 0 14px; cursor: pointer; }
-.mp-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #f1e9f8; color: #660874; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.mp-empty button { margin: 10px 4px 0; height: 31px; border: 1px solid #eadfef; border-radius: 8px; background: #fff; color: #5b2a91; font-family: inherit; font-size: 9px; padding: 0 14px; cursor: pointer; }
+.mp-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #f1e9f8; color: #5b2a91; display: flex; align-items: center; justify-content: center; font-size: 22px; }
 .mp-empty-actions { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
 .mp-empty-actions button { margin-top: 0; }
 .mp-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
-.mp-card { background: #fff; border: 1px solid #f6f1fa; border-radius: 13px; padding: 11px; box-shadow: 0 6px 16px rgba(72,38,79,.03); }
+.mp-card { background: #fff; border: 1px solid #f7f2fb; border-radius: 13px; padding: 11px; box-shadow: 0 6px 16px rgba(72,38,79,.03); }
 .mp-card-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mp-card-line i { flex: 0 0 auto; color: #b1843e; font-size: 8px; font-style: normal; font-weight: 700; }
 .mp-card-line b { flex: 1; min-width: 0; color: #1f2329; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mp-card-line span { flex: 0 0 auto; color: #660874; background: #f4ecfa; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.mp-card-line span { flex: 0 0 auto; color: #5b2a91; background: #f4ecfa; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mp-card-meta { margin-top: 4px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mp-card-reason { margin-top: 6px; color: #c05c56; background: #fbedeb; border-radius: 6px; padding: 5px 7px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .mp-card-actions { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
 .mp-card-actions button { height: 29px; padding: 0 9px; border-radius: 7px; font-family: inherit; font-size: 9px; font-weight: 700; border: 1px solid transparent; cursor: pointer; }
-.mp-card-actions .primary { background: #660874; color: #fff; }
-.mp-card-actions .ghost { background: #fff; border-color: #eadfef; color: #660874; }
+.mp-card-actions .primary { background: #5b2a91; color: #fff; }
+.mp-card-actions .ghost { background: #fff; border-color: #eadfef; color: #5b2a91; }
 .mp-card-actions .danger { background: transparent; color: #7b7f89; }
 @media (min-width: 900px) { .mp-body { padding-bottom: 26px !important; } }
 </style>

@@ -1,58 +1,57 @@
-/* THU · 官方深紫 #660874 / 提亮紫 #8B2A9B */
+/* THU · 初始版深紫 #5B2A91 / 提亮紫 #7A3CB0（浅色首屏版） */
 :root{
   --bg:#F7F8FA;
   --surface:#FFFFFF;
-  --surface-2:#F4ECF8;
-  --surface-3:#EAD8F0;
+  --surface-2:#F4EDFA;
+  --surface-3:#E9DCF5;
   --ink:#1F2329;
   --sub:#646A73;
   --line:#E5E6EB;
-  --line-2:#E3C9EA;
-  --primary:#660874;
-  --primary-2:#8B2A9B;
-  --accent:#8B2A9B;
-  --accent-2:#660874;
+  --line-2:#DCC6ED;
+  --primary:#5B2A91;
+  --primary-2:#7A3CB0;
+  --accent:#7A3CB0;
+  --accent-2:#5B2A91;
   --gold:#C8A96A;
   --ink-soft:#3D4450;
-  --purple:#660874;
-  --purple-l:#8B2A9B;
-  --purple-ll:#F3E8F7;
+  --purple:#5B2A91;
+  --purple-l:#7A3CB0;
+  --purple-ll:#F1EAF9;
 }
 body{background:#F7F8FA !important;color:var(--ink);}
 .phone{background:var(--bg);box-shadow:0 0 0 1px #E5E6EB,0 26px 70px rgba(35,43,55,.10);}
-.topbar{background:#660874 !important;}
+.topbar{background:#3B1D63 !important;}
 .sg-home{background:#F7F8FA !important;}
 .sg-topbar{
-  background:linear-gradient(120deg,#5A0766 0%,#660874 55%,#8B2A9B 100%) !important;
-  box-shadow:0 8px 20px rgba(102,8,116,.18) !important;
+  background:linear-gradient(120deg,#351850 0%,#4B2477 55%,#5F2D93 100%) !important;
+  box-shadow:0 8px 20px rgba(53,24,80,.18) !important;
 }
 .sg-hero{
   color:#1F2329 !important;
   background:
-    radial-gradient(420px 220px at 100% 0%, rgba(139,42,155,.12), transparent 70%),
-    linear-gradient(135deg,#FCFAFF 0%,#F9F4FC 58%,#F3E8F7 100%) !important;
-  box-shadow:0 14px 32px rgba(102,8,116,.10) !important;
+    radial-gradient(420px 220px at 100% 0%, rgba(122,60,176,.12), transparent 70%),
+    linear-gradient(135deg,#FDFBFF 0%,#FAF7FE 58%,#F1EAF9 100%) !important;
+  box-shadow:0 14px 32px rgba(91,42,145,.10) !important;
 }
-.sg-hero::after{border-color:rgba(139,42,155,.16) !important;}
-.sg-eyebrow{color:#8B2A9B !important;}
+.sg-hero::after{border-color:rgba(122,60,176,.16) !important;}
+.sg-eyebrow{color:#7A3CB0 !important;}
 .sg-hero h1{color:#1F2329 !important;}
 .sg-hero-sub{color:#646A73 !important;}
 .sg-hero-meta,.sg-trust{color:#646A73 !important;}
 .sg-hero-meta b{color:#1F2329 !important;}
-.sg-hero-meta button,.sg-hero-all{color:#660874 !important;}
+.sg-hero-meta button,.sg-hero-all{color:#5B2A91 !important;}
 .sg-trust{border-top-color:#E5E6EB !important;}
-.sg-trust span::before{background:#8B2A9B !important;}
-.sg-main-btn{border-color:rgba(102,8,116,.25) !important;}
-.sg-main-lost{background:#660874 !important;color:#FFFFFF !important;border-color:#660874 !important;}
-.sg-main-lost:hover{background:#8B2A9B !important;border-color:#8B2A9B !important;}
-.sg-main-found{background:rgba(102,8,116,.06) !important;color:#1F2329 !important;}
-.sg-main-found:hover{background:rgba(139,42,155,.10) !important;}
-.sg-btn-icon{background:#F3E8F7 !important;color:#660874 !important;}
-.sg-main-found .sg-btn-icon{background:#EAD8F0 !important;color:#660874 !important;}
-/* 所有主要按钮/高亮统一：基础用官方深紫，悬停用同系提亮紫 */
-.btn:hover,.pub-btn:hover,.submit-btn:hover,.s-act.primary:hover,.pb-ico.primary:hover{background:#8B2A9B !important;border-color:#8B2A9B !important;}
+.sg-trust span::before{background:#7A3CB0 !important;}
+.sg-main-btn{border-color:rgba(91,42,145,.25) !important;}
+.sg-main-lost{background:#5B2A91 !important;color:#FFFFFF !important;border-color:#5B2A91 !important;}
+.sg-main-lost:hover{background:#7A3CB0 !important;border-color:#7A3CB0 !important;}
+.sg-main-found{background:rgba(91,42,145,.06) !important;color:#1F2329 !important;}
+.sg-main-found:hover{background:rgba(122,60,176,.10) !important;}
+.sg-btn-icon{background:#F1EAF9 !important;color:#5B2A91 !important;}
+.sg-main-found .sg-btn-icon{background:#E9DCF5 !important;color:#5B2A91 !important;}
+.btn:hover,.pub-btn:hover,.submit-btn:hover,.s-act.primary:hover,.pb-ico.primary:hover{background:#7A3CB0 !important;border-color:#7A3CB0 !important;}
 .admin-shell{background:#F7F8FA !important;}
 .admin-shell.guest{background:
-  radial-gradient(760px 480px at 20% 8%, rgba(102,8,116,.10), transparent 65%),
+  radial-gradient(760px 480px at 20% 8%, rgba(91,42,145,.10), transparent 65%),
   radial-gradient(760px 480px at 80% 8%, rgba(31,35,41,.04), transparent 60%),
   #F7F8FA !important;}

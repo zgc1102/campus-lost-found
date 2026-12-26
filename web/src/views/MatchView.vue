@@ -239,59 +239,59 @@ function scoreLevel(n) { return n >= 75 ? '高' : n >= 50 ? '中' : '低' }
 <style scoped>
 .match-scroll { padding-bottom: 24px; }
 .match-hero { display:flex; gap:10px; align-items:flex-start; background:linear-gradient(135deg,#f8f2ff,#eef5ff); border:1px solid #e6d9f3; border-radius:15px; padding:12px; margin-bottom:10px; }
-.mh-icon { width:34px;height:34px;border-radius:10px;background:#660874;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 34px; }
-.match-hero b { font-size:12px;color:#660874; }
+.mh-icon { width:34px;height:34px;border-radius:10px;background:#5b2a91;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 34px; }
+.match-hero b { font-size:12px;color:#5b2a91; }
 .match-hero p { margin:3px 0 0;font-size:10px;line-height:1.6;color:#7a6b8e; }
 .match-tabs { display:flex;gap:6px;margin-bottom:10px; }
-.match-tabs button { border:1px solid #f3e8f7;background:#fff;border-radius:99px;padding:5px 9px;font-family:inherit;font-size:10px;color:#7a6b8e; }
-.match-tabs button.on { background:#660874;border-color:#660874;color:#fff; }
-.pair-card { display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #f3e8f7;border-radius:14px;padding:11px;margin-bottom:8px;box-shadow:0 4px 14px rgba(81,39,89,.04); }
-.pair-score { width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#660874;background:#f4ecf8;border:3px solid #d8c2f2; }
+.match-tabs button { border:1px solid #f1eaf9;background:#fff;border-radius:99px;padding:5px 9px;font-family:inherit;font-size:10px;color:#7a6b8e; }
+.match-tabs button.on { background:#5b2a91;border-color:#5b2a91;color:#fff; }
+.pair-card { display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #f1eaf9;border-radius:14px;padding:11px;margin-bottom:8px;box-shadow:0 4px 14px rgba(81,39,89,.04); }
+.pair-score { width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5b2a91;background:#f5effa;border:3px solid #d8c2f2; }
 .pair-score b { font-size:16px;line-height:1; }
 .pair-score span { font-size:7px;margin-top:2px; }
 .pair-score.level-高 { background:#eaf7ee;border-color:#b9dfc4;color:#2f7d46; }
 .pair-score.level-低 { background:#fff7e8;border-color:#f1d9a6;color:#9a6a00; }
 .pair-body { flex:1;min-width:0; }
 .pair-head { display:flex;align-items:center;gap:5px;font-size:9px;color:#7b7f89; }
-.pair-type { color:#660874;background:#f3e8f7;border-radius:4px;padding:1px 4px; }
+.pair-type { color:#5b2a91;background:#f1eaf9;border-radius:4px;padding:1px 4px; }
 .pair-type.found { color:#2f5fa8;background:#eef4ff; }
 .pair-arrow { color:#b9a8ce; }
 .pair-level { margin-left:auto;color:#a97a00; }
-.pair-names { display:flex;gap:6px;align-items:center;margin-top:3px;font-size:11px;color:#660874;white-space:nowrap;overflow:hidden; }
+.pair-names { display:flex;gap:6px;align-items:center;margin-top:3px;font-size:11px;color:#5b2a91;white-space:nowrap;overflow:hidden; }
 .pair-names b { overflow:hidden;text-overflow:ellipsis; }
 .pair-names i { font-style:normal;color:#b9a8ce;font-size:10px; }
 .pair-meta { margin-top:3px;font-size:9px;color:#7b7f89; }
 .pair-bars { display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;font-size:8.5px;color:#7a6b8e; }
-.pair-go { font-size:9px;color:#660874;white-space:nowrap; }
+.pair-go { font-size:9px;color:#5b2a91;white-space:nowrap; }
 .match-modal { position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:300;background:rgba(16,8,17,.72);display:flex;align-items:center;justify-content:center;padding:14px; }
 .match-report { width:min(880px,92vw);max-height:90vh;overflow-y:auto;background:#fff;border-radius:18px;padding:16px;position:relative; }
-.report-close { position:absolute;right:10px;top:10px;border:0;background:#f3eefa;color:#660874;width:26px;height:26px;border-radius:50%;font-size:14px; }
+.report-close { position:absolute;right:10px;top:10px;border:0;background:#f3eefa;color:#5b2a91;width:26px;height:26px;border-radius:50%;font-size:14px; }
 .report-head { display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:26px;border-bottom:1px solid #f0e8f8;padding-bottom:10px; }
 .report-kicker { font-size:9px;color:#8a8f99;letter-spacing:.1em; }
-.report-head h2 { margin:3px 0;font-size:17px;color:#660874; }
+.report-head h2 { margin:3px 0;font-size:17px;color:#5b2a91; }
 .report-sub { font-size:9px;color:#7b7f89; }
-.report-ring { width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;background:#f4ecf8;color:#660874;border:4px solid #d8c2f2; }
+.report-ring { width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;background:#f5effa;color:#5b2a91;border:4px solid #d8c2f2; }
 .report-ring.level-高 { background:#eaf7ee;border-color:#b9dfc4;color:#2f7d46; }
 .report-ring.level-低 { background:#fff7e8;border-color:#f1d9a6;color:#9a6a00; }
 .report-cols { display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:10px; }
-.report-item { border:1px solid #f3e8f7;border-radius:12px;padding:9px;background:#fcfaff; }
+.report-item { border:1px solid #f1eaf9;border-radius:12px;padding:9px;background:#fdfbff; }
 .ri-top { display:flex;justify-content:space-between;font-size:8.5px;color:#7b7f89;margin-bottom:5px; }
-.ri-tag { color:#660874;background:#f4ecf8;border-radius:4px;padding:1px 4px; }
+.ri-tag { color:#5b2a91;background:#f5effa;border-radius:4px;padding:1px 4px; }
 .ri-tag.found { color:#2f5fa8;background:#eef4ff; }
-.ri-photo { height:92px;border-radius:9px;background:#f6f1fa;display:flex;align-items:center;justify-content:center;overflow:hidden; }
-.ri-photo img { width:100%;height:100%;object-fit:contain;object-position:center;background:#f6f1fa; }
+.ri-photo { height:92px;border-radius:9px;background:#f7f2fb;display:flex;align-items:center;justify-content:center;overflow:hidden; }
+.ri-photo img { width:100%;height:100%;object-fit:contain;object-position:center;background:#f7f2fb; }
 .ri-photo span { font-size:30px; }
-.report-item h3 { font-size:12px;margin:6px 0 3px;color:#660874; }
+.report-item h3 { font-size:12px;margin:6px 0 3px;color:#5b2a91; }
 .report-item p { font-size:9.5px;line-height:1.6;color:#646a73;margin:0 0 4px;max-height:54px;overflow:hidden; }
 .ri-meta { font-size:8.5px;color:#7b7f89;margin-top:2px; }
 .report-breakdown { display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:11px; }
 .bd-row { display:flex;align-items:center;gap:5px;font-size:8.5px;color:#7a6b8e; }
 .bd-row span { width:34px;flex:0 0 34px; }
 .bd-row i { flex:1;height:5px;background:#f0e8f8;border-radius:99px;overflow:hidden; }
-.bd-row b { display:block;height:100%;background:#8b2a9b;border-radius:99px; }
-.bd-row em { width:30px;text-align:right;font-style:normal;color:#660874; }
-.report-reasons { margin-top:11px;background:#fcfaff;border:1px solid #f3e8f7;border-radius:10px;padding:9px; }
-.rr-title { font-size:10px;color:#660874;font-weight:600;margin-bottom:4px; }
+.bd-row b { display:block;height:100%;background:#7a3cb0;border-radius:99px; }
+.bd-row em { width:30px;text-align:right;font-style:normal;color:#5b2a91; }
+.report-reasons { margin-top:11px;background:#fdfbff;border:1px solid #f1eaf9;border-radius:10px;padding:9px; }
+.rr-title { font-size:10px;color:#5b2a91;font-weight:600;margin-bottom:4px; }
 .rr-item { font-size:9.5px;line-height:1.7;color:#646a73; }
 .report-actions { display:flex;gap:8px;margin-top:12px; }
 .report-actions .btn { flex:1; }
@@ -299,7 +299,7 @@ function scoreLevel(n) { return n >= 75 ? '高' : n >= 50 ? '中' : '低' }
 </style>
 
 <style scoped>
-.engine-line { margin-top:6px; font-size:8.5px; color:#660874; background:#f4ecf8; border-radius:5px; padding:3px 5px; display:inline-block; }
+.engine-line { margin-top:6px; font-size:8.5px; color:#5b2a91; background:#f5effa; border-radius:5px; padding:3px 5px; display:inline-block; }
 .match-push { display:flex; align-items:center; gap:7px; background:#eaf7ee; border:1px solid #cfe8d6; color:#2f7d46; border-radius:11px; padding:8px 10px; margin-bottom:9px; font-size:10px; cursor:pointer; }
 .match-push b { font-size:10px; }
 .match-push span { flex:1; color:#4f6b57; }
@@ -309,12 +309,12 @@ function scoreLevel(n) { return n >= 75 ? '高' : n >= 50 ? '中' : '低' }
 .ring-track { fill:none; stroke:#f0e8f8; stroke-width:7; }
 .ring-value { fill:none; stroke-width:7; stroke-linecap:round; stroke-dasharray:138.2; stroke-dashoffset:138.2; animation:ringFill .9s ease forwards; }
 @keyframes ringFill { to { stroke-dashoffset: var(--ring-offset); } }
-.report-ring-wrap b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:17px; color:#660874; }
-.rr-common { margin-top:5px; font-size:9px; color:#660874; }
-.rr-common span { display:inline-block; background:#f4ecf8; border-radius:4px; padding:1px 4px; margin:2px 2px 0 0; }
-.report-detail { margin-top:8px; border-top:1px dashed #f3e8f7; padding-top:7px; }
+.report-ring-wrap b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:17px; color:#5b2a91; }
+.rr-common { margin-top:5px; font-size:9px; color:#5b2a91; }
+.rr-common span { display:inline-block; background:#f5effa; border-radius:4px; padding:1px 4px; margin:2px 2px 0 0; }
+.report-detail { margin-top:8px; border-top:1px dashed #f1eaf9; padding-top:7px; }
 .report-detail div { display:flex; gap:6px; font-size:9px; line-height:1.6; color:#646a73; margin-top:3px; }
-.report-detail b { flex:0 0 26px; color:#660874; }
+.report-detail b { flex:0 0 26px; color:#5b2a91; }
 </style>
 
 
@@ -322,7 +322,7 @@ function scoreLevel(n) { return n >= 75 ? '高' : n >= 50 ? '中' : '低' }
 <style scoped>
 .ri-keywords { margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center; }
 .ri-keywords span { font-size:8px;color:#7b7f89;margin-right:2px; }
-.ri-keywords i { font-style:normal;font-size:8px;color:#660874;background:#f4ecf8;border-radius:4px;padding:2px 4px; }
+.ri-keywords i { font-style:normal;font-size:8px;color:#5b2a91;background:#f5effa;border-radius:4px;padding:2px 4px; }
 </style>
 
 

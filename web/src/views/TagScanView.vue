@@ -140,7 +140,7 @@ async function sendChat() {
         <div v-if="sent" class="scan-done">
           <b>已通知失主</b>
           <span>失主会在「通知」里看到你的留言。谢谢你把东西还回去。</span>
-          <div v-if="photo" style="margin-top:7px"><img :src="photo" alt="你上传的物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #f3e8f7;cursor:zoom-in" @dblclick="openPhoto"></div>
+          <div v-if="photo" style="margin-top:7px"><img :src="photo" alt="你上传的物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #f1eaf9;cursor:zoom-in" @dblclick="openPhoto"></div>
         </div>
         <div v-if="sent && reportId" class="scan-chat">
           <div class="sc-title">和失主匿名沟通</div>
@@ -164,7 +164,7 @@ async function sendChat() {
           <label>辛苦上传一张物品照片（可选）</label>
           <input type="file" accept="image/*" @change="onPhoto">
           <div class="tip-small">建议选择 2MB 以内的 JPG / PNG，系统会自动压缩。</div>
-          <div v-if="photo" style="margin-top:6px"><img :src="photo" alt="物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #f3e8f7;cursor:zoom-in" @dblclick="openPhoto"></div>
+          <div v-if="photo" style="margin-top:6px"><img :src="photo" alt="物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #f1eaf9;cursor:zoom-in" @dblclick="openPhoto"></div>
           <div v-if="photoMsg" class="tip-small">{{ photoMsg }}</div>
           <div v-if="error" class="warn-box">{{ error }}</div>
           <button type="button" class="primary scan-submit" :disabled="sending" @click="send">{{ sending ? '发送中…' : '通知失主' }}</button>
@@ -180,16 +180,16 @@ async function sendChat() {
 .tag-scan-screen { min-height: 100vh; background: #f7f8fa; }
 .tag-scan-body { padding: 16px 14px 40px; }
 .scan-card { background: #fff; border: 1px solid #ede4f7; border-radius: 18px; padding: 20px 16px; text-align: center; }
-.scan-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(145deg, #6d3ba6, #660874); display: flex; align-items: center; justify-content: center; font-size: 25px; }
+.scan-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(145deg, #6d3ba6, #5b2a91); display: flex; align-items: center; justify-content: center; font-size: 25px; }
 .scan-kicker { font-size: 10px; letter-spacing: .12em; color: #7b7f89; }
 .scan-card h2 { margin: 7px 0 8px; font-size: 19px; color: #2b1d3d; }
 .scan-card p { margin: 5px 0; font-size: 12px; line-height: 1.7; color: #646a73; }
-.scan-card .scan-phone { color: #660874; font-weight: 600; }
+.scan-card .scan-phone { color: #5b2a91; font-weight: 600; }
 .scan-card .scan-hint { margin-top: 12px; color: #9a8dab; font-size: 10.5px; }
 .scan-form { background: #fff; border: 1px solid #ede4f7; border-radius: 16px; padding: 14px; margin-top: 12px; }
-.scan-form label { display: block; font-size: 11px; color: #660874; margin: 10px 0 5px; }
+.scan-form label { display: block; font-size: 11px; color: #5b2a91; margin: 10px 0 5px; }
 .scan-form label:first-child { margin-top: 0; }
-.scan-form input, .scan-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #f3e8f7; border-radius: 10px; background: #f8f8fc; padding: 10px; font-family: inherit; font-size: 12px; color: #2b1d3d; outline: none; }
+.scan-form input, .scan-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #f1eaf9; border-radius: 10px; background: #f8f8fc; padding: 10px; font-family: inherit; font-size: 12px; color: #2b1d3d; outline: none; }
 .scan-form textarea { min-height: 86px; resize: vertical; }
 .scan-submit { width: 100%; margin-top: 12px; }
 .scan-done { background: #eaf7ee; border: 1px solid #cfe8d6; border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
@@ -198,7 +198,7 @@ async function sendChat() {
 </style>
 
 <style scoped>
-.scan-policy { margin-top:12px; display:inline-block; font-size:9.5px; color:#660874; background:#f4ecf8; border:1px solid #e4d4f7; border-radius:99px; padding:5px 9px; }
+.scan-policy { margin-top:12px; display:inline-block; font-size:9.5px; color:#5b2a91; background:#f5effa; border:1px solid #e4d4f7; border-radius:99px; padding:5px 9px; }
 </style>
 
 
@@ -212,8 +212,8 @@ async function sendChat() {
 
 
 <style scoped>
-.scan-trust { margin-top:10px; padding:9px 10px; border:1px dashed #d8c8ee; border-radius:10px; text-align:left; background:#fcfaff; }
-.scan-trust b { display:block; font-size:10px; color:#660874; margin-bottom:3px; }
+.scan-trust { margin-top:10px; padding:9px 10px; border:1px dashed #d8c8ee; border-radius:10px; text-align:left; background:#fdfbff; }
+.scan-trust b { display:block; font-size:10px; color:#5b2a91; margin-bottom:3px; }
 .scan-trust span { display:block; font-size:9px; line-height:1.6; color:#7b7f89; }
 </style>
 
@@ -224,18 +224,18 @@ async function sendChat() {
 
 
 <style scoped>
-.scan-chat { background:#fff; border:1px solid #f3e8f7; border-radius:14px; padding:12px; margin-top:10px; }
-.sc-title { font-size:11px; font-weight:600; color:#660874; margin-bottom:8px; }
+.scan-chat { background:#fff; border:1px solid #f1eaf9; border-radius:14px; padding:12px; margin-top:10px; }
+.sc-title { font-size:11px; font-weight:600; color:#5b2a91; margin-bottom:8px; }
 .sc-messages { height: min(42vh, 320px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -2px; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #d9c6ec transparent; }
 .sc-messages::-webkit-scrollbar { width: 5px; }
 .sc-messages::-webkit-scrollbar-thumb { background: #d9c6ec; border-radius: 99px; }
 .sc-msg { display:flex; margin:5px 0; }
 .sc-msg span { max-width:82%; font-size:11px; line-height:1.6; padding:7px 9px; border-radius:10px; }
-.sc-msg.other span { background:#f6f1fa; color:#646a73; }
+.sc-msg.other span { background:#f7f2fb; color:#646a73; }
 .sc-msg.mine { justify-content:flex-end; }
-.sc-msg.mine span { background:#660874; color:#fff; }
+.sc-msg.mine span { background:#5b2a91; color:#fff; }
 .sc-input { display:flex; gap:6px; margin-top:8px; }
-.sc-input input { flex:1; min-width:0; background:#f8f8fc; border:1px solid #f3e8f7; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
-.sc-input button { border:0; background:#660874; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
+.sc-input input { flex:1; min-width:0; background:#f8f8fc; border:1px solid #f1eaf9; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
+.sc-input button { border:0; background:#5b2a91; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
 </style>
 

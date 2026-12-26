@@ -25,7 +25,7 @@ defineProps({
   width: 24px;
   height: 24px;
   border: 3px solid #e6d9f4;
-  border-top-color: #660874;
+  border-top-color: #5b2a91;
   border-radius: 50%;
   animation: adminSpin .8s linear infinite;
   flex: none;

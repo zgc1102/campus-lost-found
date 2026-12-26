@@ -95,18 +95,18 @@ async function submit() {
 <style scoped>
 .ap-overlay { position:fixed; inset:0; z-index:1600; background:rgba(41,26,44,.58); display:flex; align-items:center; justify-content:center; padding:20px; }
 .ap-card { width:min(440px,94vw); background:#fff; border-radius:15px; padding:16px; box-shadow:0 16px 45px rgba(0,0,0,.25); position:relative; }
-.ap-x { position:absolute; right:10px; top:9px; border:0; background:#f3eefa; color:#660874; width:25px; height:25px; border-radius:50%; }
+.ap-x { position:absolute; right:10px; top:9px; border:0; background:#f3eefa; color:#5b2a91; width:25px; height:25px; border-radius:50%; }
 .ap-kicker { font-size:9px; letter-spacing:.12em; color:#8a8f99; }
-.ap-card h3 { margin:3px 0 8px; font-size:15px; color:#660874; }
+.ap-card h3 { margin:3px 0 8px; font-size:15px; color:#5b2a91; }
 .ap-note { margin:0 0 9px; font-size:9px; line-height:1.6; color:#7b7f89; }
-.ap-card label { display:block; margin:8px 0 5px; font-size:9px; font-weight:600; color:#660874; }
-.ap-card textarea { width:100%; box-sizing:border-box; min-height:90px; background:#f8f8fc; border:1px solid #f3e8f7; border-radius:9px; padding:8px; font-family:inherit; font-size:10px; }
+.ap-card label { display:block; margin:8px 0 5px; font-size:9px; font-weight:600; color:#5b2a91; }
+.ap-card textarea { width:100%; box-sizing:border-box; min-height:90px; background:#f8f8fc; border:1px solid #f1eaf9; border-radius:9px; padding:8px; font-family:inherit; font-size:10px; }
 .ap-error { margin-top:6px; font-size:9px; color:#a23b2a; }
 .ap-actions { display:flex; gap:7px; margin-top:11px; }
 .ap-primary, .ap-ghost { flex:1; border-radius:8px; padding:8px; font-family:inherit; font-size:10px; }
-.ap-primary { border:0; background:#660874; color:#fff; }
+.ap-primary { border:0; background:#5b2a91; color:#fff; }
 .ap-primary:disabled { opacity:.55; }
-.ap-ghost { border:1px solid #d9c8ee; background:#fff; color:#660874; }
+.ap-ghost { border:1px solid #d9c8ee; background:#fff; color:#5b2a91; }
 </style>
 <style scoped>
 .ap-result { margin:0 0 9px; padding:7px 8px; border-radius:8px; background:#eef8f1; color:#2f7d46; font-size:10px; line-height:1.6; }

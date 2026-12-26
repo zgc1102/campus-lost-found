@@ -94,5 +94,5 @@ function label(x) {
 .imgsearch-grid button { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 4px; font-family: inherit; }
 .imgsearch-grid button span { display: block; font-size: 24px; }
 .imgsearch-grid button b { display: block; font-size: 9px; color: var(--sub); margin-top: 3px; }
-.imgsearch-grid button.on { border-color: #660874; background: #f6f1fa; }
+.imgsearch-grid button.on { border-color: #5b2a91; background: #f7f2fb; }
 </style>

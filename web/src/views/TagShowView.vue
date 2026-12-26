@@ -125,7 +125,7 @@ onMounted(async () => {
 
 <style scoped>
 .tagshow-screen { background: radial-gradient(circle at 50% 0%, #efe3fa 0%, #f8f3fb 48%, #f7f1f8 100%); }
-.ts-top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 14px 20px 10px; background: linear-gradient(135deg, #660874, #660874 65%, #8b2a9b); color: #fff; border-bottom: 1px solid rgba(200,169,106,.35); box-sizing: border-box; }
+.ts-top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 14px 20px 10px; background: linear-gradient(135deg, #5b2a91, #5b2a91 65%, #7a3cb0); color: #fff; border-bottom: 1px solid rgba(200,169,106,.35); box-sizing: border-box; }
 .ts-back { width: 30px; height: 30px; flex: 0 0 30px; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid rgba(255,255,255,.4); border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; }
 .ts-back svg { width: 14px; height: 14px; }
 .ts-title { flex: 1; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: .08em; }
@@ -134,7 +134,7 @@ onMounted(async () => {
 .ts-status { padding: 80px 10px; text-align: center; color: #8d7a9f; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
 .ts-error { margin-top: 50px; padding: 24px 14px; text-align: center; color: #a15445; background: #fff; border: 1px solid #f0d0c7; border-radius: 14px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
 .ts-error b { display: block; }
-.ts-error button { margin-top: 12px; height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: #660874; color: #fff; font-family: inherit; font-size: 9px; }
+.ts-error button { margin-top: 12px; height: 32px; padding: 0 16px; border: 0; border-radius: 8px; background: #5b2a91; color: #fff; font-family: inherit; font-size: 9px; }
 .ts-wrap { width: 100%; }
 .ts-card { position: relative; width: min(100%, 342px); margin: 0 auto; padding: 22px 20px 18px; box-sizing: border-box; overflow: hidden; text-align: center; background: #fff; border: 1px solid #efe3f8; border-radius: 22px; box-shadow: 0 18px 48px rgba(64,31,71,.14); }
 .ts-logo { width: 30px; height: 30px; margin: 0 auto 4px; object-fit: contain; display: block; }
@@ -157,14 +157,14 @@ onMounted(async () => {
 .ts-corner.bl { left: 0; bottom: 0; border-width: 0 0 2px 2px; }
 .ts-corner.br { right: 0; bottom: 0; border-width: 0 2px 2px 0; }
 .ts-scan { position: absolute; left: 7px; right: 7px; top: 7px; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #c9a96a 24%, #f3e0ae 50%, #c9a96a 76%, transparent); box-shadow: 0 0 10px rgba(201,169,106,.75); animation: tsScan .74s .32s ease-in-out both; }
-.ts-code { margin-top: 10px; color: #660874; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; letter-spacing: .16em; }
+.ts-code { margin-top: 10px; color: #5b2a91; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; letter-spacing: .16em; }
 .ts-item { margin-top: 4px; color: #1f2329; font-size: 13px; font-weight: 700; }
 .ts-meta { margin-top: 5px; color: #b3a0c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.6; }
-.ts-record { margin-top: 8px; border: 1px solid #e6d8f3; border-radius: 7px; background: #f8f8fc; color: #660874; font-family: inherit; font-size: 8.5px; padding: 5px 9px; cursor: pointer; }
+.ts-record { margin-top: 8px; border: 1px solid #e6d8f3; border-radius: 7px; background: #f8f8fc; color: #5b2a91; font-family: inherit; font-size: 8.5px; padding: 5px 9px; cursor: pointer; }
 .ts-actions { display: flex; gap: 8px; width: min(100%, 342px); margin: 14px auto 0; }
 .ts-actions a, .ts-actions button { flex: 1; height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: inherit; font-size: 10px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.ts-save { border: 0; background: #660874; color: #fff; }
-.ts-copy { border: 1px solid #e5d7f2; background: #fff; color: #660874; }
+.ts-save { border: 0; background: #5b2a91; color: #fff; }
+.ts-copy { border: 1px solid #e5d7f2; background: #fff; color: #5b2a91; }
 .ts-hint { margin: 10px auto 0; text-align: center; color: #a795b7; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 @keyframes tsEdgeX { 0% { transform: scaleX(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleX(1); opacity: 1; } }
 @keyframes tsEdgeY { 0% { transform: scaleY(0); opacity: 0; } 35% { opacity: 1; } 100% { transform: scaleY(1); opacity: 1; } }

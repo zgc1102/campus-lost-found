@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>拾光里 · 选择学校</title>
 <style>
-:root{--bg:#F7F8FA;--surface:#FFFFFF;--ink:#1F2329;--sub:#646A73;--line:#E5E6EB;--thu:#660874;--bcu:#2B3C81}
+:root{--bg:#F7F8FA;--surface:#FFFFFF;--ink:#1F2329;--sub:#646A73;--line:#E5E6EB;--thu:#5B2A91;--bcu:#2B3C81}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
 body{min-height:100vh;display:flex;flex-direction:column;background:
-  radial-gradient(560px 360px at 8% 0%,rgba(102,8,116,.10),transparent 68%),
+  radial-gradient(560px 360px at 8% 0%,rgba(91,42,145,.10),transparent 68%),
   radial-gradient(560px 360px at 92% 0%,rgba(43,60,129,.10),transparent 68%),
   #F7F8FA}
 header{display:flex;align-items:center;gap:14px;padding:24px clamp(18px,4vw,54px)}
@@ -24,7 +24,7 @@ h1 em{font-style:normal;color:var(--thu)}
 .card{position:relative;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 14px 34px rgba(31,35,41,.06);overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(31,35,41,.10)}
 .card::after{content:"";position:absolute;right:-70px;bottom:-100px;width:240px;height:240px;border-radius:50%;pointer-events:none}
-.card.thu::after{background:radial-gradient(circle,rgba(102,8,116,.16),transparent 68%)}
+.card.thu::after{background:radial-gradient(circle,rgba(91,42,145,.16),transparent 68%)}
 .card.bcu::after{background:radial-gradient(circle,rgba(43,60,129,.15),transparent 68%)}
 .card.thu{border-top:3px solid var(--thu)}.card.bcu{border-top:3px solid var(--bcu)}
 .card.thu:hover{border-color:var(--thu)}.card.bcu:hover{border-color:var(--bcu)}
@@ -33,7 +33,7 @@ h1 em{font-style:normal;color:var(--thu)}
 .card h2{font-size:25px;margin:14px 0 6px;color:var(--ink)}
 .card p{color:var(--sub);font-size:13px;line-height:1.75;margin:0 0 24px;max-width:460px}
 .go{display:inline-flex;align-items:center;gap:10px;padding:9px 11px 9px 18px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;text-decoration:none;transition:transform .16s ease,box-shadow .16s ease}
-.card.thu .go{background:var(--thu);box-shadow:0 8px 18px rgba(102,8,116,.22)}
+.card.thu .go{background:var(--thu);box-shadow:0 8px 18px rgba(91,42,145,.22)}
 .card.bcu .go{background:var(--bcu);box-shadow:0 8px 18px rgba(43,60,129,.22)}
 .go:hover{transform:translateY(-1px)}
 .go span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:16px}

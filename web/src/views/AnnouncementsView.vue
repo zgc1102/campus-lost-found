@@ -76,7 +76,7 @@ function goHome() {
 
 <style scoped>
 .an-screen { background: #f7f8fa; }
-.an-top { display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px; background: linear-gradient(135deg,#660874,#660874 65%,#8b2a9b); color: #fff; }
+.an-top { display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px; background: linear-gradient(135deg,#5b2a91,#5b2a91 65%,#7a3cb0); color: #fff; }
 .an-back { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .an-back svg { width: 14px; height: 14px; }
 .an-top b { flex: 1; text-align: center; font-size: 14px; }
@@ -90,7 +90,7 @@ function goHome() {
 .an-list { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
 .an-card { border: 1px solid #eee6f6; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(72,38,79,.05); overflow: hidden; }
 .an-card-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; }
-.an-icon { width: 37px; height: 37px; flex: 0 0 37px; border-radius: 10px; background: #f6f1fa; display: grid; place-items: center; font-size: 18px; }
+.an-icon { width: 37px; height: 37px; flex: 0 0 37px; border-radius: 10px; background: #f7f2fb; display: grid; place-items: center; font-size: 18px; }
 .an-copy { flex: 1; min-width: 0; }
 .an-copy b { display: block; color: #33204c; font-size: 13px; }
 .an-copy i { display: block; margin-top: 4px; color: #a294ac; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-style: normal; }

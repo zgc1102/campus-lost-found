@@ -321,7 +321,7 @@ function openAnnouncements() {
   height: 62px;
   padding: 0 18px;
   gap: 10px;
-  background: linear-gradient(120deg, #660874 0%, #660874 55%, #660874 100%);
+  background: linear-gradient(120deg, #5b2a91 0%, #5b2a91 55%, #5b2a91 100%);
   border-bottom: 0;
   box-shadow: 0 10px 26px rgba(50,26,54,.18);
 }
@@ -362,7 +362,7 @@ function openAnnouncements() {
   color: #fff;
   background:
     radial-gradient(420px 220px at 100% 0%, rgba(200,169,106,.22), transparent 70%),
-    linear-gradient(135deg, #660874 0%, #660874 58%, #660874 100%);
+    linear-gradient(135deg, #5b2a91 0%, #5b2a91 58%, #5b2a91 100%);
   box-shadow: 0 18px 38px rgba(63,30,70,.24);
 }
 .sg-hero::after {
@@ -411,13 +411,13 @@ function openAnnouncements() {
   transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
 }
 .sg-main-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(19,8,21,.24); }
-.sg-main-lost { background: #fff; color: #660874; border-color: #fff; }
+.sg-main-lost { background: #fff; color: #5b2a91; border-color: #fff; }
 .sg-main-found { background: rgba(255,255,255,.09); }
 .sg-btn-icon {
   flex: 0 0 28px; width: 28px; height: 28px;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: #f0e4d0; color: #660874;
+  background: #f0e4d0; color: #5b2a91;
   font-weight: 800; font-size: 14px;
 }
 .sg-main-found .sg-btn-icon { background: rgba(255,255,255,.15); color: #fff; }
@@ -469,7 +469,7 @@ function openAnnouncements() {
 }
 .sg-notice-label {
   flex: 0 0 auto; padding: 3px 6px; border-radius: 5px;
-  background: #f4ecf8; color: #7b4fa8;
+  background: #f5effa; color: #7b4fa8;
   font-family: -apple-system, "Microsoft YaHei", sans-serif;
   font-size: 8px; font-weight: 600; white-space: nowrap;
 }
@@ -530,18 +530,18 @@ function openAnnouncements() {
   display: grid; place-items: center;
   border-radius: 14px;
   color: #fff;
-  background: linear-gradient(145deg, #8b2a9b, #660874);
+  background: linear-gradient(145deg, #7a3cb0, #5b2a91);
   box-shadow: 0 8px 18px rgba(98,47,108,.28);
   font-family: Georgia, serif; font-size: 17px; font-weight: 800; letter-spacing: .03em;
 }
 .sg-ai-title-wrap { flex: 1; min-width: 0; }
-.sg-ai-title-wrap h2 { margin: 2px 0 0; color: #660874; font-size: 15px; font-weight: 650; }
+.sg-ai-title-wrap h2 { margin: 2px 0 0; color: #5b2a91; font-size: 15px; font-weight: 650; }
 .sg-ai-title-wrap p { margin: 3px 0 0; color: #826f91; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.5; }
 .sg-ai-live { flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; border: 1px solid #d9c6ec; background: rgba(255,255,255,.58); color: #7b4fa8; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; white-space: nowrap; }
 .sg-ai-steps { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 11px; }
 .sg-ai-steps div { padding: 8px 9px; border: 1px solid rgba(255,255,255,.9); border-radius: 11px; background: rgba(255,255,255,.62); }
 .sg-ai-steps span { display: block; color: #b09362; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
-.sg-ai-steps b { display: block; margin-top: 2px; color: #660874; font-size: 10px; }
+.sg-ai-steps b { display: block; margin-top: 2px; color: #5b2a91; font-size: 10px; }
 .sg-ai-steps i { display: block; margin-top: 2px; color: #907e9e; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-style: normal; }
 
 .sg-latest-rail { display: flex; gap: 8px; overflow-x: auto; padding: 1px 0 3px; scrollbar-width: none; }
@@ -570,7 +570,7 @@ function openAnnouncements() {
 .sg-ai-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .sg-ai-grid > div { padding-top: 12px; border-top: 1px solid #f0eaf6; }
 .sg-ai-grid span { display: block; color: #b69b6d; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
-.sg-ai-grid b { display: block; margin: 5px 0 4px; color: #660874; font-size: 12px; }
+.sg-ai-grid b { display: block; margin: 5px 0 4px; color: #5b2a91; font-size: 12px; }
 .sg-ai-grid p { margin: 0; color: #82748d; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; line-height: 1.7; }
 
 .sg-latest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
@@ -589,7 +589,7 @@ function openAnnouncements() {
   border-radius: 12px; background: #f5effb; font-size: 21px;
 }
 .sg-item-main { min-width: 0; display: block; }
-.sg-item-type { display: inline-block; margin-bottom: 3px; padding: 2px 6px; border-radius: 5px; background: #f4ecf8; color: #7b4fa8; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
+.sg-item-type { display: inline-block; margin-bottom: 3px; padding: 2px 6px; border-radius: 5px; background: #f5effa; color: #7b4fa8; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; }
 .sg-item-type.found { background: #fbf0eb; color: #a9674b; }
 .sg-item-main b { display: block; color: #38254d; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sg-item-main i { display: block; margin-top: 4px; color: #a092ab; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -609,13 +609,13 @@ function openAnnouncements() {
 .sg-tool-mark {
   width: 34px; height: 34px; display: grid; place-items: center;
   border-radius: 10px; background: rgba(255,255,255,.72);
-  color: #660874; font-size: 17px; font-weight: 700;
+  color: #5b2a91; font-size: 17px; font-weight: 700;
 }
 .sg-tool-detective .sg-tool-mark { color: #2e5a8f; }
 .sg-tool-mark svg { width: 22px; height: 22px; display: block; }
 .sg-tool-qr svg { width: 23px; height: 23px; }
 .sg-tool-arrow { color: rgba(89,52,97,.45); font-size: 16px; }
-.sg-tool b { display: block; color: #660874; font-size: 14px; }
+.sg-tool b { display: block; color: #5b2a91; font-size: 14px; }
 .sg-tool i { display: block; margin-top: 3px; color: #7f6e8c; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.55; font-style: normal; }
 
 .sg-help-strip { margin-top: 14px; padding: 14px; border: 1px solid #efe5e1; border-radius: 16px; background: #fffcf8; }

@@ -13,5 +13,5 @@ defineEmits(['close'])
 <style scoped>
 .img-viewer { position:fixed; inset:0; z-index:9999; background:rgba(25,15,27,.82); display:flex; align-items:center; justify-content:center; padding:24px; }
 .img-viewer img { max-width:92vw; max-height:82vh; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,.45); }
-.img-viewer button { position:absolute; top:18px; right:18px; border:0; border-radius:8px; padding:8px 14px; background:#fff; color:#660874; font-family:inherit; font-size:11px; cursor:pointer; }
+.img-viewer button { position:absolute; top:18px; right:18px; border:0; border-radius:8px; padding:8px 14px; background:#fff; color:#5b2a91; font-family:inherit; font-size:11px; cursor:pointer; }
 </style>
