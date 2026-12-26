@@ -163,7 +163,7 @@ road(0, -152, 790, 18)
 road(0, -338, 760, 12)
 road(0, 1082, 1280, 23)
 road(-198, 650, 132, 12, 0.085)
-road(-135, 715, 12, 570, 0.075)
+road(-145, 715, 12, 570, 0.075)
 addGreenStrip(-190, 632, 96, 9)
 addGreenStrip(-190, 668, 96, 9)
 
@@ -800,16 +800,16 @@ const existingData = [
   { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建；红砖 + 白色竖向窗框 + 潮白讲堂大台阶' },
   { name: '潮白讲堂', x: 30, z: 523, w: 62, d: 10, h: 1, kind: 'area', key: true, desc: '1号教学楼中央白色门厅；宽台阶、深色玻璃门、潮白讲堂标识与入口花坛' },
   { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 42, floors: 10, style: 'comprehensive', key: true, desc: '10层 · 约42m · 教学与办公综合楼' },
-  { name: '会议中心前停车场', x: -178, z: 1052, w: 64, d: 28, h: 1, kind: 'parking', key: true, desc: '会议中心南侧前进场停车场' },
+  { name: '会议中心前停车场', x: -188, z: 1052, w: 64, d: 28, h: 1, kind: 'parking', key: true, desc: '会议中心南侧前进场停车场' },
   { name: '综合楼前大石头', x: -38, z: 900, w: 32, d: 16, h: 8, kind: 'stone', key: true, desc: '综合楼前的“北京城市学院”大石头（用户照片）' },
-  { name: '6#实训楼停车场', x: -200, z: 440, w: 70, d: 24, h: 1, kind: 'parking', key: true, desc: '6#实训楼北侧停车场' },
-  { name: '6#实训楼快递柜', x: -172, z: 460, w: 18, d: 4, h: 6, kind: 'lockers', key: true, desc: '6#实训楼旁快递柜 / 快递区' },
-  { name: '6#实训楼', x: -195, z: 488, w: 64, d: 40, h: 26, floors: 6, style: 'training', kind: 'trainingC', key: true, desc: '6层 · C字形实训楼（两翼 + 连廊）' },
-  { name: '5#实训楼', x: -195, z: 544, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
-  { name: '4#实训楼', x: -195, z: 600, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
-  { name: '3#实训楼', x: -178, z: 800, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼（2号北侧）' },
-  { name: '2#实训楼', x: -178, z: 930, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼，紧邻会议中心' },
-  { name: '会议中心', x: -178, z: 1005, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心（南侧后退，前设停车场，紧邻2#实训楼）' },
+  { name: '6#实训楼停车场', x: -210, z: 440, w: 70, d: 24, h: 1, kind: 'parking', key: true, desc: '6#实训楼北侧停车场' },
+  { name: '6#实训楼快递柜', x: -182, z: 460, w: 18, d: 4, h: 6, kind: 'lockers', key: true, desc: '6#实训楼旁快递柜 / 快递区' },
+  { name: '6#实训楼', x: -205, z: 488, w: 64, d: 40, h: 26, floors: 6, style: 'training', kind: 'trainingC', key: true, desc: '6层 · C字形实训楼（两翼 + 连廊）' },
+  { name: '5#实训楼', x: -205, z: 544, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
+  { name: '4#实训楼', x: -205, z: 600, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
+  { name: '3#实训楼', x: -188, z: 800, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼（2号北侧）' },
+  { name: '2#实训楼', x: -188, z: 930, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼，紧邻会议中心' },
+  { name: '会议中心', x: -188, z: 1005, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心（南侧后退，前设停车场，紧邻2#实训楼）' },
   { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 学生食堂，运动场东侧' },
   { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 24, floors: 5, style: 'redbrick', kind: 'library', key: true, desc: '5层 · 红砖图书馆，位于校园东南角，屋内有方形中庭' },
   { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 报告厅' },
@@ -821,10 +821,10 @@ const existingData = [
   { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '7号学生公寓', x: 156, z: 590, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
-  { name: '8号学生公寓', x: 156, z: 525, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '9号学生公寓', x: 156, z: 460, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
-  { name: '4—6号实训楼前花园', x: -153, z: 545, w: 18, d: 150, h: 1, kind: 'garden', key: true, desc: '4—6号实训楼东侧前沿花园' },
+  { name: '7号学生公寓', x: 166, z: 590, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
+  { name: '8号学生公寓', x: 166, z: 525, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '9号学生公寓', x: 166, z: 460, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
+  { name: '4—6号实训楼前花园', x: -128, z: 545, w: 18, d: 150, h: 1, kind: 'garden', key: true, desc: '4—6号实训楼东侧前沿花园' },
   { name: '7—9号公寓前花园', x: 112, z: 525, w: 18, d: 175, h: 1, kind: 'garden', key: true, desc: '7—9号学生公寓前休息花园' },
   { name: '北门', x: 150, z: 430, w: 34, d: 10, h: 17, kind: 'gate', ry: Math.PI, key: true, desc: '北门 · 校园北侧出入口' },
   { name: '南门', x: -38, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 正对综合楼 / 大石头' },
