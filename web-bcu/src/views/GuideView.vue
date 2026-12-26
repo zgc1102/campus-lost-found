@@ -46,7 +46,7 @@ function back() {
       <div class="sectitle" style="margin-top:14px">选择你想用的服务</div>
       <button type="button" class="g-card" @click="$emit('nav', 'map')">
         <div style="width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px">🗺️</div>
-        <div><div>北京城市学院全景地图</div><div class="sa">文旅图风格全景导览，地标一目了然</div></div>
+        <div><div>北城校园地图与 3D 大地图</div><div class="sa">顺义校区 3D 校园地图，可旋转查看；顶部可返回北城站</div></div>
         <div class="gb-arrow">›</div>
       </button>
       <button type="button" class="g-card" style="margin-top:8px" @click="$emit('nav', 'faq')">
@@ -54,7 +54,7 @@ function back() {
         <div><div>来北城常问的问题</div><div class="sa">图文结合的答案，新生 / 访客必看</div></div>
         <div class="gb-arrow">›</div>
       </button>
-      <div class="sa" style="text-align:center;padding:16px 0">免登录即可浏览地图与问答</div>
+      <div class="sa" style="text-align:center;padding:16px 0">免登录即可浏览 3D 地图与问答</div>
     </div>
   </section>
 </template>
@@ -88,7 +88,7 @@ function back() {
   min-width: 0;
 }
 .g-card .gb-arrow {
-  color: #2b3c81;
+  color: var(--primary);
 }
 .guide-ai .gai-row {
   display: flex;

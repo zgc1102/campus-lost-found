@@ -274,7 +274,7 @@ function openAnnouncements() {
         </div>
 
         <button type="button" class="sg-guide-link" @click="$emit('nav', 'guide')">
-          <span><b>初来北城，想先问一句？</b><i>访客进校、校园卡丢了、食堂在哪。</i></span>
+          <span><b>初来北城，想先问一句？</b><i>访客进校、校园卡丢了、食堂在哪，还能看北城 3D 地图。</i></span>
           <span aria-hidden="true">→</span>
         </button>
       </section>
