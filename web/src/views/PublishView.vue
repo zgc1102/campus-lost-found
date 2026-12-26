@@ -518,7 +518,7 @@ function askDetective() {
   width: 100%;
   box-sizing: border-box;
   background: #f7f8fa;
-  border: 1px solid #ede9fb;
+  border: 1px solid #f4ecf8;
   border-radius: 11px;
   padding: 10px 11px;
   font-family: inherit;
@@ -534,7 +534,7 @@ function askDetective() {
 .form-card .form-item input:focus,
 .form-card .form-item textarea:focus {
   background: #fff;
-  border-color: #9484e2;
+  border-color: #8b2a9b;
 }
 .pub-note {
   font-size: 9px;
@@ -548,10 +548,10 @@ function askDetective() {
 <style>
 .type-tab { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
 .type-tab button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 9px 4px; font-family: inherit; font-size: 11px; color: var(--sub); }
-.type-tab button.active { background: linear-gradient(135deg, #7c6bd6, #9484e2); color: #fff; font-weight: 600; }
+.type-tab button.active { background: linear-gradient(135deg, #660874, #8b2a9b); color: #fff; font-weight: 600; }
 .help-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
 .help-picker button { border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 9px; font-family: inherit; font-size: 10.5px; color: var(--sub); }
-.help-picker button.on { background: #f4f1fb; border-color: #7c6bd6; color: #7c6bd6; font-weight: 600; }
+.help-picker button.on { background: #f6f1fa; border-color: #660874; color: #660874; font-weight: 600; }
 </style>
 
 <style>
@@ -561,10 +561,10 @@ function askDetective() {
 
 
 <style scoped>
-.ai-pub-preview { background:#fcfbff; border:1px solid #e4d4f7; border-radius:13px; padding:11px 12px; margin:0 0 10px; }
-.app-head { display:flex; justify-content:space-between; font-size:10px; color:#7c6bd6; font-weight:600; margin-bottom:7px; }
+.ai-pub-preview { background:#fcfaff; border:1px solid #e4d4f7; border-radius:13px; padding:11px 12px; margin:0 0 10px; }
+.app-head { display:flex; justify-content:space-between; font-size:10px; color:#660874; font-weight:600; margin-bottom:7px; }
 .app-head span { color:#8a8f99; font-weight:400; }
-.ai-pub-preview b { display:block; font-size:13px; color:#5f4fb5; }
+.ai-pub-preview b { display:block; font-size:13px; color:#660874; }
 .ai-pub-preview p { margin:4px 0; font-size:10.5px; line-height:1.7; color:#646a73; }
 .app-meta { font-size:9px; color:#8a8f99; margin-top:3px; }
 </style>
@@ -574,22 +574,22 @@ function askDetective() {
 
 <style scoped>
 .photo-picked { position:relative; }
-.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#fcfbff; border-radius:14px; display:block; }
-.vision-pill { display:flex; align-items:center; gap:6px; margin-top:7px; padding:7px 9px; border-radius:9px; font-size:10px; line-height:1.5; background:#f4f1fb; color:#7c6bd6; }
+.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#fcfaff; border-radius:14px; display:block; }
+.vision-pill { display:flex; align-items:center; gap:6px; margin-top:7px; padding:7px 9px; border-radius:9px; font-size:10px; line-height:1.5; background:#f6f1fa; color:#660874; }
 .vision-pill i { width:15px; height:15px; flex:0 0 15px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:10px; }
-.vision-pill.busy i { border:2px solid #d8c8ee; border-top-color:#7c6bd6; animation:spin 1s linear infinite; }
+.vision-pill.busy i { border:2px solid #d8c8ee; border-top-color:#660874; animation:spin 1s linear infinite; }
 .vision-pill.ok { background:#eaf7ee; color:#2f7d46; }
 .vision-pill.ok i { background:#2f7d46; color:#fff; }
 .vision-pill.bad { background:#fdf2f2; color:#a94a4a; }
 .vision-pill.bad i { background:#f3cfcf; color:#a94a4a; }
 .vision-spin { display:block !important; }
-.photo-change { width:100%; margin-top:6px; border:1px dashed #d8c8ee; background:#fcfbff; color:#7c6bd6; border-radius:9px; padding:7px; font-family:inherit; font-size:10px; }
+.photo-change { width:100%; margin-top:6px; border:1px dashed #d8c8ee; background:#fcfaff; color:#660874; border-radius:9px; padding:7px; font-family:inherit; font-size:10px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 
 
 <style scoped>
-.photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(15,10,28,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
+.photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(24,11,27,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
 .photo-viewer img { max-width:100%; max-height:86vh; border-radius:10px; object-fit:contain; }
 .photo-viewer button { position:fixed; top:18px; right:18px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:17px; }
 </style>
@@ -597,13 +597,13 @@ function askDetective() {
 
 
 <style scoped>
-.vision-apply { width:100%; margin-top:6px; border:1px solid #d8c8ee; background:#f1eefc; color:#7c6bd6; border-radius:9px; padding:7px; font-family:inherit; font-size:10.5px; }
+.vision-apply { width:100%; margin-top:6px; border:1px solid #d8c8ee; background:#f4ecf8; color:#660874; border-radius:9px; padding:7px; font-family:inherit; font-size:10.5px; }
 </style>
 
 
 <style scoped>
-.draft-note { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f1eefc; color:#7c6bd6; border-radius:9px; padding:8px 10px; margin:0 0 10px; font-size:10.5px; }
-.draft-note button { border:0; background:transparent; color:#7c6bd6; text-decoration:underline; font-family:inherit; font-size:10.5px; white-space:nowrap; }
+.draft-note { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f4ecf8; color:#660874; border-radius:9px; padding:8px 10px; margin:0 0 10px; font-size:10.5px; }
+.draft-note button { border:0; background:transparent; color:#660874; text-decoration:underline; font-family:inherit; font-size:10.5px; white-space:nowrap; }
 </style>
 
 
@@ -611,8 +611,8 @@ function askDetective() {
 
 
 <style scoped>
-.tc-overlay { position:fixed; inset:0; z-index:9999; background:rgba(25,20,40,.62); display:flex; align-items:center; justify-content:center; padding:18px; }
-.type-confirm { width:min(420px,100%); max-height:86vh; overflow:auto; padding:16px; border:1px solid #e7c98f; border-radius:14px; background:#fff9ec; box-shadow:0 18px 50px rgba(18,12,33,.28); }
+.tc-overlay { position:fixed; inset:0; z-index:9999; background:rgba(36,21,39,.62); display:flex; align-items:center; justify-content:center; padding:18px; }
+.type-confirm { width:min(420px,100%); max-height:86vh; overflow:auto; padding:16px; border:1px solid #e7c98f; border-radius:14px; background:#fff9ec; box-shadow:0 18px 50px rgba(29,13,32,.28); }
 .tc-kicker { font-size:9px; letter-spacing:.12em; color:#a56a16; }
 .type-confirm h3 { margin:5px 0 6px; font-size:14px; color:#5b3a10; }
 .type-confirm p { margin:0; font-size:10px; line-height:1.7; color:#7c6648; }

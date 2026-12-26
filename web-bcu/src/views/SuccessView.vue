@@ -100,8 +100,8 @@ function backToDetective() {
 </template>
 
 <style scoped>
-.review-panel { display:flex; gap:12px; align-items:center; background:#f8fbff; border:1px solid #eaf3fb; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
-.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #d8e6f5; border-top-color:#2f80ed; display:flex; align-items:center; justify-content:center; color:#2f80ed; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
+.review-panel { display:flex; gap:12px; align-items:center; background:#f9fafe; border:1px solid #e8ecf7; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
+.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #d8e6f5; border-top-color:#2b3c81; display:flex; align-items:center; justify-content:center; color:#2b3c81; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
 .review-ring.done { animation:none; background:#eaf7ee; border-color:#bfe3cb; color:#2f7d46; font-size:19px; }
 .review-ring.bad { background:#fdecea; border-color:#f2c1ba; color:#c0392b; }
 @keyframes reviewSpin { to { transform:rotate(360deg); } }
@@ -110,8 +110,8 @@ function backToDetective() {
 .review-steps { display:flex; gap:10px; margin-top:5px; flex-wrap:wrap; }
 .review-steps span { font-size:9px; color:#a4b4c5; position:relative; padding-left:8px; }
 .review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#ccdae8; position:absolute; left:0; top:5px; }
-.review-steps span.on { color:#2f80ed; }
-.review-steps span.on::before { background:#2f80ed; }
+.review-steps span.on { color:#2b3c81; }
+.review-steps span.on::before { background:#2b3c81; }
 .review-ai { margin-top:4px; font-size:9px; color:#646a73; }
 </style>
 

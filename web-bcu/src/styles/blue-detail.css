@@ -1,55 +1,57 @@
-/* BCU · 清爽青蓝主题（2026 配色方向） */
+/* BCU · 校徽取样学院蓝 #2B3C81 */
 :root{
   --bg:#F7F8FA;
   --surface:#FFFFFF;
-  --surface-2:#EAF3FB;
-  --surface-3:#D9EAFB;
+  --surface-2:#E8ECF7;
+  --surface-3:#D6DDF0;
   --ink:#1F2329;
   --sub:#646A73;
   --line:#E5E6EB;
-  --line-2:#C9DEF2;
-  --primary:#2F80ED;
-  --primary-2:#57A7F5;
-  --accent:#37C2D9;
-  --accent-2:#2F80ED;
+  --line-2:#C8D2E8;
+  --primary:#2B3C81;
+  --primary-2:#4B5FA8;
+  --accent:#4B5FA8;
+  --accent-2:#2B3C81;
   --gold:#C8A96A;
   --ink-soft:#3D4450;
-  --purple:#2F80ED;
-  --purple-l:#57A7F5;
-  --purple-ll:#EAF3FB;
+  --purple:#2B3C81;
+  --purple-l:#4B5FA8;
+  --purple-ll:#E8ECF7;
 }
 body{background:#F7F8FA !important;color:var(--ink);}
 .phone{background:var(--bg);box-shadow:0 0 0 1px #E5E6EB,0 26px 70px rgba(35,43,55,.10);}
-.topbar{background:#2F80ED !important;}
+.topbar{background:#2B3C81 !important;}
 .sg-home{background:#F7F8FA !important;}
 .sg-topbar{
-  background:linear-gradient(120deg,#1F6FD8 0%,#2F80ED 58%,#57A7F5 100%) !important;
-  box-shadow:0 8px 20px rgba(47,128,237,.16) !important;
+  background:linear-gradient(120deg,#232F66 0%,#2B3C81 58%,#4B5FA8 100%) !important;
+  box-shadow:0 8px 20px rgba(43,60,129,.18) !important;
 }
 .sg-hero{
   color:#1F2329 !important;
   background:
-    radial-gradient(420px 220px at 100% 0%, rgba(47,128,237,.12), transparent 70%),
-    linear-gradient(135deg,#FCFDFF 0%,#F2F8FE 58%,#EAF3FB 100%) !important;
-  box-shadow:0 14px 32px rgba(47,128,237,.12) !important;
+    radial-gradient(420px 220px at 100% 0%, rgba(43,60,129,.12), transparent 70%),
+    linear-gradient(135deg,#FBFDFF 0%,#F2F5FC 58%,#E8ECF7 100%) !important;
+  box-shadow:0 14px 32px rgba(43,60,129,.12) !important;
 }
-.sg-hero::after{border-color:rgba(47,128,237,.16) !important;}
-.sg-eyebrow{color:#2F80ED !important;}
+.sg-hero::after{border-color:rgba(43,60,129,.16) !important;}
+.sg-eyebrow{color:#2B3C81 !important;}
 .sg-hero h1{color:#1F2329 !important;}
 .sg-hero-sub{color:#646A73 !important;}
 .sg-hero-meta,.sg-trust{color:#646A73 !important;}
 .sg-hero-meta b{color:#1F2329 !important;}
-.sg-hero-meta button,.sg-hero-all{color:#2F80ED !important;}
+.sg-hero-meta button,.sg-hero-all{color:#2B3C81 !important;}
 .sg-trust{border-top-color:#E5E6EB !important;}
-.sg-trust span::before{background:#2F80ED !important;}
-.sg-main-btn{border-color:rgba(47,128,237,.25) !important;}
-.sg-main-lost{background:#2F80ED !important;color:#FFFFFF !important;border-color:#2F80ED !important;}
-.sg-main-found{background:rgba(47,128,237,.07) !important;color:#1F2329 !important;}
-.sg-btn-icon{background:#EAF3FB !important;color:#2F80ED !important;}
-.sg-main-found .sg-btn-icon{background:#EAF3FB !important;color:#2F80ED !important;}
-
+.sg-trust span::before{background:#4B5FA8 !important;}
+.sg-main-btn{border-color:rgba(43,60,129,.25) !important;}
+.sg-main-lost{background:#2B3C81 !important;color:#FFFFFF !important;border-color:#2B3C81 !important;}
+.sg-main-lost:hover{background:#4B5FA8 !important;border-color:#4B5FA8 !important;}
+.sg-main-found{background:rgba(43,60,129,.06) !important;color:#1F2329 !important;}
+.sg-main-found:hover{background:rgba(75,95,168,.10) !important;}
+.sg-btn-icon{background:#E8ECF7 !important;color:#2B3C81 !important;}
+.sg-main-found .sg-btn-icon{background:#D6DDF0 !important;color:#2B3C81 !important;}
+.btn:hover,.pub-btn:hover,.submit-btn:hover,.s-act.primary:hover,.pb-ico.primary:hover{background:#4B5FA8 !important;border-color:#4B5FA8 !important;}
 .admin-shell{background:#F7F8FA !important;}
 .admin-shell.guest{background:
-  radial-gradient(760px 480px at 20% 8%, rgba(47,128,237,.10), transparent 65%),
+  radial-gradient(760px 480px at 20% 8%, rgba(43,60,129,.10), transparent 65%),
   radial-gradient(760px 480px at 80% 8%, rgba(31,35,41,.04), transparent 60%),
   #F7F8FA !important;}

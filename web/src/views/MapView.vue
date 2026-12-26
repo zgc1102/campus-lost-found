@@ -104,7 +104,7 @@ function up(i) {
         <div class="map-title">清华大学全景文旅图</div>
         <div class="compass"><b>N</b></div>
         <svg class="boundary-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polygon points="7,24 20,12 40,7 60,6 74,6 94,10 96,30 94,44 96,60 88,78 80,90 60,88 44,92 30,86 16,80 10,62 6,44" fill="rgba(73,50,144,.07)" stroke="rgba(73,50,144,.5)" stroke-width="0.6" stroke-dasharray="2.4 1.6" />
+          <polygon points="7,24 20,12 40,7 60,6 74,6 94,10 96,30 94,44 96,60 88,78 80,90 60,88 44,92 30,86 16,80 10,62 6,44" fill="rgba(125,55,139,.07)" stroke="rgba(125,55,139,.5)" stroke-width="0.6" stroke-dasharray="2.4 1.6" />
         </svg>
         <div class="park" style="left:6%;top:16%;width:34%;height:28%"></div>
         <div class="park" style="left:50%;top:28%;width:32%;height:26%"></div>
@@ -141,7 +141,7 @@ function up(i) {
 
 
 <style scoped>
-.map3d-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0 12px; padding:12px 14px; border-radius:14px; background:linear-gradient(135deg,#2b1740,#4a2c66); color:#fff; text-decoration:none; box-shadow:0 10px 24px rgba(36,27,65,.18); }
+.map3d-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0 12px; padding:12px 14px; border-radius:14px; background:linear-gradient(135deg,#2b1740,#4a2c66); color:#fff; text-decoration:none; box-shadow:0 10px 24px rgba(57,29,63,.18); }
 .map3d-copy { min-width:0; }
 .map3d-copy b { display:block; font-size:14px; letter-spacing:.04em; color:#fff7e8; }
 .map3d-copy span { display:block; margin-top:3px; font-size:9px; color:rgba(255,244,225,.64); }
@@ -155,7 +155,7 @@ function up(i) {
 </style>
 
 <style scoped>
-.map-modal-backdrop { position:fixed; inset:0; z-index:19; background:rgba(11,8,20,.72); }
+.map-modal-backdrop { position:fixed; inset:0; z-index:19; background:rgba(18,9,19,.72); }
 </style>
 <style scoped>
 .sheet.show.map-sheet { box-shadow:none !important; clip-path:none !important; }

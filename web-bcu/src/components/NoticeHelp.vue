@@ -142,15 +142,15 @@ function submitPhone() {
 <style src="../styles/notice-branch.css"></style>
 <style scoped>
 .nd-phone-fill textarea { width:100%; box-sizing:border-box; min-height:58px; background:#fff; border:1px solid #d6e4f2; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
-.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#2f80ed; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
+.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#2b3c81; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
 </style>
 <style scoped>
-.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f7f8fa; border:1px solid #eaf3fb; display:flex; flex-direction:column; gap:3px; }
-.nd-ask-prompt b { font-size:9px; color:#2f80ed; }
+.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f7f8fa; border:1px solid #e8ecf7; display:flex; flex-direction:column; gap:3px; }
+.nd-ask-prompt b { font-size:9px; color:#2b3c81; }
 .nd-ask-prompt span { font-size:9px; line-height:1.6; color:#646a73; }
 </style>
 <style scoped>
 .nd-privacy-actions { display:flex; gap:6px; margin-top:6px; }
-.nd-privacy-actions button { border:0; background:#2f80ed; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
-.nd-privacy-actions button.ghost { background:#eaf3fb; color:#2f80ed; }
+.nd-privacy-actions button { border:0; background:#2b3c81; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
+.nd-privacy-actions button.ghost { background:#e8ecf7; color:#2b3c81; }
 </style>

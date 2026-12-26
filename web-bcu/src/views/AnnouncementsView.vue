@@ -76,7 +76,7 @@ function goHome() {
 
 <style scoped>
 .an-screen { background: #f7f8fa; }
-.an-top { display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px; background: linear-gradient(135deg,#1f6fd8,#2f80ed 65%,#4d93f0); color: #fff; }
+.an-top { display: flex; align-items: center; gap: 10px; padding: 12px 20px 8px; background: linear-gradient(135deg,#2b3c81,#2b3c81 65%,#4b5fa8); color: #fff; }
 .an-back { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .an-back svg { width: 14px; height: 14px; }
 .an-top b { flex: 1; text-align: center; font-size: 14px; }
@@ -88,7 +88,7 @@ function goHome() {
 .an-empty b { display: block; color: #1f2329; font-size: 13px; }
 .an-empty span { display: block; margin-top: 5px; }
 .an-list { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
-.an-card { border: 1px solid #e6eef6; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(27,61,90,.05); overflow: hidden; }
+.an-card { border: 1px solid #e6eef6; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px rgba(30,40,87,.05); overflow: hidden; }
 .an-card-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: inherit; }
 .an-icon { width: 37px; height: 37px; flex: 0 0 37px; border-radius: 10px; background: #ecf3fa; display: grid; place-items: center; font-size: 18px; }
 .an-copy { flex: 1; min-width: 0; }

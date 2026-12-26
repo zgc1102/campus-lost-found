@@ -127,7 +127,7 @@ function reviewText(r) {
     <ImageHistory
       :images="notice.claimImages?.length ? notice.claimImages : (notice.claimImage ? [{ image: notice.claimImage, moderation: notice.claimImageReview || {} }] : [])"
     />
-    <div v-if="(notice.isPublisher || notice.item?.isMine) && (notice.claimNeedImage || notice.claimStatus === 'need_more')" class="nd-exchange-tip" style="color:#7c6bd6">
+    <div v-if="(notice.isPublisher || notice.item?.isMine) && (notice.claimNeedImage || notice.claimStatus === 'need_more')" class="nd-exchange-tip" style="color:#660874">
       已请求对方补充图片，等待对方上传；上传后会自动显示在这里。
     </div>
     <div v-if="notice.isClaimant && (notice.claimNeedImage || notice.claimStatus === 'need_more')" class="nd-phone-fill upload-box">
@@ -138,7 +138,7 @@ function reviewText(r) {
         <span>{{ uploading ? '正在上传…' : '选择照片' }}</span>
       </label>
       <div v-if="imagePreview" style="margin-top:7px">
-        <img :src="imagePreview" alt="预览" title="双击查看大图" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid #ece7fb;cursor:zoom-in" @dblclick="openImage">
+        <img :src="imagePreview" alt="预览" title="双击查看大图" style="max-width:100%;max-height:160px;border-radius:8px;border:1px solid #f3e8f7;cursor:zoom-in" @dblclick="openImage">
       </div>
       <button v-if="imagePreview" type="button" class="btn" style="margin-top:7px;width:100%" :disabled="imageBusy || uploading" @click="submitImage">{{ imageBusy || uploading ? '审核上传中…' : '确认上传' }}</button>
       <div v-if="imageMsg" class="nd-phone-msg">{{ imageMsg }}</div>
@@ -179,11 +179,11 @@ function reviewText(r) {
 <style src="../styles/notice-branch.css"></style>
 <style scoped>
 .nd-phone-fill textarea { width:100%; box-sizing:border-box; min-height:58px; background:#fff; border:1px solid #e4d6f2; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
-.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#7c6bd6; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
+.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#660874; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
 </style>
 <style scoped>
 .upload-box { text-align:center; }
-.upload-pick { display:inline-flex; align-items:center; justify-content:center; min-width:130px; padding:9px 14px; border-radius:9px; background:#7c6bd6; color:#fff; font-size:10px; cursor:pointer; }
+.upload-pick { display:inline-flex; align-items:center; justify-content:center; min-width:130px; padding:9px 14px; border-radius:9px; background:#660874; color:#fff; font-size:10px; cursor:pointer; }
 .upload-pick input { display:none; }
 </style>
 <style scoped>
@@ -191,9 +191,9 @@ function reviewText(r) {
 </style>
 <style scoped>
 .confirm-talk { flex:1.6; min-width:220px; white-space:normal; line-height:1.5; }
-.confirm-overlay { position:fixed; inset:0; z-index:1200; background:rgba(30,25,45,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+.confirm-overlay { position:fixed; inset:0; z-index:1200; background:rgba(41,26,44,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
 .confirm-card { width:min(420px,92vw); background:#fff; border-radius:15px; padding:16px; box-shadow:0 16px 42px rgba(0,0,0,.24); }
-.confirm-card h3 { margin:0 0 8px; font-size:15px; color:#5f4fb5; }
+.confirm-card h3 { margin:0 0 8px; font-size:15px; color:#660874; }
 .confirm-card p { margin:0 0 8px; font-size:10px; line-height:1.7; color:#5c4b70; }
 .confirm-actions { display:flex; gap:7px; margin-top:12px; }
 .confirm-actions .btn { flex:1; }

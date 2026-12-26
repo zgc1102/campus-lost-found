@@ -131,14 +131,14 @@ watch(() => [props.kind, props.targetId], () => {
 .mn-banner { margin:7px 0; padding:7px 9px; border-radius:8px; background:#fff8e8; border:1px solid #f0d9a8; display:flex; flex-direction:column; gap:3px; }
 .mn-banner b { font-size:9px; color:#9a6414; }
 .mn-banner span { font-size:8.5px; line-height:1.6; color:#806a45; }
-.mn-overlay { position:fixed; inset:0; z-index:1500; background:rgba(20,36,50,.58); display:flex; align-items:center; justify-content:center; padding:20px; }
+.mn-overlay { position:fixed; inset:0; z-index:1500; background:rgba(22,26,49,.58); display:flex; align-items:center; justify-content:center; padding:20px; }
 .mn-card { width:min(400px,92vw); background:#fff; border-radius:15px; padding:16px; box-shadow:0 16px 42px rgba(0,0,0,.25); }
 .mn-kicker { font-size:8.5px; letter-spacing:.1em; color:#a23b2a; }
-.mn-card h3 { margin:3px 0 8px; font-size:15px; color:#1f6fd8; }
+.mn-card h3 { margin:3px 0 8px; font-size:15px; color:#2b3c81; }
 .mn-card p { margin:0 0 7px; font-size:10px; line-height:1.7; color:#4b5e70; }
 .mn-card .mn-sub { color:#646a73; font-size:9px; }
-.mn-card button { width:100%; margin-top:9px; border:0; background:#2f80ed; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:10px; }
+.mn-card button { width:100%; margin-top:9px; border:0; background:#2b3c81; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:10px; }
 </style>
 <style scoped>
-.mn-card button.mn-appeal { margin-top:6px; background:#fff; color:#2f80ed; border:1px solid #d6e8fb; }
+.mn-card button.mn-appeal { margin-top:6px; background:#fff; color:#2b3c81; border:1px solid #d6ddf0; }
 </style>

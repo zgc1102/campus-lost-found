@@ -86,7 +86,7 @@ onMounted(load)
 
 <style scoped>
 .tn-screen { background: #f7f8fa; }
-.tn-top { display:flex; align-items:center; gap:10px; flex:0 0 auto; padding:14px 20px 10px; background:linear-gradient(135deg,#1f6fd8,#2f80ed 65%,#4d93f0); color:#fff; border-bottom:1px solid rgba(200,169,106,.35); box-sizing:border-box; }
+.tn-top { display:flex; align-items:center; gap:10px; flex:0 0 auto; padding:14px 20px 10px; background:linear-gradient(135deg,#2b3c81,#2b3c81 65%,#4b5fa8); color:#fff; border-bottom:1px solid rgba(200,169,106,.35); box-sizing:border-box; }
 .tn-back { width:30px; height:30px; flex:0 0 30px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid rgba(255,255,255,.4); border-radius:50%; background:rgba(255,255,255,.08); color:#fff; }
 .tn-back svg { width:14px; height:14px; }
 .tn-title { flex:1; text-align:center; font-size:16px; font-weight:600; letter-spacing:.08em; }
@@ -95,9 +95,9 @@ onMounted(load)
 .tn-head h1 { margin:0; color:#1f2329; font-size:25px; font-weight:800; }
 .tn-head p { margin:5px 0 0; color:#646a73; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.6; }
 .tn-list { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
-.tn-card { background:#fff; border:1px solid #e7eff7; border-radius:15px; padding:12px; box-shadow:0 6px 16px rgba(27,61,90,.04); }
+.tn-card { background:#fff; border:1px solid #e7eff7; border-radius:15px; padding:12px; box-shadow:0 6px 16px rgba(30,40,87,.04); }
 .tn-card-head { display:flex; align-items:center; gap:7px; margin-bottom:8px; font-family:-apple-system,"Microsoft YaHei",sans-serif; }
-.tn-index { width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#eaf3fb; color:#4d93f0; font-size:8px; font-weight:700; }
+.tn-index { width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#e8ecf7; color:#4b5fa8; font-size:8px; font-weight:700; }
 .tn-card-head time { color:#9aa0a8; font-size:8px; }
 .tn-card-head em { margin-left:auto; color:#646a73; font-size:8px; font-style:normal; background:#f2f8fd; border-radius:5px; padding:2px 6px; }
 .tn-item { color:#1f2329; font-size:11px; font-weight:700; }

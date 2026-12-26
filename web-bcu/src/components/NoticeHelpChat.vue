@@ -133,8 +133,8 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
 </template>
 
 <style scoped>
-.hc-card { background:#fff; border:1px solid #eaf3fb; border-radius:12px; padding:11px; margin-top:10px; }
-.hc-title { font-size:11px; font-weight:600; color:#1f6fd8; }
+.hc-card { background:#fff; border:1px solid #e8ecf7; border-radius:12px; padding:11px; margin-top:10px; }
+.hc-title { font-size:11px; font-weight:600; color:#2b3c81; }
 .hc-hint { font-size:8.5px; color:#646a73; margin:4px 0 8px; line-height:1.6; }
 .hc-empty { font-size:9px; color:#8c9cab; padding:8px 0; }
 .hc-messages { height: min(52vh, 380px); min-height: 220px; overflow-y: auto; overscroll-behavior: contain; margin: 6px -2px 0; padding: 2px 2px 4px; scrollbar-width: thin; scrollbar-color: #c6d9ec transparent; }
@@ -142,12 +142,12 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
 .hc-messages::-webkit-scrollbar-thumb { background: #c6d9ec; border-radius: 99px; }
 .hc-messages .hc-empty { display: flex; align-items: center; justify-content: center; height: 100%; }
 .hc-row { display:flex; margin:5px 0; }
-.hc-row span { max-width:82%; font-size:10px; line-height:1.6; padding:7px 9px; border-radius:10px; background:#eaf3fb; color:#646a73; }
+.hc-row span { max-width:82%; font-size:10px; line-height:1.6; padding:7px 9px; border-radius:10px; background:#e8ecf7; color:#646a73; }
 .hc-row.mine { justify-content:flex-end; }
-.hc-row.mine span { background:#2f80ed; color:#fff; }
+.hc-row.mine span { background:#2b3c81; color:#fff; }
 .hc-input { display:flex; gap:6px; margin-top:8px; }
-.hc-input input { flex:1; min-width:0; background:#f7f8fa; border:1px solid #eaf3fb; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
-.hc-input button { border:0; background:#2f80ed; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
+.hc-input input { flex:1; min-width:0; background:#f7f8fa; border:1px solid #e8ecf7; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
+.hc-input button { border:0; background:#2b3c81; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
 .hc-refresh { border:0; background:none; color:#6e8092; font-size:8.5px; padding:6px 0 0; cursor:pointer; font-family:inherit; }
 .hc-error { color:#c0392b; font-size:9px; margin-top:5px; }
 .hc-closed { color:#6e8092; background:#f0f3f7; border-radius:7px; padding:7px; font-size:9px; margin-top:7px; }
