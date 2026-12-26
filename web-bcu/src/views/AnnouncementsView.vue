@@ -1,14 +1,12 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
-import { DEMO_ANNOUNCEMENTS } from '../data/announcements'
 import { takeReturn } from '../utils/navigation'
 
 const emit = defineEmits(['nav'])
 const items = ref([])
 const loading = ref(true)
 const error = ref('')
-const usingDemo = ref(false)
 const expanded = ref('')
 
 const sorted = computed(() => [...items.value].sort((a, b) => (b.publishedAt || 0) - (a.publishedAt || 0)))
@@ -24,17 +22,9 @@ async function load() {
   error.value = ''
   try {
     const list = await api.announcements()
-    const real = (Array.isArray(list) ? list : []).filter((x) => x && x.title)
-    if (real.length) {
-      items.value = real
-      usingDemo.value = false
-    } else {
-      items.value = DEMO_ANNOUNCEMENTS.map((x) => ({ ...x }))
-      usingDemo.value = true
-    }
+    items.value = (Array.isArray(list) ? list : []).filter((x) => x && x.title)
   } catch (e) {
-    items.value = DEMO_ANNOUNCEMENTS.map((x) => ({ ...x }))
-    usingDemo.value = true
+    items.value = []
     error.value = e.message || ''
   } finally {
     loading.value = false
@@ -61,12 +51,11 @@ function goHome() {
     <div class="an-body">
       <h1>公告通知</h1>
       <p>最近发布的全部公告</p>
-      <div v-if="usingDemo" class="an-demo-note">当前本地公告库为空，以下为示例公告；管理端发布后会显示真实公告。</div>
 
       <div v-if="loading" class="an-empty">正在读取公告…</div>
       <div v-else-if="!sorted.length" class="an-empty">
-        <b>暂无公告</b>
-        <span>校内失物招领的最新安排会发布在这里。</span>
+        <b>暂无新公告</b>
+        <span>管理端发布公告后会显示在这里。</span>
       </div>
       <div v-else class="an-list">
         <article v-for="x in sorted" :key="x.id" class="an-card" :class="{ open: expanded === x.id }">
@@ -74,7 +63,7 @@ function goHome() {
             <span class="an-icon">📣</span>
             <span class="an-copy">
               <b>{{ x.title }}</b>
-              <i>{{ fmt(x.publishedAt || x.createdAt) }}<span v-if="x.demo" class="an-demo-tag">示例</span></i>
+              <i>{{ fmt(x.publishedAt || x.createdAt) }}</i>
             </span>
             <span class="an-chevron">{{ expanded === x.id ? '⌃' : '⌄' }}</span>
           </button>
@@ -95,7 +84,6 @@ function goHome() {
 .an-body { padding: 18px 20px 90px; }
 .an-body h1 { margin: 0; color: #1d2f42; font-size: 26px; font-weight: 800; }
 .an-body > p { margin: 5px 0 0; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
-.an-demo-note { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: #F8F1E8; color: #9B7B55; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
 .an-empty { padding: 42px 10px; text-align: center; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
 .an-empty b { display: block; color: #1d2f42; font-size: 13px; }
 .an-empty span { display: block; margin-top: 5px; }
@@ -106,7 +94,6 @@ function goHome() {
 .an-copy { flex: 1; min-width: 0; }
 .an-copy b { display: block; color: #20364c; font-size: 13px; }
 .an-copy i { display: block; margin-top: 4px; color: #94a0ac; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; font-style: normal; }
-.an-demo-tag { margin-left: 5px; padding: 1px 4px; border-radius: 4px; background: #F7F0E6; color: #AD9166; font-size: 7px; }
 .an-chevron { color: #a3b4c5; font-size: 16px; }
 .an-content { margin: 0; padding: 0 12px 14px 59px; white-space: pre-line; color: #586673; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 11px; line-height: 1.8; }
 @media (max-width: 720px) {

@@ -1,0 +1,55 @@
+/* BCU · 深蓝金细节微调：主色不变，只降低刺眼度 */
+:root{
+  --bg:#F3F6F8;
+  --surface:#FFFFFF;
+  --surface-2:#E9F0F5;
+  --surface-3:#D9E5ED;
+  --ink:#25323C;
+  --sub:#6E7A84;
+  --line:#DFE8EE;
+  --line-2:#C3D5E2;
+  --primary:#1D405A;
+  --primary-2:#2F5C7A;
+  --accent:#356B89;
+  --accent-2:#1D405A;
+  --gold:#C1A36D;
+  --ink-soft:#303C48;
+  --purple:#1D405A;
+  --purple-l:#2F5C7A;
+  --purple-ll:#D9E5ED;
+}
+body{
+  background:
+    radial-gradient(800px 560px at 8% 8%, rgba(193,163,109,.08), transparent 60%),
+    radial-gradient(760px 520px at 92% 4%, rgba(55,95,124,.11), transparent 62%),
+    #E7EEF3;
+  color:var(--ink);
+}
+.phone{background:var(--bg);box-shadow:0 0 0 1px #d2dfe8,0 26px 70px rgba(22,43,58,.15);}
+.sg-home{background:#F3F6F8 !important;}
+.sg-topbar{
+  background:linear-gradient(120deg,#17354B 0%,#1D405A 55%,#28516E 100%) !important;
+  box-shadow:0 8px 20px rgba(18,36,50,.14) !important;
+}
+.sg-brand b{color:#F6F2E9 !important;}
+.sg-brand i{color:rgba(246,242,233,.62) !important;}
+.sg-hero{
+  color:#F6F2E9 !important;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(193,163,109,.17), transparent 70%),
+    linear-gradient(135deg,#18384E 0%,#1D405A 58%,#2B5672 100%) !important;
+  box-shadow:0 14px 32px rgba(20,40,55,.17) !important;
+}
+.sg-hero h1{color:#F6F2E9 !important;}
+.sg-hero-sub{color:rgba(246,242,233,.72) !important;}
+.sg-eyebrow{color:#D6BE8D !important;}
+.sg-hero-meta,.sg-trust{color:rgba(246,242,233,.66) !important;}
+.sg-hero-meta b{color:#F6F2E9 !important;}
+.sg-hero-meta button,.sg-hero-all{color:#E2CDA1 !important;}
+.sg-trust{border-top-color:rgba(246,242,233,.14) !important;}
+.sg-trust span::before{background:#C7AB79 !important;}
+.sg-main-btn{border-color:rgba(246,242,233,.22) !important;}
+.sg-main-lost{background:#FBF7EE !important;color:#1B3A50 !important;border-color:#FBF7EE !important;}
+.sg-main-found{background:rgba(246,242,233,.08) !important;}
+.sg-btn-icon{background:#EFE4CF !important;color:#1D405A !important;}
+.sg-main-found .sg-btn-icon{background:rgba(246,242,233,.14) !important;color:#F6F2E9 !important;}

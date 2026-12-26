@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { api } from '../api'
-import { DEMO_ANNOUNCEMENTS, demoToSlide } from '../data/announcements'
 
 const emit = defineEmits(['nav', 'publish'])
 
@@ -10,7 +9,6 @@ const unread = ref(0)
 const slides = ref([])
 const slideIndex = ref(0)
 let slideTimer = null
-const defaultSlides = DEMO_ANNOUNCEMENTS.map(demoToSlide)
 
 const stats = computed(() => {
   const pub = items.value.filter((x) => ['approved', 'claimed', 'closed'].includes(x.status))
@@ -63,9 +61,10 @@ const helpEntries = [
   { cat: 'help_volunteer', title: '志愿帮忙', sub: '找人搭把手', icon: '🤝', tone: 'blue' }
 ]
 
-const announcement = computed(() => slides.value[slideIndex.value] || slides.value[0] || defaultSlides[0])
+const announcement = computed(() => slides.value[slideIndex.value] || slides.value[0] || null)
 
 function restartTimer() {
+  if (slides.value.length <= 1) return
   clearTimeout(slideTimer)
   slideTimer = setTimeout(() => {
     if (document.hidden) return restartTimer()
@@ -75,6 +74,7 @@ function restartTimer() {
 }
 
 function goSlide(step) {
+  if (slides.value.length <= 1) return
   const total = Math.max(1, slides.value.length)
   slideIndex.value = (slideIndex.value + step + total) % total
   restartTimer()
@@ -92,12 +92,12 @@ async function load() {
         name: a.title,
         sub: '校园公告 · ' + new Date(a.publishedAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
         body: a.body || ''
-      })).concat(defaultSlides).slice(0, 5)
+      }))
       slideIndex.value = 0
     } else {
-      slides.value = defaultSlides.slice()
+      slides.value = []
     }
-  }).catch(() => { slides.value = defaultSlides.slice() })
+  }).catch(() => { slides.value = [] })
   const noticeTask = api.notices().then((noticeRes) => {
     unread.value = Number(noticeRes?.unread || 0)
   }).catch(() => {})
@@ -189,16 +189,17 @@ function openAnnouncements() {
           <span class="sg-notice-label">公告通知</span>
           <button type="button" @click="openAnnouncements">全部公告 →</button>
         </div>
-        <button type="button" class="sg-ann-main" @click="openAnnouncements">
+        <button v-if="announcement" type="button" class="sg-ann-main" @click="openAnnouncements">
           <span class="sg-ann-icon">{{ announcement.star }}</span>
           <span class="sg-ann-copy">
             <b>{{ announcement.name }}</b>
-            <i>{{ announcement.sub }}<span v-if="announcement.demo" class="sg-demo-badge">示例</span></i>
+            <i>{{ announcement.sub }}</i>
             <p>{{ announcement.body }}</p>
           </span>
           <span class="sg-ann-arrow" aria-hidden="true">→</span>
         </button>
-        <div class="sg-ann-dots" aria-label="切换公告">
+        <div v-else class="sg-ann-empty">暂无新公告</div>
+        <div v-if="slides.length > 1" class="sg-ann-dots" aria-label="切换公告">
           <button
             v-for="(item, i) in slides"
             :key="'ann-dot-' + i"
@@ -473,6 +474,7 @@ function openAnnouncements() {
   font-size: 8px; font-weight: 600; white-space: nowrap;
 }
 .sg-ann-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+.sg-ann-empty { padding: 16px 2px 8px; color: #8b98a4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 11px; }
 .sg-ann-head button { border: 0; background: transparent; padding: 0; color: #6f88a2; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; cursor: pointer; }
 .sg-ann-main { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 104px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit; }
 .sg-ann-icon { flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #eff5fb; font-size: 21px; }
@@ -480,7 +482,6 @@ function openAnnouncements() {
 .sg-ann-copy b { display: block; color: #20364c; font-size: 15px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-ann-copy i { display: block; margin-top: 3px; color: #929eab; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.3; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sg-ann-copy p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; height: 33px; max-height: 33px; overflow: hidden; margin: 6px 0 0; color: #636f7c; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; line-height: 1.65; }
-.sg-demo-badge { margin-left: 6px; padding: 1px 4px; border-radius: 4px; background: #F7F0E6; color: #AD9166; font-size: 7px; font-style: normal; }
 .sg-ann-arrow { flex: 0 0 auto; color: #9fb2c5; font-size: 19px; }
 .sg-ann-dots { display: flex; gap: 4px; margin: 9px 0 0 55px; }
 .sg-ann-dots button { width: 5px; height: 5px; padding: 0; border: 0; border-radius: 99px; background: #dde6f0; cursor: pointer; transition: width .18s ease, background .18s ease; }
