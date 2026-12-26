@@ -446,6 +446,16 @@ function addEntrance(b, opts = {}) {
   scene.add(canopy)
 }
 
+function addPhotoPanel(url, width, height, x, y, z) {
+  const tex = new THREE.TextureLoader().load(url)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }))
+  panel.position.set(x, y, z)
+  scene.add(panel)
+  return panel
+}
+
 function buildMainTeaching(b) {
   const h = b.h
   const hallW = 62
@@ -461,13 +471,14 @@ function buildMainTeaching(b) {
   boxMesh(b, wingX2, b.z, wingW, b.d, h, plainMats)
   // 白色中央潮白讲堂
   boxMesh(b, b.x, b.z + 2, hallW, b.d * .86, h - 4, [whiteMat, whiteMat, roofMat, roofMat, whiteMat, whiteMat])
-  // 入口实景照片：直接对应公开照片中的潮白讲堂宽台阶、玻璃门、花坛、BCU 标识
-  const photoTex = new THREE.TextureLoader().load('./assets/photo-chaobai.jpg')
+  // 潮白讲堂：公开正面照（只取白色门厅/玻璃门/标识）+ 3D 宽台阶 + 立面收口
+  const photoTex = new THREE.TextureLoader().load('./assets/photo-chaobai-facade.jpg')
   photoTex.colorSpace = THREE.SRGBColorSpace
   photoTex.anisotropy = 8
-  const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(52, 35.7), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }))
-  photoPlane.position.set(b.x, 17.85, b.z + b.d / 2 + 1.0)
+  const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(52, 24.4), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }))
+  photoPlane.position.set(b.x, 16.2, b.z + b.d / 2 + 1.0)
   scene.add(photoPlane)
+  addSteps(b.x, b.z + b.d / 2 + 1.6, 54, 8, 2.5, .42, new THREE.MeshStandardMaterial({ color: 0xdcd8cd, roughness: .95 }))
   // 屋顶收口
   const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.2, b.d + 1.2), roofMat)
   cap.position.set(b.x, h + .5, b.z)
@@ -565,13 +576,6 @@ function buildLibrary(b) {
     cap.position.set(x, h + .5, z); scene.add(cap)
   }
   addEntrance(b, { sign: '图书馆', steps: 5 })
-  // 图书馆实景照片（红砖立面）
-  const photoTex = new THREE.TextureLoader().load('./assets/photo-library.jpg')
-  photoTex.colorSpace = THREE.SRGBColorSpace
-  photoTex.anisotropy = 8
-  const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 22.7), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }))
-  photoPlane.position.set(b.x, 13.0, b.z + b.d / 2 + 3.6)
-  scene.add(photoPlane)
 }
 
 function buildLockers(b) {
@@ -673,9 +677,9 @@ const existingData = [
   { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '7号学生公寓', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
-  { name: '8号学生公寓', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '9号学生公寓', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
+  { name: '7号学生公寓', x: 162, z: 596, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
+  { name: '8号学生公寓', x: 162, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '9号学生公寓', x: 162, z: 460, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
   { name: '北侧快递柜', x: 112, z: 446, w: 26, d: 5, h: 6, kind: 'lockers', key: true, desc: '北侧快递柜（补在北门 / 1号教学楼北侧一带）' },
   { name: '北门', x: 150, z: 430, w: 34, d: 10, h: 17, kind: 'gate', ry: Math.PI, key: true, desc: '北门 · 校园北侧出入口' },
   { name: '南门', x: 30, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 学校主入口' },
