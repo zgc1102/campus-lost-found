@@ -283,12 +283,13 @@ function facadeTexture(b) {
   const style = b.style || 'grid'
   const palette = {
     redbrick: ['#9c4735', '#304b5a', '#f0eee6'],
-    dorm: ['#8d3e35', '#2d4652', '#e4d6c2'],
-    training: ['#d8d6cc', '#435f70', '#b64f3d'],
-    comprehensive: ['#d9d7cc', '#456478', '#ad4d3e'],
+    redbrickPlain: ['#9c4735', '#304b5a', '#f0eee6'],
+    dorm: ['#a34b37', '#2c4350', '#f0e5d1'],
+    training: ['#a64a38', '#3d5d70', '#f0eee6'],
+    comprehensive: ['#e0ddd3', '#456478', '#ad4d3e'],
     canteen: ['#e4dfd2', '#476677', '#b25040'],
-    library: ['#e1e2dd', '#345d78', '#9ea5a2'],
-    report: ['#d6cebd', '#405c6d', '#b04f3d'],
+    library: ['#e0ded5', '#345d78', '#a84e3c'],
+    report: ['#d9d0bf', '#405c6d', '#b04f3d'],
     meeting: ['#d8d0c1', '#4e6e7f', '#b05442'],
     grid: ['#e6e5dd', '#4e7087', '#a6a7a2']
   }[style] || ['#e6e5dd', '#4e7087', '#a6a7a2']
@@ -296,7 +297,7 @@ function facadeTexture(b) {
     ctx.fillStyle = palette[0]; ctx.fillRect(0, 0, w, h)
     const fh = h / floors
     const cw = w / cols
-    if (style === 'redbrick') {
+    if (style === 'redbrick' || style === 'redbrickPlain') {
       // 红砖 + 白色竖向遮阳/窗框（参考 1号教学楼）
       for (let f = 0; f < floors; f++) {
         const y = h - (f + 1) * fh
@@ -306,12 +307,12 @@ function facadeTexture(b) {
       for (let c = 0; c < cols; c++) {
         const x = c * cw
         ctx.fillStyle = palette[1]; ctx.fillRect(x + cw * .30, fh * .15, cw * .40, h - fh * .55)
-        ctx.fillStyle = palette[2]; ctx.fillRect(x + cw * .18, 0, cw * .09, h); ctx.fillRect(x + cw * .73, 0, cw * .09, h)
+        if (style === 'redbrick') { ctx.fillStyle = palette[2]; ctx.fillRect(x + cw * .18, 0, cw * .09, h); ctx.fillRect(x + cw * .73, 0, cw * .09, h) }
       }
     } else if (style === 'dorm') {
       for (let f = 0; f < floors; f++) {
         const y = h - (f + 1) * fh
-        ctx.fillStyle = 'rgba(255,248,232,.18)'; ctx.fillRect(0, y + fh * .68, w, fh * .16)
+        ctx.fillStyle = 'rgba(255,248,232,.30)'; ctx.fillRect(0, y + fh * .66, w, fh * .20)
         for (let c = 0; c < cols; c++) {
           const x = c * cw
           ctx.fillStyle = palette[1]; ctx.fillRect(x + cw * .26, y + fh * .18, cw * .48, fh * .50)
@@ -337,7 +338,7 @@ function facadeTexture(b) {
       }
     }
     // 砖缝/颗粒
-    if (style === 'redbrick') {
+    if (style === 'redbrick' || style === 'redbrickPlain') {
       ctx.strokeStyle = 'rgba(60,25,20,.12)'; ctx.lineWidth = 1
       for (let y = 0; y < h; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke() }
       for (let i = 0; i < 900; i++) {
@@ -394,34 +395,148 @@ function buildExistingBlock(b) {
     ac.position.set(b.x, b.h + 2, b.z)
     scene.add(ac)
   }
+  if (['training', 'comprehensive', 'canteen', 'library', 'report', 'meeting'].includes(b.style)) {
+    addEntrance(b, { sign: b.name, steps: b.style === 'training' ? 4 : 5 })
+  }
+}
+
+function addSteps(x, zFront, width, steps = 6, depth = 2.2, rise = .42, mat = whiteMat) {
+  for (let i = 0; i < steps; i++) {
+    const h = (i + 1) * rise
+    const z = zFront + (steps - 1 - i) * depth
+    const s = new THREE.Mesh(new THREE.BoxGeometry(width, h, depth), mat)
+    s.position.set(x, h / 2, z)
+    s.castShadow = true; s.receiveShadow = true
+    scene.add(s)
+  }
+}
+
+function addGlassDoors(x, y, z, width, height, text = '') {
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(width, height, .55), new THREE.MeshStandardMaterial({ color: 0x203b46, roughness: .22, metalness: .35 }))
+  glass.position.set(x, y + height / 2, z)
+  glass.castShadow = true
+  scene.add(glass)
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(width + 2.4, .45, .9), whiteMat)
+  frame.position.set(x, y + height + .2, z)
+  scene.add(frame)
+  const mullion = new THREE.Mesh(new THREE.BoxGeometry(.35, height, .75), whiteMat)
+  mullion.position.set(x, y + height / 2, z + .2)
+  scene.add(mullion)
+  if (text) {
+    const tex = canvasTexture(700, 150, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h)
+      ctx.fillStyle = '#4a342c'; ctx.font = '700 92px "Microsoft YaHei", "PingFang SC", sans-serif'
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, h / 2)
+    }, 1, 1)
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(width * .7, 22), 4.8), new THREE.MeshBasicMaterial({ map: tex, transparent: true }))
+    sign.position.set(x, y + height + 4.0, z + .5)
+    scene.add(sign)
+  }
+}
+
+function addEntrance(b, opts = {}) {
+  const doorW = Math.min((b.w || 40) * .42, 32)
+  const zFront = b.z + (b.d || 30) / 2
+  addSteps(b.x, zFront + .8, doorW + 10, opts.steps || 5, 1.8, .36)
+  addGlassDoors(b.x, opts.baseY || 1.8, zFront + .15, doorW, 7.5, opts.sign || '')
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(doorW + 20, .9, 9), roofMat)
+  canopy.position.set(b.x, opts.baseY ? opts.baseY + 9.2 : 9.6, zFront + 3)
+  canopy.castShadow = true
+  scene.add(canopy)
 }
 
 function buildMainTeaching(b) {
-  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'redbrick', floors: 8 }), roughness: 0.73 })
-  const mats = [side, side, roofMat, roofMat, side, side]
-  boxMesh(b, b.x, b.z, b.w, b.d, b.h, mats)
-  // 白色中央门厅/潮白讲堂
-  const lobby = boxMesh(b, b.x - 12, b.z + b.d / 2 + 3, 42, 8, 22, [whiteMat, whiteMat, roofMat, roofMat, whiteMat, whiteMat])
-  const signTex = canvasTexture(700, 180, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h)
-    ctx.fillStyle = '#5b3a2f'; ctx.font = '700 108px "Microsoft YaHei", "PingFang SC", sans-serif'
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('潮白讲堂', w / 2, h / 2)
-  }, 1, 1)
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(21, 5.4), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }))
-  sign.position.set(b.x - 12, 15.5, b.z + b.d / 2 + 7.1)
-  scene.add(sign)
-  // 屋顶女儿墙
+  const h = b.h
+  const hallW = 62
+  const wingW = (b.w - hallW) / 2
+  const wingX = b.x - (b.w / 2 - wingW / 2)
+  const wingX2 = b.x + (b.w / 2 - wingW / 2)
+  const red = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'redbrick', floors: 8 }), roughness: .75 })
+  const redPlain = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'redbrickPlain', floors: 8 }), roughness: .75 })
+  const redMats = [red, red, roofMat, roofMat, red, red]
+  const plainMats = [redPlain, redPlain, roofMat, roofMat, redPlain, redPlain]
+  // 两侧红砖翼楼（白色竖向窗框）
+  boxMesh(b, wingX, b.z, wingW, b.d, h, redMats)
+  boxMesh(b, wingX2, b.z, wingW, b.d, h, plainMats)
+  // 白色中央潮白讲堂
+  boxMesh(b, b.x, b.z + 2, hallW, b.d * .86, h - 4, [whiteMat, whiteMat, roofMat, roofMat, whiteMat, whiteMat])
+  // 入口实景照片：直接对应公开照片中的潮白讲堂宽台阶、玻璃门、花坛、BCU 标识
+  const photoTex = new THREE.TextureLoader().load('./assets/photo-chaobai.jpg')
+  photoTex.colorSpace = THREE.SRGBColorSpace
+  photoTex.anisotropy = 8
+  const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(52, 35.7), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }))
+  photoPlane.position.set(b.x, 17.85, b.z + b.d / 2 + 1.0)
+  scene.add(photoPlane)
+  // 屋顶收口
   const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.2, b.d + 1.2), roofMat)
-  cap.position.set(b.x, b.h + .5, b.z)
+  cap.position.set(b.x, h + .5, b.z)
   cap.castShadow = true
   scene.add(cap)
-  // 入口台阶
-  for (let i = 0; i < 5; i++) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(54 - i * 3, 0.5, 10 - i * 1.2), whiteMat)
-    s.position.set(b.x - 12, .25 + i * .5, b.z + b.d / 2 + 8 + i * 1.1)
-    s.receiveShadow = true
-    scene.add(s)
+  // 顶部设备
+  const ac = new THREE.Mesh(new THREE.BoxGeometry(22, 2.2, 15), darkMat)
+  ac.position.set(b.x, h + 2.2, b.z)
+  scene.add(ac)
+}
+
+function verticalSignTexture(text) {
+  return canvasTexture(220, 900, (ctx, w, h) => {
+    ctx.fillStyle = 'rgba(242,239,230,.94)'; ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#3e4c52'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.font = '700 126px "Microsoft YaHei", "PingFang SC", sans-serif'
+    const chars = [...text]
+    chars.forEach((c, i) => ctx.fillText(c, w / 2, 100 + i * 150))
+  }, 1, 1)
+}
+
+function buildDormU(b) {
+  const t = 8
+  const h = b.h
+  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'dorm', floors: b.floors || 9 }), roughness: .77 })
+  const mats = [side, side, roofMat, roofMat, side, side]
+  // U 形：后横楼 + 两侧塔楼，开口朝南
+  boxMesh(b, b.x, b.z - b.d / 2 + t / 2, b.w, t, h, mats)
+  boxMesh(b, b.x - b.w / 2 + t / 2, b.z, t, b.d, h, mats)
+  boxMesh(b, b.x + b.w / 2 - t / 2, b.z, t, b.d, h, mats)
+  // 内侧庭院地面
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(b.w - t * 1.6, b.d - t * 1.5), new THREE.MeshStandardMaterial({ color: 0x6b8660, roughness: 1 }))
+  court.rotation.x = -Math.PI / 2
+  court.position.set(b.x, .12, b.z + 1)
+  scene.add(court)
+  // 屋顶压顶
+  for (const [x, z, w, d] of [[b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x - b.w / 2 + t / 2, b.z, t, b.d], [b.x + b.w / 2 - t / 2, b.z, t, b.d]]) {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 1, d + 1), roofMat)
+    cap.position.set(x, h + .5, z); scene.add(cap)
   }
+  // 立面竖向楼号牌
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 14), new THREE.MeshBasicMaterial({ map: verticalSignTexture(b.signText), transparent: true }))
+  sign.position.set(b.x - b.w / 2 + t / 2, h * .64, b.z + b.d / 2 + .12)
+  scene.add(sign)
+  // 入口小台阶
+  addSteps(b.x, b.z + b.d / 2 + .6, 12, 3, 1.2, .3)
+  addGlassDoors(b.x, .9, b.z + b.d / 2 + .1, 8, 4.5)
+}
+
+function buildLockers(b) {
+  const g = new THREE.Group()
+  const body = new THREE.MeshStandardMaterial({ color: 0xd8b24f, roughness: .65, metalness: .15 })
+  const door = new THREE.MeshStandardMaterial({ color: 0xe9dfc3, roughness: .55, metalness: .1 })
+  for (let i = 0; i < 5; i++) {
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(b.w / 5 - 1.2, 5.8, b.d), body)
+    bank.position.set((i - 2) * (b.w / 5), 2.9, 0); bank.castShadow = true; g.add(bank)
+    for (let j = 0; j < 3; j++) {
+      const d = new THREE.Mesh(new THREE.BoxGeometry(b.w / 5 - 2.4, 1.35, .25), door)
+      d.position.set((i - 2) * (b.w / 5), 1.35 + j * 1.55, b.d / 2 + .14); g.add(d)
+    }
+  }
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w + 2, .7, b.d + 2.4), roofMat)
+  roof.position.set(0, 6.2, 0); g.add(roof)
+  const signTex = canvasTexture(700, 140, (ctx, w, h) => {
+    ctx.fillStyle = '#26353c'; ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#f4e4b0'; ctx.font = '700 86px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('快递柜', w / 2, h / 2 + 3)
+  }, 1, 1)
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.2), new THREE.MeshStandardMaterial({ map: signTex, roughness: .7 }))
+  sign.position.set(0, 7.6, b.d / 2 + .7); g.add(sign)
+  g.position.set(b.x, 0, b.z); scene.add(g)
 }
 
 function buildDome(b) {
@@ -480,30 +595,32 @@ function buildCrane(x, z) {
 
 // ---------------- 建筑数据：一期 / 二期（已建成） ----------------
 const existingData = [
-  { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建，含潮白讲堂' },
-  { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 32, floors: 8, style: 'comprehensive', key: true, desc: '8层 · 约32m · 教学与办公综合楼' },
-  { name: '1#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 约26m · 实训楼' },
-  { name: '6#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
-  { name: '5#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
-  { name: '4#实训楼', x: -160, z: 632, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
-  { name: '3#实训楼', x: -160, z: 696, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
-  { name: '2#实训楼', x: -160, z: 738, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
-  { name: '会议中心', x: -160, z: 808, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 约18m · 会议中心' },
-  { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 约24m · 学生食堂' },
-  { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 27, floors: 5, style: 'library', key: true, desc: '5层 · 约27m · 图书馆' },
-  { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 约18m · 潮白讲堂/报告厅' },
-  { name: '气膜馆', x: 0, z: 942, w: 54, d: 46, h: 18, kind: 'dome', key: true, desc: '气膜体育馆“大白” · 室内运动场馆' },
+  { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建；红砖 + 白色竖向窗框 + 潮白讲堂大台阶' },
+  { name: '潮白讲堂', x: 30, z: 523, w: 62, d: 10, h: 1, kind: 'area', key: true, desc: '1号教学楼中央白色门厅；宽台阶、深色玻璃门、潮白讲堂标识与入口花坛' },
+  { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 32, floors: 8, style: 'comprehensive', key: true, desc: '8层 · 教学与办公综合楼' },
+  { name: '1#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 实训楼' },
+  { name: '6#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '5#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '4#实训楼', x: -160, z: 632, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '3#实训楼', x: -160, z: 696, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '2#实训楼', x: -160, z: 738, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '会议中心', x: -160, z: 808, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心' },
+  { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 学生食堂，运动场东侧' },
+  { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 27, floors: 5, style: 'library', key: true, desc: '5层 · 图书馆' },
+  { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 报告厅' },
+  { name: '气膜馆', x: 0, z: 942, w: 54, d: 46, h: 18, kind: 'dome', key: true, desc: '气膜体育馆“大白”' },
   { name: '运动场', x: 0, z: 605, w: 185, d: 112, h: 1, kind: 'track', key: true, desc: '田径场 / 足球场 / 篮球场' },
-  { name: '1—9号宿舍楼', x: 128, z: 650, w: 190, d: 410, h: 30, floors: 9, kind: 'area', key: true, desc: '1—9号学生宿舍楼，位于运动场东侧' },
-  { name: '1号宿舍楼', x: 55, z: 840, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '2号宿舍楼', x: 55, z: 800, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '3号宿舍楼', x: 55, z: 760, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '4号宿舍楼', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '5号宿舍楼', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '6号宿舍楼', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '7号宿舍楼', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '8号宿舍楼', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
-  { name: '9号宿舍楼', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '1号学生公寓', x: 55, z: 840, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '1号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '2号学生公寓', x: 55, z: 800, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '2号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '3号学生公寓', x: 55, z: 760, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '3号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '7号学生公寓', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', key: true, desc: '9层 · U 形学生公寓' },
+  { name: '8号学生公寓', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', key: true, desc: '9层 · 学生公寓' },
+  { name: '9号学生公寓', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
+  { name: '北侧快递柜', x: 112, z: 446, w: 26, d: 5, h: 6, kind: 'lockers', key: true, desc: '北侧快递柜（补在北门 / 1号教学楼北侧一带）' },
+  { name: '北门', x: 150, z: 430, w: 34, d: 10, h: 17, kind: 'gate', ry: Math.PI, key: true, desc: '北门 · 校园北侧出入口' },
   { name: '南门', x: 30, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 学校主入口' },
   { name: '西门', x: -242, z: 656, w: 34, d: 10, h: 17, kind: 'gate', ry: -Math.PI / 2, desc: '西门 · 木燕路方向' }
 ]
@@ -549,8 +666,10 @@ const craneSpots = [[-180, -150], [190, -260], [80, 160]]
 for (const [cx, cz] of craneSpots) buildCrane(cx, cz)
 for (const b of existingData) {
   if (b.kind === 'mainTeaching') buildMainTeaching(b)
+  else if (b.kind === 'dormU') buildDormU(b)
   else if (b.kind === 'dome') buildDome(b)
   else if (b.kind === 'gate') buildGate(b)
+  else if (b.kind === 'lockers') buildLockers(b)
   else if (b.kind === 'track' || b.kind === 'area') { /* 专用地面/空白区域 */ }
   else buildExistingBlock(b)
 }
@@ -742,6 +861,10 @@ renderList()
 searchEl.addEventListener('input', renderList)
 
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)))
+document.querySelector('#lockerLink')?.addEventListener('click', () => {
+  const b = allData.find(x => x.name === '北侧快递柜')
+  if (b) flyTo(b)
+})
 document.querySelector('#focusBack').addEventListener('click', () => setView(activeView))
 document.querySelector('#resetView').addEventListener('click', () => setView('existing'))
 
@@ -762,6 +885,51 @@ document.querySelector('#sourceLink').addEventListener('click', openSource)
 document.querySelector('#closeSource').addEventListener('click', () => sourceModal.hidden = true)
 sourceModal.addEventListener('click', e => { if (e.target === sourceModal) sourceModal.hidden = true })
 window.addEventListener('keydown', e => { if (e.key === 'Escape') sourceModal.hidden = true })
+
+// ---------------- 实景照片集 ----------------
+const photos = [
+  { id: '1teaching', src: './assets/photo-1teaching.jpg', title: '1号教学楼', sub: '北京城市学院官方公开照片（2026 考点资料）' },
+  { id: 'chaobai', src: './assets/photo-chaobai.jpg', title: '潮白讲堂入口', sub: '学校公开照片 · 台阶、玻璃门、花坛与 BCU 标识' },
+  { id: '4dorm', src: './assets/photo-4dorm.jpg', title: '4号学生公寓', sub: '2019年公开校园视频截图 · 红色砖墙与竖向楼号' },
+  { id: '9dorm', src: './assets/photo-9dorm.jpg', title: '9号学生公寓', sub: '学校公开照片 · U 形公寓与白色竖向楼号' },
+  { id: 'dormgroup', src: './assets/photo-dormgroup.jpg', title: '7号学生公寓 / 学生公寓群', sub: '2019 年公开校园视频截图 · U 形公寓与运动场' },
+  { id: 'track', src: './assets/photo-track.jpg', title: '运动场', sub: '2019 年公开校园视频截图' },
+  { id: 'training-a', src: './assets/photo-training-a.jpg', title: '实训楼（红砖玻璃立面）', sub: '学校公开照片' },
+  { id: 'training-b', src: './assets/photo-training-b.jpg', title: '实训楼（红砖立面）', sub: '学校公开照片' },
+  { id: 'campus-a', src: './assets/photo-campus-a.jpg', title: '校园建筑', sub: '学校公开照片' },
+  { id: 'campus-b', src: './assets/photo-campus-b.jpg', title: '校园建筑', sub: '学校公开照片' },
+  { id: 'campus-c', src: './assets/photo-campus-c.jpg', title: '校园楼群', sub: '学校公开照片' },
+  { id: 'class-a', src: './assets/photo-class-a.jpg', title: '教室', sub: '学校公开照片' },
+  { id: 'lobby', src: './assets/photo-lobby.jpg', title: '楼内大厅', sub: '学校公开照片' },
+  { id: 'class-b', src: './assets/photo-class-b.jpg', title: '教室 / 实训空间', sub: '学校公开照片' }
+]
+const galleryModal = document.querySelector('#galleryModal')
+const galleryGrid = document.querySelector('#galleryGrid')
+const photoViewer = document.querySelector('#photoViewer')
+const viewerImg = document.querySelector('#viewerImg')
+const viewerTitle = document.querySelector('#viewerTitle')
+const viewerSub = document.querySelector('#viewerSub')
+function openPhoto(id) {
+  const p = photos.find(x => x.id === id)
+  if (!p) return
+  viewerImg.src = p.src; viewerImg.alt = p.title
+  viewerTitle.textContent = p.title; viewerSub.textContent = p.sub
+  photoViewer.hidden = false
+}
+function openGallery() { galleryModal.hidden = false }
+function closeGallery() { galleryModal.hidden = true }
+for (const p of photos) {
+  const fig = document.createElement('button')
+  fig.type = 'button'; fig.innerHTML = `<img src="${p.src}" alt="${p.title}"><span>${p.title} · ${p.sub}</span>`
+  fig.addEventListener('click', () => openPhoto(p.id))
+  galleryGrid.appendChild(fig)
+}
+document.querySelector('#galleryBtn').addEventListener('click', openGallery)
+document.querySelector('#closeGallery').addEventListener('click', closeGallery)
+galleryModal.addEventListener('click', e => { if (e.target === galleryModal) closeGallery() })
+document.querySelector('#closeViewer').addEventListener('click', () => photoViewer.hidden = true)
+photoViewer.addEventListener('click', e => { if (e.target === photoViewer) photoViewer.hidden = true })
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { galleryModal.hidden = true; photoViewer.hidden = true } })
 
 function updateLabels() {
   const w = window.innerWidth, h = window.innerHeight

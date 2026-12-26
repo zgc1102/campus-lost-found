@@ -129,3 +129,33 @@ button { font-family: inherit; color: inherit; }
 .pin.future::before { background: #73b7d2; }
 .pin.future.active { background: linear-gradient(135deg,#7fb9d2,#4b8dac); color: #061927; border-color: transparent; }
 .pin.future.active::before { background: #0a2637; }
+
+.photo-modal { position:absolute; z-index:95; inset:0; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(2,10,18,.86); backdrop-filter:blur(8px); }
+.photo-modal[hidden] { display:none; }
+.gallery-sheet { position:relative; width:min(1150px,100%); max-height:92vh; overflow:auto; padding:20px; border-radius:18px; border:1px solid rgba(156,213,229,.30); background:linear-gradient(160deg,#061a2d,#0b2b40); box-shadow:0 26px 80px rgba(0,0,0,.55); }
+.gallery-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+.gallery-grid button { padding:0; text-align:left; border:1px solid rgba(255,255,255,.09); border-radius:10px; overflow:hidden; background:#06131f; cursor:pointer; }
+.gallery-grid img { display:block; width:100%; height:170px; object-fit:cover; }
+.gallery-grid span { display:block; padding:7px 8px; font-size:8px; line-height:1.35; color:rgba(255,255,255,.7); }
+.gallery-note { margin:12px 0 0; font-size:8px; line-height:1.5; color:rgba(255,255,255,.45); }
+.photo-viewer { position:absolute; z-index:100; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:30px; background:rgba(1,8,14,.94); }
+.photo-viewer[hidden] { display:none; }
+.photo-viewer img { max-width:min(1100px,92vw); max-height:76vh; border-radius:10px; object-fit:contain; box-shadow:0 20px 70px rgba(0,0,0,.55); }
+.viewer-caption { text-align:center; }
+.viewer-caption b { display:block; font-size:14px; color:#fff8e9; letter-spacing:.04em; }
+.viewer-caption span { display:block; margin-top:4px; font-size:9px; color:rgba(255,255,255,.55); }
+
+@media (max-width:900px) {
+  .gallery-grid { grid-template-columns:1fr 1fr; }
+  .gallery-grid img { height:120px; }
+  .gallery-sheet { padding:15px; }
+  .photo-viewer { padding:14px; }
+  .viewer-caption b { font-size:12px; }
+}
+
+.mini-link { width:100%; height:29px; margin-top:8px; border-radius:8px; border:1px solid rgba(240,190,105,.35); background:rgba(240,190,105,.10); color:#ffe2ae; font-size:8.5px; cursor:pointer; }
+
+@media (max-width:900px) {
+  .top-actions [data-view="all"], #sourceBtn { display:none; }
+  .top-actions .pill { white-space:nowrap; font-size:7.5px; padding:0 6px; }
+}
