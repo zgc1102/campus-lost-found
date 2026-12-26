@@ -12,6 +12,8 @@ const loading = ref(false)
 const tabLoading = ref(false)
 const tabLoaded = ref({})
 const error = ref('')
+const reportMsg = ref('')
+const unmuteBusy = ref('')
 const tab = ref('all')
 const search = ref('')
 const page = ref(1)
@@ -246,13 +248,28 @@ function logout() {
 function scopeLabel(scope) {
   return ({ 'module:claim': '失物招领', 'module:report': '拾光码', 'module:help': '爱心求助', platform: '全平台' })[scope] || scope || '聊天'
 }
-async function adminUnmute(owner, scope = '') {
-  if (!window.confirm('确定由管理员主动解除这个用户的聊天暂停吗？')) return
+function riskLevelLabel(level) {
+  return ({ normal: '正常', watch: '关注', high: '高风险', restricted: '高风险（限制中）' })[String(level || '')] || '未分级'
+}
+function verdictLabel(verdict) {
+  return ({ safe: '安全', suspicious: '存疑', violation: '违规' })[String(verdict || '')] || '未知'
+}
+function appealKindLabel(kind) {
+  return ({ claim: '失物认领', report: '拾光码', help: '爱心捐赠', platform: '全平台',
+    'module:claim': '失物招领', 'module:report': '拾光码', 'module:help': '爱心求助' })[String(kind || '')] || '其他'
+}
+async function adminUnmute(owner) {
+  if (!window.confirm('确定由管理员主动解除这个用户的全部聊天暂停，并清除其风险记录吗？')) return
+  reportMsg.value = ''
+  unmuteBusy.value = owner
   try {
-    await api.adminUnmute(token.value, owner, scope)
-    enforcements.value = enforcements.value.map((x) => (x.owner === owner && (!scope || x.scope === scope))
-      ? { ...x, mutedUntil: 0 } : x)
-  } catch (e) { error.value = e.message || '解除失败' }
+    // scope 留空：后端会清除该用户全部板块的暂停和风险记录。
+    // 之前只传当前行 scope，用户同时有“失物招领+全平台”时会只解除一条，看起来像按钮无效。
+    await api.adminUnmute(token.value, owner, '')
+    enforcements.value = enforcements.value.map((x) => x.owner === owner ? { ...x, mutedUntil: 0 } : x)
+    reportMsg.value = '已解除该用户的全部聊天暂停'
+    await loadAll(true)
+  } catch (e) { error.value = e.message || '解除失败' } finally { unmuteBusy.value = '' }
 }
 function exportEnforcements() {
   const lines = ['用户,暂停到,原因']
@@ -531,7 +548,7 @@ function statusClass(s) {
             <circle cx="160" cy="56" r="4" fill="#d8b56a"/>
           </svg>
         </div>
-        <div><b>拾光里</b><span>ADMIN CONSOLE</span></div>
+        <div><b>拾光里</b><span>管理控制台</span></div>
       </div>
       <nav class="side-nav" aria-label="管理后台导航">
         <template v-for="group in navGroups" :key="group.title">
@@ -581,7 +598,7 @@ function statusClass(s) {
               <circle cx="160" cy="56" r="4" fill="#d8b56a"/>
             </svg>
             <b>拾光里管理后台</b>
-            <span>ADMIN CONSOLE</span>
+            <span>管理控制台</span>
           </div>
           <h2>管理员登录</h2>
           <p>如忘记密码，请联系项目负责人重置。</p>
@@ -627,7 +644,7 @@ function statusClass(s) {
       <div class="report-meta">{{ r.reason }} · {{ r.kind === 'help' ? '爱心捐赠' : r.kind === 'claim' ? '失物认领' : '拾光码' }} · {{ new Date(r.createdAt).toLocaleString('zh-CN') }}</div>
       <div v-if="r.detail" class="report-detail">举报说明：{{ r.detail }}</div>
       <div v-if="r.ai" class="report-ai">
-        AI：{{ r.ai.verdict }} / 风险 {{ r.ai.risk }} · {{ r.ai.reason }}
+        AI 判定：{{ verdictLabel(r.ai.verdict) }} / 风险 {{ r.ai.risk }} · {{ r.ai.reason }}
       </div>
       <div class="report-msgs">
         <div v-for="m in (r.messages || []).slice(-8)" :key="m.id || m.at">{{ m.from === 'owner' ? '发布者' : '申请人' }}：{{ m.text }}</div>
@@ -646,7 +663,7 @@ function statusClass(s) {
       </div>
       <div class="report-meta">{{ new Date(a.createdAt).toLocaleString('zh-CN') }} · 命中：{{ (a.localHits || []).join('、') }}</div>
       <div class="report-detail">消息：{{ a.text }}</div>
-      <div v-if="a.ai" class="report-ai">AI：{{ a.ai.verdict }} / 风险 {{ a.ai.risk }} · {{ a.ai.reason }}</div>
+      <div v-if="a.ai" class="report-ai">AI 判定：{{ verdictLabel(a.ai.verdict) }} / 风险 {{ a.ai.risk }} · {{ a.ai.reason }}</div>
     </div>
   </details>
 
@@ -654,9 +671,10 @@ function statusClass(s) {
     <summary class="panel-summary"><h3>高风险用户 <span class="panel-count">{{ riskProfiles.length }}</span></h3></summary>
     <div v-if="!riskProfiles.length" class="reports-empty">还没有风险记录</div>
     <div v-for="u in riskProfiles" :key="u.owner" class="report-row">
-      <div class="report-head"><b>{{ u.owner }}</b><span class="report-status">{{ u.level }}</span></div>
+      <div class="report-head"><b>{{ u.owner }}</b><span class="report-status">{{ riskLevelLabel(u.level) }}</span></div>
       <div class="report-meta">近 30 天违规 {{ u.count }} 次 · 高危 {{ u.highCount }} 次</div>
     </div>
+    <div class="report-meta">等级说明：正常 / 关注 / 高风险 / 高风险（限制中）</div>
   </details>
 
   <details v-if="tab === 'reports'" class="panel" style="margin-top:14px">
@@ -664,7 +682,7 @@ function statusClass(s) {
     <div v-if="!appeals.length" class="reports-empty">还没有申诉</div>
     <div v-for="a in appeals" :key="a.id" class="report-row">
       <div class="report-head"><b>{{ a.owner }}</b><span class="report-status">{{ ({pending:'AI复核中',reviewing:'AI复核中',approved:'AI已通过',rejected:'AI已驳回'})[a.status] || a.status }}</span></div>
-      <div class="report-meta">{{ a.kind || '聊天' }} · {{ new Date(a.createdAt).toLocaleString('zh-CN') }}</div>
+      <div class="report-meta">{{ appealKindLabel(a.kind) }} · {{ new Date(a.createdAt).toLocaleString('zh-CN') }}</div>
       <div class="report-detail">{{ a.reason }}</div>
       <div v-if="a.ai" class="report-ai">AI 复核：{{ a.ai.decision === 'approved' ? '通过' : '维持原处理' }} · {{ a.ai.reason }}</div>
       <div v-if="a.status === 'reviewing'" class="report-meta">AI 复核中</div>
@@ -672,13 +690,14 @@ function statusClass(s) {
   </details>
 
   <details v-if="tab === 'reports'" class="panel" style="margin-top:14px">
-    <summary class="panel-summary"><h3>暂停聊天用户 <span class="panel-count">{{ enforcements.length }}</span> <button type="button" class="report-export" @click.prevent.stop="exportEnforcements">导出 CSV</button></h3></summary>
+    <summary class="panel-summary"><h3>暂停聊天用户 <span class="panel-count">{{ enforcements.length }}</span> <button type="button" class="report-export" @click.prevent.stop="exportEnforcements">导出表格</button></h3></summary>
+    <div v-if="reportMsg" class="report-meta" style="color:#2f7d4a">{{ reportMsg }}</div>
     <div v-if="!enforcements.length" class="reports-empty">还没有暂停记录</div>
     <div v-for="u in enforcements" :key="u.owner + ':' + u.scope" class="report-row">
       <div class="report-head"><b>{{ u.owner }}</b><span class="report-status">{{ u.mutedUntil > Date.now() ? '暂停中' : '已到期' }}</span></div>
       <div class="report-meta">{{ scopeLabel(u.scope) }} · {{ u.reason }}</div>
       <div v-if="u.mutedUntil > Date.now()" class="report-actions">
-        <button type="button" @click="adminUnmute(u.owner, u.scope)">管理员主动解除</button>
+        <button type="button" :disabled="unmuteBusy === u.owner" @click="adminUnmute(u.owner)">{{ unmuteBusy === u.owner ? '解除中…' : '管理员主动解除' }}</button>
       </div>
     </div>
   </details>
