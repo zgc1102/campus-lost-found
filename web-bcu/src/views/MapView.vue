@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 const emit = defineEmits(['nav'])
 const active = ref(null)
-const map3d = '/web/assets/beicheng-3d-v11/index.html?overview&v=11'
+const map3d = '/web/assets/beicheng-3d-v12/index.html?overview&v=12'
 const spots = [
   { name: '1号教学楼', icon: '🏫', desc: '8 层红砖教学楼，中央是白色潮白讲堂；宽台阶、玻璃门、一号教学楼竖牌。', photo: '/web/assets/photo-1teaching-day.jpg' },
   { name: '潮白讲堂', icon: '🎤', desc: '1号教学楼中央白色门厅，正对运动场，入口有宽台阶、深色玻璃门与潮白讲堂标识。', photo: '/web/assets/photo-chaobai.jpg' },

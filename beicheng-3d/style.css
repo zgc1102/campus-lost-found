@@ -159,3 +159,5 @@ button { font-family: inherit; color: inherit; }
   .top-actions [data-view="all"], #sourceBtn { display:none; }
   .top-actions .pill { white-space:nowrap; font-size:7.5px; padding:0 6px; }
 }
+
+.back-pill { display:inline-flex; align-items:center; text-decoration:none; white-space:nowrap; }
