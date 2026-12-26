@@ -1,26 +1,33 @@
-﻿# 拾光里 · 校园失物招领平台
+# 拾光里 · 校园失物招领与互助平台
 
-> 双校园站点：
-> - 根入口 / 学校选择：https://shiguangli.work/
-> - 清华 THU：https://shiguangli.work/thu/ （管理端 `/thu-admin`）
-> - 北城 BCU：https://shiguangli.work/bcu/ （管理端 `/bcu-admin`）
-> - 双站架构与隔离说明见 [DUAL_CAMPUS.md](DUAL_CAMPUS.md)
+> 全国高校 AI Web 开发挑战赛 · B 组参赛作品  
+> 学校：北京城市学院　信息学部  
+> 团队成员：周冠晨（后端与 AI、部署）、张鑫（前端与测试）、陈惟（数据与文档）
 
+**一个 AI 原生的校园失物招领平台。** 发布后自动审核，自动比对寻物与招领，认领时用证据链核验；同时提供 AI 校园问答、拾光码、校园地图与 3D 大地图。
 
-面向高校场景的失物招领 Web 应用：大模型自动审核内容、自动匹配寻物与招领、用 AI 协助核对认领，
-让「丢了东西」和「捡到东西」在几分钟内对上。
+- 根入口（学校选择）：<https://shiguangli.work/>
+- 清华站 THU：<https://shiguangli.work/thu/>　管理端：`/thu-admin`
+- 北城站 BCU：<https://shiguangli.work/bcu/>　管理端：`/bcu-admin`
+- 双站架构与隔离说明：[DUAL_CAMPUS.md](DUAL_CAMPUS.md)
 
-> 全国高校 AI Web 开发挑战赛 · B 组参赛作品
+> 本项目由北京城市学院学生团队开发，是校园公益作品。名称中的「清华」指演示内置的校园场景与地理知识库，与清华大学无隶属关系，不代表合作或授权，不用于商业用途。
 
 ---
 
-## 1. 它解决什么问题
+## 1. 项目简介
 
-- 校园失物信息散落在微信群、朋友圈，刷屏快、留存差，真正丢东西的人看不到；
-- 公益平台没有值班人员，人工审核不可持续；
-- 关键词过滤挡不住拼音、英文、谐音、拆字等规避写法；
-- 失主不知道该描述什么，捡到的人不知道该问什么；
-- 公开手机号容易被骚扰。
+校园里丢了东西，信息通常散落在微信群、朋友圈和表白墙：刷屏快、留存差，真正丢东西的人看不到；失物招领点下班后就没人值守。另一方面，人工审核、认领核对和失物匹配都需要持续的人力。
+
+拾光里把「发布—审核—匹配—认领—通知」整条链路尽量交给 AI，同时把人放在最终决定的位置上：
+
+- 用户发布后，AI 先判断是否属于校园失物、是否含违规联系方式，通过后自动上架；
+- 新发布的寻物/招领会自动和全站另一侧比对，双方收到匹配通知；
+- 认领时，AI 核验 Agent 调用工具、生成证据链，只给依据，不替用户做决定；
+- 校园问答基于本地知识库，答案带引用；查不到就明确说不知道；
+- 手机号默认打码，认领确认后才交换。
+
+当前版本支持**清华 / 北城双校园站点**：入口选择学校，两个站点使用独立的后端、数据、知识库、管理密码和前端主题，互不影响；清华旧拾光码链接会自动转送到清华站。
 
 ---
 
@@ -29,63 +36,102 @@
 ### 用户端
 
 - 发布寻物 / 招领启事：分类、地点、时间、图片、独有特征
-- AI 自动审核：通过即上架，不通过给原因并支持修改重提
-- 相似物品自动匹配：寻物 ↔ 招领双向比对，双方收到通知
-- 认领申请与核对：
-  - 招领帖：失主填写「只有失主知道的特征」
-  - 寻物帖：捡到的人填写「在哪捡到、什么时候」
-- 通知中心、我的发布、账号登录（手机号 + 密码；注册和找回密码使用短信验证码）
-- 获取验证码前的人机验证：服务端生成高随机性底图和真实拼图形状的拼图块/缺口，并在服务端校验；弹窗先播放拾光里正式 Logo 的欢迎动画，加载完成后 Logo 从中间平滑移到左上角；拼图块为真实拼图形状，滑块手柄为普通圆角滑块，松开滑块自动验证；每次校验失败立即换一张新图，不重播欢迎动画，也不允许同一张图反复试。挑战 180 秒内有效、一次性；不依赖第三方验证码服务。服务器 `private/captcha_disabled` 文件存在时可应急关闭人机验证，短信频率限制仍然生效。
+- AI 自动审核：通过即上架，不通过给出原因并支持修改重提
+- 相似物品自动匹配：寻物与招领双向比对，双方收到通知
+- 认领申请与核对：招领帖填写只有失主知道的特征；寻物帖由捡到的人填写地点和时间
+- 智能问答：基于校园知识库的 RAG 问答，带参考来源
+- 拾光码：给水杯、充电器、钥匙等生成可扫码的二维码，捡到的人扫码留言
+- 寻物雷达 / 寻物侦探：根据地点、时间和场景给出寻找建议
+- 通知中心、我的发布、账号登录（手机号 + 密码，注册与找回密码使用短信验证码）
+- 人机验证：服务端生成拼图挑战，不依赖第三方验证码；短信频控独立生效
 - 隐私保护：公开页手机号打码，认领通过后才交换完整号码
+- 校园地图与 3D 大地图：清华 3D 校园地图、北城 3D 地图（独立前端资源）
+- 首次使用导览：失物、公告、拾光码、寻物侦探、互助、初入指引、AI 审核逐步介绍
 
-### 管理端（V6 独立入口）
+### 管理端
 
-- 独立 V6 管理端入口：`web/admin.html` + `web/src/admin/`，与用户端应用完全拆包
-- 用户端不再打包管理端页面、管理端 API 或管理端样式；两套入口分别构建为 `用户端.html` / `管理端.html`
-- 独立页面、密码登录、令牌鉴权
+- 独立入口、独立页面、密码登录、令牌鉴权
 - 内容审核：通过 / 下架 / 驳回并填写理由
-- AI 判定展示：风险分、理由、一键采纳或重新审核
-- AI 配置：接口地址、模型、密钥、阈值、连通性测试
-- 注册用户列表：手机号、注册时间、最近登录、发布数量
+- AI 判定展示：风险分、理由、模型结果、证据链；支持采纳或重新审核
+- AI 配置：接口地址、模型、阈值、连通性测试；密钥不进入前端
+- 公告管理：新建、发布、下线、编辑、删除
+- 注册用户列表与发布统计
+
+### 双校园
+
+- 清华：`/thu/`、`/api/`、`/opt/lostfound`、`/thu-admin`
+- 北城：`/bcu/`、`/bcu-api/`、`/opt/lostfound-bcu`、`/bcu-admin`
+- 北城前端使用 `bcu:` 作为本地存储前缀，避免和清华站点共用浏览器数据
+- 北城知识库与清华知识库完全独立；两边管理员密码也独立
+- 3D 地图：清华 `web/assets/campus-3d-v1/`；北城 `web/assets/beicheng-3d-v12/`
 
 ---
 
-## 3. AI 能力
+## 3. AI 技术方案
 
-| 能力 | 状态 | 说明 |
+AI 不是页面上的一个聊天窗口，而是落在审核、核验、匹配、问答、整理、安全等环节里的默认判断层；所有 AI 输出都保留人的否决权。
+
+| 能力 | 实现 | 作用 |
 |---|---|---|
-| 内容审核 | ✅ 已上线 | 语义审核 + 二元终审 + 分数归一化 + 范围拦截 |
-| 反规避 | ✅ 已上线 | 拼音、英文、谐音、拆字、跨行断句 |
-| 类型识别 | ✅ 已上线 | 判断更像寻物还是招领，发布前提醒 |
-| 核验 Agent | ✅ 已上线 | 5 个工具、证据链、LLM 裁决 + 规则兜底 |
-| RAG 知识库 | ✅ 已上线 | 本地 BM25 检索 + 引用来源，零额外接口成本 |
-| 多模态 | ✅ 已上线 | 图片理解生成 `visionDesc`，参与审核与管理端展示 |
-| 流式交互 | ✅ 已上线 | `/api/ask/stream` 与 `/api/agent/review/stream` SSE：delta / done |
-| MCP Server | ✅ 已上线 | `mcp_server.py`：查失物、查拾光码、校园地点建议 |
+| 内容审核 | DeepSeek + 多层审核、风险分、规则兜底 | 判断是否属于校园失物、是否违规，拦截规避写法 |
+| 反规避治理 | 拼音、英文、谐音、拆字、跨行断句、图片文字 | 避免关键词过滤被轻易绕过 |
+| 类型识别 | LLM 判断更像寻物还是招领 | 发布前提醒，减少填错类型 |
+| 核验 Agent | 5 个工具、证据链、LLM 裁决、规则兜底 | 认领时只提供证据，帮助发布者判断 |
+| RAG 知识库 | 本地 BM25 检索 + LLM 生成 + 引用来源 | 校园问答；检索不到时明确拒答 |
+| 多模态 | 视觉模型识别图片，生成物品特征 | 自动填充标题/分类/描述，参与审核 |
+| AI 信息整理 | LLM 把口语整理成结构化字段 | 降低发布门槛 |
+| 流式交互 | SSE：`/api/ask/stream`、`/api/agent/review/stream` | 答案、Agent 步骤逐步返回 |
+| MCP Server | `mcp_server.py` | 查失物、查拾光码、校园地点建议 |
+| AI 预算与安全 | AI 调用预算、限流、内容过滤、登录与权限校验 | 防止滥用，保证服务可控 |
+
+AI 的关键设计原则：
+
+1. **检索增强而不是凭空生成**：校园问答必须先检索本地知识库片段，再让模型基于片段回答；来源不足时直接拒答。
+2. **规则 + 模型双层**：高风险与边界内容由规则先行拦截，模型做语义判断；最终结果保留规则兜底。
+3. **可解释**：审核结果、Agent 核验、校园问答都会展示依据/来源，不让用户面对一个黑盒结论。
+4. **可关闭、可降级**：`AI_ENABLED=0` 可关闭 AI 审核；无视觉模型时图片理解自动降级；AI 接口异常时按安全策略处理，不会让高风险内容绕过审核。
+5. **密钥只在服务端**：API 密钥通过环境变量配置，不进入前端、不进入公开仓库。
+
+当前代码以 DeepSeek（OpenAI 兼容接口）作为主模型，可选 GLM-4V 做图片理解；`REPORT_AI_*` 是独立的举报/复核模型配置。具体选型与效果评估见提交的《技术文档》AI 技术方案章节。
 
 ---
 
 ## 4. 系统架构
 
 ```
-浏览器（手机 / PC）
-      │  HTTPS
-      ▼
-反向代理（Caddy，自动 HTTPS）
-      │
-      ▼
-Python 服务（标准库 ThreadingHTTPServer）
-      ├─ /api/items        发布 / 列表
-      ├─ /api/precheck     发布前 AI 预检
-      ├─ /api/claims       认领申请与核对
-      ├─ /api/notices      通知
-      ├─ /api/account      账号
-      └─ /api/admin        管理端
-      │
-      ├─ 数据：JSON 文件（items / claims / notices / accounts）
-      └─ AI：DeepSeek（审核、Agent、RAG 生成）
-             └─ 视觉模型（图片理解）
+                    ┌────────────────────────────────────┐
+浏览器（手机 / PC）  │  根路径 / ：学校选择（landing.html）  │
+      │             └──────────────┬─────────────────────┘
+      │ HTTPS                      │
+      ▼                            ▼
+┌──────────────────── Nginx（HTTPS、静态资源、反代）────────────────────┐
+│  /thu/  /web/assets/     → 清华前端     /api/     → 127.0.0.1:8000       │
+│  /bcu/  /bcu-web/assets/ → 北城前端     /bcu-api/ → 127.0.0.1:8001       │
+└──────────────────────────────────────────────────────────────────────────┘
+              │                                      │
+       ┌──────▼──────────────┐              ┌───────▼──────────────┐
+       │ THU 服务  lostfound  │              │ BCU 服务 lostfound-bcu│
+       │ /opt/lostfound       │              │ /opt/lostfound-bcu    │
+       │ Python ThreadingHTTP │              │ Python ThreadingHTTP  │
+       │ JSON 数据 + 清华知识库 │              │ JSON 数据 + 北城知识库 │
+       └──────┬──────────────┘              └───────┬──────────────┘
+              │                                     │
+              ├─ /api/items                        ├─ /api/items
+              ├─ /api/precheck /api/agent          ├─ /api/precheck /api/agent
+              ├─ /api/ask /api/format              ├─ /api/ask /api/format
+              ├─ /api/account /api/notices         ├─ /api/account /api/notices
+              └─ /api/admin                        └─ /api/admin
+                      │
+                      ├─ DeepSeek：审核、Agent、RAG、整理
+                      ├─ GLM-4V：图片理解（可选）
+                      └─ 阿里云号码认证：短信登录/找回密码（可选）
 ```
+
+- **前端**：Vue 3.5 + Vite 6，纯静态构建；清华构建在 `web/`，北城构建在 `web-bcu/`，各自打包用户端与独立管理端入口。
+- **后端**：Python 3 标准库 `ThreadingHTTPServer`，单文件服务；数据使用 JSON 文件，方便校园低成本部署与迁移。
+- **渲染**：用户端与 3D 地图相互独立；3D 地图是静态 Web 资源，支持旋转、缩放、地标查看。
+- **部署**：Ubuntu + Nginx + systemd；两个后端进程、两个数据目录、两套管理员配置。
+- **浏览器本地**：`localStorage` 保存登录令牌、站点设置、导览进度与接口缓存；北城用 `bcu:` 前缀隔离。
 
 ---
 
@@ -93,65 +139,115 @@ Python 服务（标准库 ThreadingHTTPServer）
 
 ```
 campus-lost-found/
-├─ README.md
-├─ .env.example
-├─ .gitignore
-├─ requirements.txt
-├─ server.py            # 服务端与接口
-├─ 用户端.html           # 用户端页面结构
-├─ 管理端.html           # 管理端页面结构
-├─ assets/
-│  ├─ styles.css        # 用户端样式
-│  ├─ app.js            # 用户端逻辑
-│  ├─ admin.css         # 管理端样式
-│  └─ admin.js          # 管理端逻辑
-├─ data/kb/             # RAG 知识库
-├─ 公网启动器.py         # 本机启动 + 公网隧道
-├─ scripts/
-│  ├─ deploy.sh         # 云服务器一键部署
-│  └─ loadtest.py       # 并发压测
-├─ docs/
-│  ├─ PROGRESS.md       # 开发日志
-│  ├─ DEPLOY.md         # 部署与 CDN
-│  ├─ LOADTEST.md       # 压测与容量
-│  ├─ DEFENSE.md        # 答辩口径
-│  └─ TRIAL.md          # 试点方案
-└─ 使用说明.md
+├─ README.md                 # 本文件：项目、架构、运行、团队
+├─ DUAL_CAMPUS.md            # 双校园站点与运行时隔离
+├─ .env.example              # 环境变量模板（不含密钥）
+├─ requirements.txt          # Python 依赖
+├─ server.py                 # 后端服务与接口
+├─ landing.html              # 学校选择页
+├─ data/kb/                  # 清华校园知识库
+├─ beicheng-3d/              # 北城 3D 地图源资源
+├─ mcp_server.py             # MCP Server
+├─ web/                      # 清华前端（Vue 3 + Vite）
+│  ├─ index.html             # 用户端入口
+│  ├─ admin.html             # 独立管理端入口
+│  ├─ src/
+│  │  ├─ App.vue             # 视图路由、导航栈、导览事件
+│  │  ├─ api.js              # 接口、缓存与账号会话
+│  │  ├─ views/              # 首页、失物、发布、问答、地图等
+│  │  ├─ components/         # 组件（含 guide/ 首次导览）
+│  │  ├─ styles/             # 紫色主题
+│  │  └─ admin/              # 独立管理端
+│  └─ dist/                  # 构建产物（不提交，部署时生成）
+├─ web-bcu/                  # 北城前端（与 web 同构，主题/接口/文案不同）
+├─ ai_*.py                   # AI 审核、预算等模块
+├─ mcp_server.py
+├─ moderation.py / chat_guard.py / image_guard.py
+└─ private/                  # 运行时密钥与管理员文件（不提交）
 ```
+
+`items.json`、`claims.json`、`accounts.json`、`admin.json`、`ai.json`、`.env` 等运行数据被 `.gitignore` 排除，不会进入公开仓库。
 
 ---
 
-## 6. 快速开始（Windows）
+## 6. 本地运行
 
-### 6.1 准备
+### 6.1 环境要求
 
-- Python 3.9+（安装时勾选 Add to PATH）
-- 可选：cloudflared（需要公网访问时）
+- Python 3.10+（建议 3.11）
+- Node.js 18+、pnpm（或 npm）
+- 可选：一个可用的 DeepSeek API Key；没有 Key 时设 `AI_ENABLED=0` 仍可运行基础失物功能
 
-### 6.2 配置
+### 6.2 安装依赖
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+cd web
+pnpm install
+pnpm build
+cd ..
+```
+
+若要构建北城前端：
+
+```bash
+cd web-bcu
+pnpm install
+pnpm build
+cd ..
+```
+
+### 6.3 配置环境变量
 
 ```bash
 cp .env.example .env
-# 编辑 .env，填入 DEEPSEEK_API_KEY
 ```
 
-### 6.3 启动
+至少填写：
+
+```env
+DEEPSEEK_API_KEY=你的密钥
+```
+
+不配置 AI 时可以：
+
+```env
+AI_ENABLED=0
+```
+
+`.env` 已被 `.gitignore` 排除，不要提交到仓库。
+
+### 6.4 启动（本地单站 / 清华站）
 
 ```bash
 python server.py
 ```
 
-打开 <http://127.0.0.1:8000>，管理端 <http://127.0.0.1:8000/admin>。
+打开：
 
-首次启动会在 `admin.json` 生成管理员密码，并写入 `管理员密码.txt`。
+- 用户端：<http://127.0.0.1:8000/>
+- 管理端：<http://127.0.0.1:8000/admin>
+- 接口健康检查：<http://127.0.0.1:8000/api/ping>
 
-### 6.4 公网访问（可选）
+首次启动会在运行目录生成管理员密码文件（见 `管理员密码.txt` / `private/`）；本地管理端使用 `/admin`，生产环境对应 `/thu-admin`。
 
-```bash
-python 公网启动器.py
-```
+### 6.5 双校园本地/生产
 
-会启动服务、建立 Cloudflare 隧道，并在桌面生成「用户端 / 管理端」快捷方式与二维码页面。
+生产环境由 Nginx 同时提供两个前端、代理两个后端：
+
+- 清华服务：`/opt/lostfound`，端口 `8000`，systemd `lostfound`
+- 北城服务：`/opt/lostfound-bcu`，端口 `8001`，systemd `lostfound-bcu`
+- Nginx：`/thu/`、`/bcu/`、`/web/assets/`、`/bcu-web/assets/`、`/api/`、`/bcu-api/`
+- 公共位置配置：`/etc/nginx/snippets/shiguangli-locations.conf`
+- 北城环境额外设置 `SG_PORT=8001`、`PUBLIC_BASE_URL=https://shiguangli.work/bcu`、`SG_STARTUP_SKIP=1`
+
+完整目录、数据隔离、旧链接兼容与部署注意事项见 [DUAL_CAMPUS.md](DUAL_CAMPUS.md)。
+
+本地开发北城前端时，使用 `web-bcu/` 构建；如需联调双站，按生产结构启动第二份后端，并让前端请求 `/bcu-api` 指向 8001 端口。
 
 ---
 
@@ -159,93 +255,88 @@ python 公网启动器.py
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
-| `DEEPSEEK_API_KEY` | 是 | 大模型密钥，只放本机 `.env` |
+| `DEEPSEEK_API_KEY` | 建议 | 主大模型密钥，只放服务端 |
 | `DEEPSEEK_BASE_URL` | 否 | 默认 `https://api.deepseek.com` |
 | `DEEPSEEK_MODEL` | 否 | 默认 `deepseek-chat` |
-| `AI_ENABLED` | 否 | `1` 开启审核，`0` 关闭 |
-| `VISION_API_KEY` | 否 | 多模态视觉模型密钥 |
+| `AI_ENABLED` | 否 | `1` 开启，`0` 关闭 AI 审核 |
+| `VISION_PROVIDER` | 否 | 视觉服务商，当前支持 `zhipu` |
+| `VISION_API_KEY` | 否 | 图片理解密钥 |
+| `VISION_BASE_URL` | 否 | 视觉接口地址 |
 | `VISION_MODEL` | 否 | 例如 `glm-4v-flash` |
-| `PORT` | 否 | 默认 8000 |
+| `REPORT_AI_API_KEY` | 否 | 举报/复核使用的独立模型密钥 |
+| `REPORT_AI_BASE_URL` | 否 | 举报/复核模型地址 |
+| `REPORT_AI_MODEL` | 否 | 举报/复核模型名 |
+| `SG_PORT` | 否 | 服务监听端口，默认 `8000`；北城用 `8001` |
+| `PUBLIC_BASE_URL` | 否 | 公网地址，北城为 `https://shiguangli.work/bcu` |
+| `SG_STARTUP_SKIP` | 否 | 北城生产设为 `1`，跳过启动时不需要的任务 |
+| `APP_SECRET` | 否 | 应用密码/签名用途（不要使用默认值） |
+| `DATA_DIR` | 否 | 运行数据目录，默认项目当前目录 |
+| `ALIYUN_DYPNS_ACCESS_KEY_ID` | 否 | 阿里云号码认证 AccessKey ID，用于登录短信 |
+| `ALIYUN_DYPNS_ACCESS_KEY_SECRET` | 否 | 阿里云号码认证 AccessKey Secret |
+| `ALIYUN_DYPNS_SIGN_NAME` | 否 | 短信签名 |
+| `ALIYUN_DYPNS_TEMPLATE_LOGIN` | 否 | 登录短信模板 |
+| `ALIYUN_DYPNS_TEMPLATE_RESET` | 否 | 找回密码短信模板 |
 
-> 仓库中不包含任何密钥；`.env`、`ai.json`、`accounts.json` 等已在 `.gitignore` 中排除。
-
----
-
-## 8. 接口一览
-
-| 接口 | 方法 | 说明 |
-|---|---|---|
-| `/api/items` | GET / POST | 列表 / 发布 |
-| `/api/items/<id>` | PATCH / DELETE | 修改（自动重审）/ 删除 |
-| `/api/items/<id>/claims` | POST | 申请认领 |
-| `/api/claims` | GET | 收到的 / 发出的申请 |
-| `/api/claims/<id>` | PATCH | 通过 / 拒绝 / 要求补充 |
-| `/api/claims/<id>/complete` | POST | 完成归还 |
-| `/api/notices` | GET | 通知 |
-| `/api/account/login` | POST | 登录 / 注册 |
-| `/api/precheck` | POST | 发布前 AI 预检 |
-| `/api/agent/review` | POST | 核验 Agent：5 个工具 + 证据链 |
-| `/api/agent/review/stream` | POST(SSE) | Agent 流式步骤与结论 |
-| `/api/ask` | POST | RAG 校园失物问答（带引用） |
-| `/api/vision/analyze` | POST | 图片识别（需配置视觉模型） |
-| `/api/format` | POST | AI 信息整理：摘要 + 精简描述 + 字段 |
-| `/api/announcements` | GET | 已发布公告（首页轮播） |
-| `/api/admin/announcements` | GET/POST | 公告管理：列表 / 新建 |
-| `/api/admin/announcements/<id>` | PATCH/DELETE | 发布、下线、编辑、删除 |
-| `/api/sync` | GET | 公开列表 + 我的发布 |
-| `/api/admin/*` | - | 审核、AI 配置、用户 |
+> 仓库中不包含任何真实密钥；`.env`、`admin.json`、`accounts.json`、`items.json` 等均不进入 Git。
 
 ---
 
-## 9. 测试
+## 8. 安全与隐私
 
-```bash
-# 接口冒烟
-python -m pytest tests/ -q        # 待补
-```
-
-当前已用手工与无头浏览器完成主链路测试（发布、审核、匹配、认领、账号、管理端）。
-
----
-
-## 10. 部署
-
-1. 服务器：Ubuntu 22.04，2 核 2G
-2. 安装 Python 3.10+、Caddy
-3. 拉取代码，创建 `.env`
-4. systemd 守护 `server.py`
-5. Caddy 反代并自动申请 HTTPS 证书
-
-（详细脚本见 `docs/DEPLOY.md`，待补）
+- 所有敏感配置只放在服务端 `.env` 或 `private/`，不进入前端打包、不进入 Git 历史；
+- 管理员使用独立密码登录，接口令牌鉴权；审核、配置、公告等接口需要管理员权限；
+- 用户手机号在公开页打码，认领确认后才交换；管理员接口返回的手机号按权限控制；
+- 账号密码使用加盐哈希，不保存明文；
+- 登录/短信有频率限制与人机验证；AI 接口有预算与限流；
+- 内容审核与 Agent 结果可解释、可人工复核，规则兜底；
+- 演示数据为测试数据，不含真实用户隐私。
 
 ---
 
-## 11. 团队
+## 9. 测试与验证
 
-- 北京城市学院 · B 组
-- 成员：（待填）
-- 指导教师：（待填）
+当前版本已经通过以下测试（开发记录与提交材料中保留）：
 
----
+- 接口与主链路：列表、发布、AI 预检、审核、认领、通知、账号登录、管理端审核；
+- 双站隔离：清华与北城数据、管理员、知识库独立；同一账号在两个站点分别验证；
+- 浏览器端：桌面与手机尺寸下的首页、失物列表、发布、智能问答、地图、首次导览；
+- 首次导览：第 8 步在「初入校园」页高亮智能问答，第 9 步下移到地图与 3D 地图卡片，第 10 步 AI 审核，完整 11 步；
+- 列表返回：滚动到指定位置后进入发布页再返回，滚动位置不闪回顶部；
+- 3D 地图：清华、北城地图入口与返回链接；北城旧版本地图入口兼容跳转。
 
-## 12. 路线图
-
-- [x] 发布、审核、匹配、认领、通知、账号、管理端
-- [x] 核验 Agent（工具调用 + 证据链）
-- [x] RAG 校园知识库
-- [x] 多模态图片理解
-- [x] 流式 AI 交互
-- [x] Vue 3 + Vite 前端
-- [x] 云端部署与监控
-- [x] MCP Server
-- [ ] 评测报告 / 真实用户试用 / 演示视频
+提交版技术文档中保留了离线评测、影子测试和线上回归的测试口径。
 
 ---
 
-## 13. 声明
+## 10. 在线演示与评审
 
-- 本项目为原创作品，未包装任何开源项目；
-- 演示数据为虚构数据，不含真实用户信息；
-- 第三方接口密钥仅保存在本机，不随仓库分发。
+- 在线演示：<https://shiguangli.work/>
+- 评审用户账号（两校通用）：`13900002222` / `shiguang2026`
+- 管理端：`/thu-admin`、`/bcu-admin`（评审密码见提交平台说明）
+- 说明：评审账号仅用于功能体验；在线数据为测试数据。
 
+> 若评审期间需要重置测试账号数据或临时调整 AI 开关，请联系团队负责人。
 
+---
+
+## 11. 团队信息
+
+- 学校：北京城市学院　信息学部
+- 组别：全国高校 AI Web 开发挑战赛 · B 组
+- 团队成员：
+  - 周冠晨：后端与 AI、部署
+  - 张鑫：前端与测试
+  - 陈惟：数据与文档
+- 作品性质：学生校园公益项目，非商业用途。
+
+---
+
+## 12. 提交材料说明
+
+- **代码仓库**：本仓库（公开）；保留完整 Git 提交历史，体现开发过程。
+- **环境配置**：`.env.example` + `requirements.txt` + 本 README；密钥不入库。
+- **演示视频**：MP4，1080p，7 分 54 秒；包含项目介绍、核心功能演示与 AI 技术亮点。
+- **技术文档**：PDF，23 页；包含项目概述、需求分析、系统架构、AI 技术方案、核心功能、测试部署、总结与创新点。
+- **在线演示**：<https://shiguangli.work/>；评审账号见上文。
+
+> 演示视频与技术文档为独立提交文件；如需与最新双校园前端对应的补充说明，请同时查看 [DUAL_CAMPUS.md](DUAL_CAMPUS.md)。
