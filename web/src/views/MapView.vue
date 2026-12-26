@@ -67,9 +67,9 @@ const studyNames = {
 }
 const map3dBase = '/web/assets/campus-3d-v1/index.html'
 function map3dUrl(name) {
-  if (name === '二校门') return '/web/assets/two-gate-pilot-v2/index.html'
+  if (name === '二校门') return '/web/assets/two-gate-pilot-v2/index.html?v=3'
   const study = studyNames[name]
-  return study ? `${map3dBase}?study=${encodeURIComponent(study)}` : `${map3dBase}?overview`
+  return study ? `${map3dBase}?overview&focus=${encodeURIComponent(study)}&v=2` : `${map3dBase}?overview&v=2`
 }
 function up(i) {
   const y = spots[i].y
@@ -84,7 +84,7 @@ function up(i) {
       <div class="t">清华大学全景地图</div>
     </div>
     <div class="scroll">
-      <a class="map3d-banner" :href="map3dBase + '?overview'" target="_blank" rel="noopener">
+      <a class="map3d-banner" :href="map3dBase + '?overview&v=2'" target="_blank" rel="noopener">
         <div class="map3d-copy"><b>清华园 · 3D 校园大地图</b><span>87 个建筑模型 · 点击地标可单独查看 · 支持旋转缩放</span></div>
         <span class="map3d-go">进入 3D 大地图 →</span>
       </a>
@@ -133,7 +133,7 @@ function up(i) {
       <div class="sh">{{ active.name }}</div>
       <div class="sa">{{ active.desc }}</div>
       <div class="sa" style="margin-top:8px">{{ photos[active.name] ? (photoNotes[active.name] || '📷 实景图来源：清华大学官网公开组图') : '📷 校园实景图（待补充，敬请期待）' }}</div>
-      <a class="map3d-open" :href="map3dUrl(active.name)" target="_blank" rel="noopener">{{ active.name === '二校门' ? '进入二校门 3D 专题页 →' : (studyNames[active.name] ? '在 3D 大地图中单独查看 ' + shortName(active.name) + ' →' : '打开 3D 校园大地图 →') }}</a>
+      <a class="map3d-open" :href="map3dUrl(active.name)" target="_blank" rel="noopener">{{ active.name === '二校门' ? '进入二校门 3D 专题页 →' : (studyNames[active.name] ? '在 3D 大地图中定位 ' + shortName(active.name) + ' →' : '打开 3D 校园大地图 →') }}</a>
 
     </div>
   </section>
