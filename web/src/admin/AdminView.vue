@@ -544,7 +544,7 @@ function statusClass(s) {
         </template>
       </nav>
       <div class="side-foot">
-        <span>清华校园拾光里 · 校园公益</span>
+        <span>THU 清华校园拾光里 · 校园公益</span>
         <span>仅管理员可见</span>
       </div>
     </aside>

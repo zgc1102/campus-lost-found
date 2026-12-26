@@ -1,0 +1,69 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾光里 · 选择学校</title>
+<style>
+:root{--bg:#07121f;--panel:#0f2136;--panel2:#1b4568;--gold:#d8b56a;--ink:#f7f3e8;--sub:#a9bed0;--line:rgba(216,181,106,.25)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at 50% -10%,#1b4568 0,#0f2136 36%,#07121f 100%);color:var(--ink)}
+body{min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:24px clamp(18px,4vw,54px)}
+.mark{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;letter-spacing:.04em}
+.brand b{display:block;font-size:20px;letter-spacing:.14em}.brand i{display:block;margin-top:2px;font-size:9px;letter-spacing:.28em;color:var(--sub);font-style:normal}
+main{flex:1;width:min(980px,100%);margin:0 auto;padding:clamp(30px,8vh,92px) 22px 50px}
+.kicker{color:var(--gold);font-size:12px;letter-spacing:.3em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.16;margin:14px 0 12px;letter-spacing:.02em}
+h1 em{color:var(--gold);font-style:normal}
+.lead{max-width:620px;color:var(--sub);line-height:1.9;font-size:14px;margin:0 0 34px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{position:relative;display:block;text-decoration:none;color:inherit;padding:26px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(27,69,104,.7),rgba(15,33,54,.92));box-shadow:0 22px 50px rgba(0,0,0,.25);overflow:hidden;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.card::after{content:"";position:absolute;right:-50px;bottom:-80px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(216,181,106,.18),transparent 68%)}
+.abbr{font-size:12px;letter-spacing:.28em;color:var(--gold);font-weight:700}
+.card h2{font-size:25px;margin:14px 0 6px}.card p{color:var(--sub);font-size:13px;line-height:1.75;margin:0 0 24px}
+.go{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#fff8e9}
+.go span{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#102033;font-size:18px}
+.admin{margin-top:18px;color:#7f96aa;font-size:11px;letter-spacing:.02em}
+.admin a{color:#9eb4c7;text-decoration:none;border-bottom:1px solid rgba(158,180,199,.35)}
+footer{padding:20px 22px 30px;text-align:center;color:#647b8e;font-size:11px;line-height:1.7}
+@media(max-width:640px){.cards{grid-template-columns:1fr}.card{padding:22px}main{padding-top:34px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">拾</div>
+  <div class="brand"><b>拾光里</b><i>SHIGUANGLI · CAMPUS LOST &amp; FOUND</i></div>
+</header>
+<main>
+  <div class="kicker">Campus Lost &amp; Found</div>
+  <h1>你要去<em>哪个学校？</em></h1>
+  <p class="lead">拾光里有两个独立校园站点：THU 清华校园和 BCU 北城校园。请选择你所在的学校，进入对应的失物招领与校园互助平台；两个学校的数据、后台和公告互相独立。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="abbr">THU</div>
+      <h2>清华大学 · 清华校园</h2>
+      <p>THU 清华校园拾光里。面向清华园的失物招领、爱心互助、校园地图和智能问答。</p>
+      <a class="go" href="/thu/">进入 THU 站点 <span>→</span></a>
+      <div class="admin">管理端：<a href="/thu-admin">/thu-admin</a></div>
+    </div>
+    <div class="card">
+      <div class="abbr">BCU</div>
+      <h2>北京城市学院 · 北城校园</h2>
+      <p>BCU 北城校园拾光里。功能与清华站一致，内容换为北城，并接入北城 3D 校园地图。</p>
+      <a class="go" href="/bcu/">进入 BCU 站点 <span>→</span></a>
+      <div class="admin">管理端：<a href="/bcu-admin">/bcu-admin</a></div>
+    </div>
+  </div>
+</main>
+<footer>拾光里 · 校园失物招领与爱心互助平台 · 两个校园独立运行<br>THU / BCU · 选择学校后进入对应站点</footer>
+<script>
+(function () {
+  // 兼容旧版清华站点的根路径链接（例如 /?tag=...），统一送到 THU 站点。
+  if (location.search || location.hash) {
+    location.replace('/thu/' + location.search + location.hash);
+  }
+})();
+</script>
+</body>
+</html>

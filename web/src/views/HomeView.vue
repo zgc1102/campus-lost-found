@@ -131,7 +131,7 @@ function openAnnouncements() {
       </button>
       <div class="sg-brand">
         <b>拾光里</b>
-        <i>校园失物招领</i>
+        <i>THU · 校园失物招领</i>
       </div>
       <div class="sg-top-actions">
         <button type="button" class="sg-icon-btn" title="通知" aria-label="通知" @click="$emit('nav', 'notices')">

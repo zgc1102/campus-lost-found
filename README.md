@@ -1,4 +1,11 @@
-# 拾光里 · 校园失物招领平台
+﻿# 拾光里 · 校园失物招领平台
+
+> 双校园站点：
+> - 根入口 / 学校选择：https://shiguangli.work/
+> - 清华 THU：https://shiguangli.work/thu/ （管理端 `/thu-admin`）
+> - 北城 BCU：https://shiguangli.work/bcu/ （管理端 `/bcu-admin`）
+> - 双站架构与隔离说明见 [DUAL_CAMPUS.md](DUAL_CAMPUS.md)
+
 
 面向高校场景的失物招领 Web 应用：大模型自动审核内容、自动匹配寻物与招领、用 AI 协助核对认领，
 让「丢了东西」和「捡到东西」在几分钟内对上。
@@ -240,3 +247,5 @@ python -m pytest tests/ -q        # 待补
 - 本项目为原创作品，未包装任何开源项目；
 - 演示数据为虚构数据，不含真实用户信息；
 - 第三方接口密钥仅保存在本机，不随仓库分发。
+
+
