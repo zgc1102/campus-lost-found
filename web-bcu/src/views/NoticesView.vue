@@ -175,11 +175,14 @@ async function load(silent = false) {
 function applyMineFocus() {
   const nid = sessionStorage.getItem('bcu:focusNotice')
   const cid = sessionStorage.getItem('bcu:focusClaim')
-  if (!nid && !cid) return
+  const fid = sessionStorage.getItem('bcu:focusReport')
+  if (!nid && !cid && !fid) return
   let target = nid ? items.value.find((n) => n.id === nid) : null
   if (!target && cid) target = items.value.find((n) => n.claimId === cid)
+  if (!target && fid) target = items.value.find((n) => (n.reportId || n.report?.id) === fid)
   sessionStorage.removeItem('bcu:focusNotice')
   sessionStorage.removeItem('bcu:focusClaim')
+  sessionStorage.removeItem('bcu:focusReport')
   if (target) openNotice(target)
 }
 function refreshWhenVisible() {
@@ -288,6 +291,14 @@ function typeLabel(t, itemType = '', donation = false) {
   moderation_muted: '⏸ 聊天暂停通知'
   })[t] || '通知'
 }
+function openScanRecords() {
+  const code = selected.value?.report?.tagCode || ''
+  if (!code) return
+  sessionStorage.setItem('bcu:tagNotifyCode', code)
+  sessionStorage.setItem('bcu:tagNotifyFocus', selected.value?.report?.id || selected.value?.reportId || '')
+  emit('nav', 'tagnotify')
+}
+
 function openNotice(n) {
   selected.value = n
   contact.value = ''
@@ -990,6 +1001,9 @@ function back() {
           <NoticeReportChat :report-id="selected.report?.id || selected.reportId || ''" :item-title="selected.itemTitle || selected.item?.title || ''" :closed="chatClosed" placeholder="回复捡到者，不需要暴露手机号" />
         </template>
       </NoticePickup>
+      <div v-if="branch === 'pickup' && selected.report?.tagCode" class="nd-actions">
+        <button type="button" class="btn ghost" @click="openScanRecords">查看这个拾光码的扫码记录</button>
+      </div>
 
       <NoticeClaim v-else-if="branch === 'claim'" :notice="selected" :image-busy="claimImageBusy" :image-error="claimImageError" @claim-action="claimAction" @reveal="askRevealPhone('claim')" @block="blockClaim" @compare="compareOpen = true" @ignore="ignoreNotice" @supplement="supplementClaim" @supplement-image="supplementClaimImage" @pickup-code="generatePickupCode" @restore="restoreClaim" @unblock="unblockClaim" @end-talk="endClaimTalk" @finish-talk="finishClaim" @request-image="requestClaimImage">
         <template #chat>

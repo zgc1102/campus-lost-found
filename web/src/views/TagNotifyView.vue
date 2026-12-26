@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { api } from '../api'
+import { api, clearApiCache } from '../api'
 import ImageHistory from '../components/ImageHistory.vue'
 
 const emit = defineEmits(['nav'])
@@ -9,6 +9,8 @@ const items = ref([])
 const tag = ref(null)
 const loading = ref(true)
 const error = ref('')
+const focusId = ref(sessionStorage.getItem('sg:tagNotifyFocus') || '')
+sessionStorage.removeItem('sg:tagNotifyFocus')
 
 const statusLabel = {
   pending: '待处理',
@@ -24,6 +26,16 @@ function fmt(ts) {
   return `${d.getMonth() + 1}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+function openNotice(row) {
+  if (!row) return
+  clearApiCache()
+  sessionStorage.removeItem('sg:focusNotice')
+  sessionStorage.removeItem('sg:focusReport')
+  if (row.noticeId) sessionStorage.setItem('sg:focusNotice', row.noticeId)
+  if (row.id) sessionStorage.setItem('sg:focusReport', row.id)
+  emit('nav', 'notices')
+}
+
 async function load() {
   if (!code) {
     error.value = '没有找到要查看的拾光码'
@@ -34,7 +46,21 @@ async function load() {
   error.value = ''
   try {
     const r = await api.tagNotifications(code)
-    items.value = Array.isArray(r?.items) ? r.items : []
+    clearApiCache()
+    let noticeItems = []
+    try {
+      const nr = await api.notices()
+      noticeItems = Array.isArray(nr?.items) ? nr.items : []
+    } catch (_) {}
+    const noticeMap = new Map()
+    for (const n of noticeItems) {
+      const rid = n.reportId || n.report?.id
+      if (rid && !noticeMap.has(rid)) noticeMap.set(rid, n)
+    }
+    items.value = (Array.isArray(r?.items) ? r.items : []).map((row) => {
+      const n = noticeMap.get(row.id)
+      return n ? { ...row, noticeId: n.id || '', noticeRead: !!n.read } : row
+    })
     tag.value = r?.tag || null
   } catch (e) {
     error.value = e.message || '读取扫码通知失败'
@@ -69,15 +95,17 @@ onMounted(load)
         <span>有人扫描这枚拾光码并留下物品信息后，会出现在这里。</span>
       </div>
       <div v-else class="tn-list">
-        <article v-for="(row, index) in items" :key="row.id" class="tn-card">
+        <article v-for="(row, index) in items" :key="row.id" class="tn-card" :class="{ focus: focusId && row.id === focusId }">
           <div class="tn-card-head">
             <span class="tn-index">{{ items.length - index }}</span>
             <time>{{ fmt(row.at) }}</time>
             <em>{{ statusLabel[row.status] || '已记录' }}</em>
+            <i v-if="row.noticeId" class="tn-read" :class="{ on: !row.noticeRead }">{{ row.noticeRead ? '通知已读' : '通知未读' }}</i>
           </div>
           <div class="tn-item">捡到：{{ row.itemName || '未填写物品名' }}</div>
           <div class="tn-message">{{ row.message || '对方没有留言' }}</div>
           <ImageHistory v-if="row.photos && row.photos.length" :images="row.photos" original />
+          <button v-if="row.id" type="button" class="tn-open" @click="openNotice(row)">查看对应通知 →</button>
         </article>
       </div>
     </div>
@@ -95,11 +123,16 @@ onMounted(load)
 .tn-head h1 { margin:0; color:#1f2329; font-size:25px; font-weight:800; }
 .tn-head p { margin:5px 0 0; color:#7b7f89; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:9px; line-height:1.6; }
 .tn-list { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.tn-card.focus { border-color:#b58bda; box-shadow:0 0 0 3px rgba(91,42,145,.10),0 6px 16px rgba(72,38,79,.04); }
 .tn-card { background:#fff; border:1px solid #f0e7f7; border-radius:15px; padding:12px; box-shadow:0 6px 16px rgba(72,38,79,.04); }
 .tn-card-head { display:flex; align-items:center; gap:7px; margin-bottom:8px; font-family:-apple-system,"Microsoft YaHei",sans-serif; }
 .tn-index { width:20px; height:20px; flex:0 0 20px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#f5effa; color:#5b2a91; font-size:8px; font-weight:700; }
 .tn-card-head time { color:#b3a0c4; font-size:8px; }
 .tn-card-head em { margin-left:auto; color:#7b7f89; font-size:8px; font-style:normal; background:#f7f2fd; border-radius:5px; padding:2px 6px; }
+.tn-read { margin-left:4px; color:#7b7f89; font-size:8px; font-style:normal; background:#f3f0f7; border-radius:5px; padding:2px 6px; white-space:nowrap; }
+.tn-read.on { color:#a15445; background:#fff4f0; }
+.tn-open { display:block; width:100%; margin-top:10px; padding:8px 10px; border:1px solid #e2d3f1; border-radius:9px; background:#fbf7ff; color:#5b2a91; font-family:inherit; font-size:10px; text-align:left; }
+.tn-open:active { background:#f3e9fb; }
 .tn-item { color:#1f2329; font-size:11px; font-weight:700; }
 .tn-message { margin-top:4px; color:#5e506c; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
 .tn-empty { margin-top:30px; padding:30px 10px; text-align:center; color:#7b7f89; font-family:-apple-system,"Microsoft YaHei",sans-serif; font-size:10px; line-height:1.7; }
