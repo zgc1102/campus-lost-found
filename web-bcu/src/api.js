@@ -145,9 +145,23 @@ async function call(path, options = {}) {
   return text ? JSON.parse(text) : null
 }
 
+function peekCachedGet(path) {
+  try {
+    const who = owner()
+    const local = readLocalFor(who, path)
+    if (local) return cloneData(local.data)
+    const hit = GET_CACHE.get(who + '|' + path)
+    if (hit) return cloneData(hit.data)
+  } catch (_) {}
+  return null
+}
+
 export const api = {
   items(includeClosed = false) {
     return cachedGet('/items' + (includeClosed ? '?include_closed=1' : ''), 15000)
+  },
+  itemsPeek(includeClosed = false) {
+    return peekCachedGet('/items' + (includeClosed ? '?include_closed=1' : ''))
   },
   announcements() {
     return cachedGet('/announcements', 30000).catch(() => [])

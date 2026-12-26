@@ -28,7 +28,7 @@ const spots = [
 <template>
   <section class="screen active" id="screen-map">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'guide')">‹</div>
+      <div class="back" @click="$emit('nav', '__back__')">‹</div>
       <div class="t">BCU 校园 3D 地图</div>
     </div>
     <div class="scroll">

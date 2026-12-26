@@ -11,6 +11,11 @@ const emit = defineEmits(['nav', 'publish'])
 
 const items = ref([])
 const loading = ref(true)
+const cachedItems = api.itemsPeek ? api.itemsPeek(false) : null
+if (Array.isArray(cachedItems)) {
+  items.value = cachedItems
+  loading.value = false
+}
 const loadError = ref('')
 const query = ref('')
 const selected = ref(null)
@@ -383,7 +388,7 @@ watch(() => props.type, () => { query.value = '' })
 watch(showClosed, () => load())
 
 async function load() {
-  loading.value = true
+  if (!items.value.length) loading.value = true
   loadError.value = ''
   try {
     const list = await api.items(showClosed.value)

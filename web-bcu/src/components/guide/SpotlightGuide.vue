@@ -4,7 +4,7 @@ import GuideCard from './GuideCard.vue'
 import AiCompareDemo from './AiCompareDemo.vue'
 import { guideSteps } from './guideSteps'
 
-const KEY = 'bcu:tour:v13'
+const KEY = 'bcu:tour:v14'
 const show = ref(false)
 const index = ref(0)
 const holeStyle = ref({ display: 'none' })
@@ -33,13 +33,13 @@ function close() {
 async function next() {
   if (index.value >= guideSteps.length - 1) return close()
   const current = guideSteps[index.value]
-  if (current && current.route) {
+  const nextStep = guideSteps[index.value + 1]
+  if (current && current.route && nextStep && !nextStep.route) {
     route('home')
     await sleep(320)
   }
   index.value++
   await nextTick()
-  const nextStep = guideSteps[index.value]
   if (nextStep && nextStep.route) {
     route(nextStep.route)
     await sleep(480)
@@ -95,6 +95,11 @@ async function place() {
     height: Math.max(18, r.height + pad * 2) + 'px'
   }
   bottomCard()
+}
+
+function dismiss() {
+  show.value = false
+  try { localStorage.setItem(KEY, '1') } catch (e) {}
 }
 
 function replay() {

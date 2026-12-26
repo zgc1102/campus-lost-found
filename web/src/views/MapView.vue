@@ -80,7 +80,7 @@ function up(i) {
 <template>
   <section class="screen active" id="screen-map">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'guide')">‹</div>
+      <div class="back" @click="$emit('nav', '__back__')">‹</div>
       <div class="t">清华大学全景地图</div>
     </div>
     <div class="scroll">

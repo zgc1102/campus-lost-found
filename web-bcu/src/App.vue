@@ -102,6 +102,11 @@ function goExistingRoute(key) {
 }
 
 function go(target, arg) {
+  if (target === '__back__') {
+    window.dispatchEvent(new Event('sg:guide-dismiss'))
+    goBack()
+    return
+  }
   saveCurrentScroll()
   if (target === 'publish') {
     publish(arg === 'help' ? 'help' : 'lost')
@@ -224,7 +229,8 @@ function syncFromUrl(event) {
 
 function goBack() {
   saveCurrentScroll()
-  if (history.length > 1) history.back()
+  const stack = readRouteStack()
+  if (stack.length > 1) history.back()
   else go('home')
 }
 

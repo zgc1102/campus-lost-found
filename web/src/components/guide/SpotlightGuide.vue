@@ -4,7 +4,7 @@ import GuideCard from './GuideCard.vue'
 import AiCompareDemo from './AiCompareDemo.vue'
 import { guideSteps } from './guideSteps'
 
-const KEY = 'sg:tour:v13'
+const KEY = 'sg:tour:v14'
 const show = ref(false)
 const index = ref(0)
 const holeStyle = ref({ display: 'none' })
@@ -33,13 +33,13 @@ function close() {
 async function next() {
   if (index.value >= guideSteps.length - 1) return close()
   const current = guideSteps[index.value]
-  if (current && current.route) {
+  const nextStep = guideSteps[index.value + 1]
+  if (current && current.route && nextStep && !nextStep.route) {
     route('home')
     await sleep(320)
   }
   index.value++
   await nextTick()
-  const nextStep = guideSteps[index.value]
   if (nextStep && nextStep.route) {
     route(nextStep.route)
     await sleep(480)
@@ -97,6 +97,11 @@ async function place() {
   bottomCard()
 }
 
+function dismiss() {
+  show.value = false
+  try { localStorage.setItem(KEY, '1') } catch (e) {}
+}
+
 function replay() {
   index.value = 0
   show.value = true
@@ -112,6 +117,7 @@ function onKey(e) {
 
 onMounted(() => {
   window.addEventListener('sg:tour', replay)
+  window.addEventListener('sg:guide-dismiss', dismiss)
   window.addEventListener('resize', place)
   document.addEventListener('keydown', onKey)
   if (isFirstVisit()) {
@@ -122,6 +128,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   window.removeEventListener('sg:tour', replay)
+  window.removeEventListener('sg:guide-dismiss', dismiss)
   window.removeEventListener('resize', place)
   document.removeEventListener('keydown', onKey)
 })

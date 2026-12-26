@@ -53,7 +53,7 @@ onMounted(() => {
 <template>
   <section class="screen active" id="screen-ask">
     <div class="topbar">
-      <div class="back" @click="$emit('nav', 'home')">‹</div>
+      <div class="back" @click="$emit('nav', '__back__')">‹</div>
       <div class="t">校园问答</div>
     </div>
     <div class="scroll">
