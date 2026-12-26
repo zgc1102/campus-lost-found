@@ -100,21 +100,21 @@ function backToDetective() {
 </template>
 
 <style scoped>
-.review-panel { display:flex; gap:12px; align-items:center; background:#f8fcff; border:1px solid #dfeaf5; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
-.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #d8e6f5; border-top-color:#173B5A; display:flex; align-items:center; justify-content:center; color:#173B5A; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
-.review-ring.done { animation:none; background:#EAF7EE; border-color:#BFE3CB; color:#2F7D46; font-size:19px; }
-.review-ring.bad { background:#FDECEA; border-color:#F2C1BA; color:#C0392B; }
+.review-panel { display:flex; gap:12px; align-items:center; background:#f8fbff; border:1px solid #eaf3fb; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
+.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #d8e6f5; border-top-color:#2f80ed; display:flex; align-items:center; justify-content:center; color:#2f80ed; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
+.review-ring.done { animation:none; background:#eaf7ee; border-color:#bfe3cb; color:#2f7d46; font-size:19px; }
+.review-ring.bad { background:#fdecea; border-color:#f2c1ba; color:#c0392b; }
 @keyframes reviewSpin { to { transform:rotate(360deg); } }
 .review-main { min-width:0; }
 .review-main > b { display:block; font-size:12px; color:#2b4e72; }
 .review-steps { display:flex; gap:10px; margin-top:5px; flex-wrap:wrap; }
 .review-steps span { font-size:9px; color:#a4b4c5; position:relative; padding-left:8px; }
 .review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#ccdae8; position:absolute; left:0; top:5px; }
-.review-steps span.on { color:#173B5A; }
-.review-steps span.on::before { background:#173B5A; }
-.review-ai { margin-top:4px; font-size:9px; color:#7f91a3; }
+.review-steps span.on { color:#2f80ed; }
+.review-steps span.on::before { background:#2f80ed; }
+.review-ai { margin-top:4px; font-size:9px; color:#646a73; }
 </style>
 
 <style scoped>
-.type-suggest { margin:8px 0; padding:8px 9px; border-radius:8px; background:#FFF8E8; border:1px solid #F0D6A8; color:#8A5A16; font-size:10px; line-height:1.6; }
+.type-suggest { margin:8px 0; padding:8px 9px; border-radius:8px; background:#fff8e8; border:1px solid #f0d6a8; color:#8a5a16; font-size:10px; line-height:1.6; }
 </style>

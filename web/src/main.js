@@ -4,6 +4,7 @@ import { api } from './api'
 import './styles/base.css'
 import './styles/aurora.css'
 import './styles/unified.css'
+import './styles/lavender.css'
 
 async function boot() {
   try {

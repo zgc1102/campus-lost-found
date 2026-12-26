@@ -140,7 +140,7 @@ async function sendChat() {
         <div v-if="sent" class="scan-done">
           <b>已通知失主</b>
           <span>失主会在「通知」里看到你的留言。谢谢你把东西还回去。</span>
-          <div v-if="photo" style="margin-top:7px"><img :src="photo" alt="你上传的物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #EADFF5;cursor:zoom-in" @dblclick="openPhoto"></div>
+          <div v-if="photo" style="margin-top:7px"><img :src="photo" alt="你上传的物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #ece7fb;cursor:zoom-in" @dblclick="openPhoto"></div>
         </div>
         <div v-if="sent && reportId" class="scan-chat">
           <div class="sc-title">和失主匿名沟通</div>
@@ -164,7 +164,7 @@ async function sendChat() {
           <label>辛苦上传一张物品照片（可选）</label>
           <input type="file" accept="image/*" @change="onPhoto">
           <div class="tip-small">建议选择 2MB 以内的 JPG / PNG，系统会自动压缩。</div>
-          <div v-if="photo" style="margin-top:6px"><img :src="photo" alt="物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #EADFF5;cursor:zoom-in" @dblclick="openPhoto"></div>
+          <div v-if="photo" style="margin-top:6px"><img :src="photo" alt="物品照片" title="双击查看大图" style="max-width:100%;max-height:180px;border-radius:9px;border:1px solid #ece7fb;cursor:zoom-in" @dblclick="openPhoto"></div>
           <div v-if="photoMsg" class="tip-small">{{ photoMsg }}</div>
           <div v-if="error" class="warn-box">{{ error }}</div>
           <button type="button" class="primary scan-submit" :disabled="sending" @click="send">{{ sending ? '发送中…' : '通知失主' }}</button>
@@ -177,65 +177,65 @@ async function sendChat() {
 </template>
 
 <style scoped>
-.tag-scan-screen { min-height: 100vh; background: #F7F4FB; }
+.tag-scan-screen { min-height: 100vh; background: #f7f8fa; }
 .tag-scan-body { padding: 16px 14px 40px; }
-.scan-card { background: #fff; border: 1px solid #EDE4F7; border-radius: 18px; padding: 20px 16px; text-align: center; }
-.scan-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(145deg, #6D3BA6, #3B1D63); display: flex; align-items: center; justify-content: center; font-size: 25px; }
-.scan-kicker { font-size: 10px; letter-spacing: .12em; color: #8E7FA3; }
-.scan-card h2 { margin: 7px 0 8px; font-size: 19px; color: #2B1D3D; }
-.scan-card p { margin: 5px 0; font-size: 12px; line-height: 1.7; color: #6E607F; }
-.scan-card .scan-phone { color: #3B1D63; font-weight: 600; }
-.scan-card .scan-hint { margin-top: 12px; color: #9A8DAB; font-size: 10.5px; }
-.scan-form { background: #fff; border: 1px solid #EDE4F7; border-radius: 16px; padding: 14px; margin-top: 12px; }
-.scan-form label { display: block; font-size: 11px; color: #5B2A91; margin: 10px 0 5px; }
+.scan-card { background: #fff; border: 1px solid #ede4f7; border-radius: 18px; padding: 20px 16px; text-align: center; }
+.scan-icon { width: 54px; height: 54px; margin: 0 auto 10px; border-radius: 16px; background: linear-gradient(145deg, #6d3ba6, #5f4fb5); display: flex; align-items: center; justify-content: center; font-size: 25px; }
+.scan-kicker { font-size: 10px; letter-spacing: .12em; color: #7b7f89; }
+.scan-card h2 { margin: 7px 0 8px; font-size: 19px; color: #2b1d3d; }
+.scan-card p { margin: 5px 0; font-size: 12px; line-height: 1.7; color: #646a73; }
+.scan-card .scan-phone { color: #5f4fb5; font-weight: 600; }
+.scan-card .scan-hint { margin-top: 12px; color: #9a8dab; font-size: 10.5px; }
+.scan-form { background: #fff; border: 1px solid #ede4f7; border-radius: 16px; padding: 14px; margin-top: 12px; }
+.scan-form label { display: block; font-size: 11px; color: #7c6bd6; margin: 10px 0 5px; }
 .scan-form label:first-child { margin-top: 0; }
-.scan-form input, .scan-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #EADFF5; border-radius: 10px; background: #FAF7FE; padding: 10px; font-family: inherit; font-size: 12px; color: #2B1D3D; outline: none; }
+.scan-form input, .scan-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #ece7fb; border-radius: 10px; background: #f8f8fc; padding: 10px; font-family: inherit; font-size: 12px; color: #2b1d3d; outline: none; }
 .scan-form textarea { min-height: 86px; resize: vertical; }
 .scan-submit { width: 100%; margin-top: 12px; }
-.scan-done { background: #EAF7EE; border: 1px solid #CFE8D6; border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
-.scan-done b { display: block; color: #2F7D46; font-size: 15px; margin-bottom: 6px; }
-.scan-done span { display: block; color: #4F6B57; font-size: 11px; line-height: 1.7; }
+.scan-done { background: #eaf7ee; border: 1px solid #cfe8d6; border-radius: 14px; padding: 16px; margin-top: 12px; text-align: center; }
+.scan-done b { display: block; color: #2f7d46; font-size: 15px; margin-bottom: 6px; }
+.scan-done span { display: block; color: #4f6b57; font-size: 11px; line-height: 1.7; }
 </style>
 
 <style scoped>
-.scan-policy { margin-top:12px; display:inline-block; font-size:9.5px; color:#5B2A91; background:#F1E8FB; border:1px solid #E4D4F7; border-radius:99px; padding:5px 9px; }
+.scan-policy { margin-top:12px; display:inline-block; font-size:9.5px; color:#7c6bd6; background:#f1eefc; border:1px solid #e4d4f7; border-radius:99px; padding:5px 9px; }
 </style>
 
 
 <style scoped>
-.scan-deactivated { background:#fff; border:1px solid #EDE4F7; border-radius:18px; padding:26px 18px; text-align:center; }
-.scan-deactivated .scan-icon.off { background:#EEE8F5; filter:grayscale(1); }
-.scan-deactivated h2 { margin:12px 0 8px; font-size:19px; color:#2B1D3D; }
-.scan-deactivated p { margin:6px 0; font-size:11.5px; line-height:1.8; color:#6E607F; }
+.scan-deactivated { background:#fff; border:1px solid #ede4f7; border-radius:18px; padding:26px 18px; text-align:center; }
+.scan-deactivated .scan-icon.off { background:#eee8f5; filter:grayscale(1); }
+.scan-deactivated h2 { margin:12px 0 8px; font-size:19px; color:#2b1d3d; }
+.scan-deactivated p { margin:6px 0; font-size:11.5px; line-height:1.8; color:#646a73; }
 .scan-deactivated .primary { margin-top:16px; width:100%; }
 </style>
 
 
 <style scoped>
-.scan-trust { margin-top:10px; padding:9px 10px; border:1px dashed #D8C8EE; border-radius:10px; text-align:left; background:#FBF8FF; }
-.scan-trust b { display:block; font-size:10px; color:#3B1D63; margin-bottom:3px; }
-.scan-trust span { display:block; font-size:9px; line-height:1.6; color:#8E7FA3; }
+.scan-trust { margin-top:10px; padding:9px 10px; border:1px dashed #d8c8ee; border-radius:10px; text-align:left; background:#fcfbff; }
+.scan-trust b { display:block; font-size:10px; color:#5f4fb5; margin-bottom:3px; }
+.scan-trust span { display:block; font-size:9px; line-height:1.6; color:#7b7f89; }
 </style>
 
 
 <style scoped>
-.scan-verified { margin-top:7px; display:inline-block; font-size:9px; color:#2F7D46; background:#EAF7EE; border:1px solid #CFE8D6; border-radius:99px; padding:4px 8px; }
+.scan-verified { margin-top:7px; display:inline-block; font-size:9px; color:#2f7d46; background:#eaf7ee; border:1px solid #cfe8d6; border-radius:99px; padding:4px 8px; }
 </style>
 
 
 <style scoped>
-.scan-chat { background:#fff; border:1px solid #EADFF5; border-radius:14px; padding:12px; margin-top:10px; }
-.sc-title { font-size:11px; font-weight:600; color:#3B1D63; margin-bottom:8px; }
+.scan-chat { background:#fff; border:1px solid #ece7fb; border-radius:14px; padding:12px; margin-top:10px; }
+.sc-title { font-size:11px; font-weight:600; color:#5f4fb5; margin-bottom:8px; }
 .sc-messages { height: min(42vh, 320px); min-height: 160px; overflow-y: auto; overscroll-behavior: contain; margin: 0 -2px; padding: 0 2px; scrollbar-width: thin; scrollbar-color: #d9c6ec transparent; }
 .sc-messages::-webkit-scrollbar { width: 5px; }
 .sc-messages::-webkit-scrollbar-thumb { background: #d9c6ec; border-radius: 99px; }
 .sc-msg { display:flex; margin:5px 0; }
 .sc-msg span { max-width:82%; font-size:11px; line-height:1.6; padding:7px 9px; border-radius:10px; }
-.sc-msg.other span { background:#F4EEFB; color:#4E445D; }
+.sc-msg.other span { background:#f4f1fb; color:#646a73; }
 .sc-msg.mine { justify-content:flex-end; }
-.sc-msg.mine span { background:#5B2A91; color:#fff; }
+.sc-msg.mine span { background:#7c6bd6; color:#fff; }
 .sc-input { display:flex; gap:6px; margin-top:8px; }
-.sc-input input { flex:1; min-width:0; background:#FAF7FE; border:1px solid #EADFF5; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
-.sc-input button { border:0; background:#5B2A91; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
+.sc-input input { flex:1; min-width:0; background:#f8f8fc; border:1px solid #ece7fb; border-radius:9px; padding:8px; font-family:inherit; font-size:10.5px; }
+.sc-input button { border:0; background:#7c6bd6; color:#fff; border-radius:9px; padding:0 10px; font-family:inherit; font-size:10px; }
 </style>
 

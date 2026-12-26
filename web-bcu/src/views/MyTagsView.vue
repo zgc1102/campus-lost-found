@@ -109,33 +109,33 @@ function short(ts) {
 </template>
 
 <style scoped>
-.mt-screen { background: #f4f8fb; }
+.mt-screen { background: #f7f8fa; }
 .mt-body { padding-top: 10px !important; padding-bottom: 96px !important; }
-.mt-title h1 { margin: 0; color: #1d2f42; font-size: 25px; font-weight: 800; }
-.mt-title p { margin: 5px 0 0; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
+.mt-title h1 { margin: 0; color: #1f2329; font-size: 25px; font-weight: 800; }
+.mt-title p { margin: 5px 0 0; color: #646a73; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; line-height: 1.6; }
 .mt-error { margin-top: 10px; padding: 8px 10px; color: #a15445; background: #fff4f0; border: 1px solid #f0c9bc; border-radius: 8px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 9px; }
 .mt-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.mt-card { display: flex; gap: 11px; padding: 11px; border: 1px solid #eaf0f5; border-radius: 15px; background: #fff; box-shadow: 0 6px 16px rgba(31,58,86,.04); }
+.mt-card { display: flex; gap: 11px; padding: 11px; border: 1px solid #f7f8fa; border-radius: 15px; background: #fff; box-shadow: 0 6px 16px rgba(27,61,90,.04); }
 .mt-qr { width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border-radius: 13px; background: #f1f6fb; cursor: pointer; }
 .mt-qr img { width: 100%; height: 100%; display: block; object-fit: contain; background: #fff; }
 .mt-info { flex: 1; min-width: 0; }
 .mt-card-head { display: flex; align-items: center; gap: 6px; }
-.mt-card-head b { flex: 1; min-width: 0; color: #1d2f42; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-card-head b { flex: 1; min-width: 0; color: #1f2329; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-card-head span { flex: 0 0 auto; border-radius: 5px; padding: 2px 6px; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 7px; }
 .mt-card-head .mt-valid { color: #3b8a6b; background: #edf6f2; }
 .mt-card-head .mt-new { color: #a15f1d; background: #fff0d8; }
-.mt-code { margin-top: 4px; color: #2a5682; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; letter-spacing: .08em; }
-.mt-meta { margin-top: 4px; color: #a0b2c4; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
+.mt-code { margin-top: 4px; color: #4d93f0; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; letter-spacing: .08em; }
+.mt-meta { margin-top: 4px; color: #9aa0a8; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 8px; line-height: 1.5; }
 .mt-actions { display: flex; gap: 6px; margin-top: 8px; }
 .mt-actions button { height: 28px; padding: 0 9px; border-radius: 7px; font-family: inherit; font-size: 8px; font-weight: 700; cursor: pointer; }
-.mt-actions .ghost { border: 1px solid #dfe7ef; background: #fff; color: #1f476f; }
+.mt-actions .ghost { border: 1px solid #e5e6eb; background: #fff; color: #1f6fd8; }
 .mt-actions .danger { border: 1px solid transparent; background: transparent; color: #b26a5f; }
 .mt-actions button:disabled { opacity: .5; }
-.mt-empty { padding: 40px 10px; text-align: center; color: #8a99a9; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
-.mt-empty b { display: block; color: #1d2f42; font-size: 12px; }
+.mt-empty { padding: 40px 10px; text-align: center; color: #646a73; font-family: -apple-system, "Microsoft YaHei", sans-serif; font-size: 10px; }
+.mt-empty b { display: block; color: #1f2329; font-size: 12px; }
 .mt-empty span { display: block; margin-top: 5px; line-height: 1.7; }
-.mt-empty button { margin-top: 10px; height: 31px; padding: 0 16px; border: 0; border-radius: 8px; background: #2a5682; color: #fff; font-family: inherit; font-size: 9px; cursor: pointer; }
-.mt-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #e9f0f8; color: #2a5682; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.mt-empty button { margin-top: 10px; height: 31px; padding: 0 16px; border: 0; border-radius: 8px; background: #4d93f0; color: #fff; font-family: inherit; font-size: 9px; cursor: pointer; }
+.mt-empty-icon { width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px; background: #e9f0f8; color: #4d93f0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
 @media (max-width: 720px) {
   .mt-title h1 { font-size: 23px; }
   .mt-qr { width: 80px; height: 80px; flex-basis: 80px; }

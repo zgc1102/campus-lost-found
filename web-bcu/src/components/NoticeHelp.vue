@@ -117,7 +117,7 @@ function submitPhone() {
     </div>
     <div v-if="notice.helpPhonesHidden" class="nd-exchange-tip">双方已同意不公开手机号，可通过匿名沟通完成捐赠。</div>
     <div v-else-if="(notice.claimStatus === 'accepted' || notice.claimStatus === 'completed') && notice.claimContact && (notice.ownerContact || notice.item?.contact?.phone)" class="nd-exchange-ok">双方已公布手机号，可以直接联系。</div>
-    <div v-else-if="notice.claimStatus === 'accepted' || notice.claimStatus === 'completed'" class="nd-exchange-tip" style="color:#A23B2A">帮忙人还没有预留手机号，双方手机号尚未交换。</div>
+    <div v-else-if="notice.claimStatus === 'accepted' || notice.claimStatus === 'completed'" class="nd-exchange-tip" style="color:#a23b2a">帮忙人还没有预留手机号，双方手机号尚未交换。</div>
     <div v-if="phoneMsg" class="nd-phone-msg">{{ phoneMsg }}</div>
     <div v-if="!notice.helpIsDonation" class="nd-ask-prompt"><b>沟通提示</b><span>如果需要进一步约定，建议在合适时通过电话或微信联系；本分类暂不开放匿名沟通。</span></div>
     <slot name="chat" />
@@ -142,15 +142,15 @@ function submitPhone() {
 <style src="../styles/notice-branch.css"></style>
 <style scoped>
 .nd-phone-fill textarea { width:100%; box-sizing:border-box; min-height:58px; background:#fff; border:1px solid #d6e4f2; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
-.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#173B5A; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
+.nd-phone-fill > button { margin-top:6px; width:100%; border:0; background:#2f80ed; color:#fff; border-radius:8px; padding:8px; font-family:inherit; font-size:9.5px; }
 </style>
 <style scoped>
-.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f4f9fd; border:1px solid #dfeaf5; display:flex; flex-direction:column; gap:3px; }
-.nd-ask-prompt b { font-size:9px; color:#173B5A; }
-.nd-ask-prompt span { font-size:9px; line-height:1.6; color:#44505d; }
+.nd-ask-prompt { margin-top:8px; padding:8px 9px; border-radius:8px; background:#f7f8fa; border:1px solid #eaf3fb; display:flex; flex-direction:column; gap:3px; }
+.nd-ask-prompt b { font-size:9px; color:#2f80ed; }
+.nd-ask-prompt span { font-size:9px; line-height:1.6; color:#646a73; }
 </style>
 <style scoped>
 .nd-privacy-actions { display:flex; gap:6px; margin-top:6px; }
-.nd-privacy-actions button { border:0; background:#173B5A; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
-.nd-privacy-actions button.ghost { background:#e8f2fb; color:#173B5A; }
+.nd-privacy-actions button { border:0; background:#2f80ed; color:#fff; border-radius:7px; padding:6px 9px; font-family:inherit; font-size:9px; }
+.nd-privacy-actions button.ghost { background:#eaf3fb; color:#2f80ed; }
 </style>

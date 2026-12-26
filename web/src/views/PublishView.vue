@@ -509,7 +509,7 @@ function askDetective() {
   display: block;
   font-size: 11px;
   font-weight: 600;
-  color: #4E445D;
+  color: #646a73;
   margin-bottom: 6px;
 }
 .form-card .form-item input,
@@ -517,13 +517,13 @@ function askDetective() {
 .form-card .form-item select {
   width: 100%;
   box-sizing: border-box;
-  background: #F8F4FD;
-  border: 1px solid #EDE3F8;
+  background: #f7f8fa;
+  border: 1px solid #ede9fb;
   border-radius: 11px;
   padding: 10px 11px;
   font-family: inherit;
   font-size: 12px;
-  color: #241C2E;
+  color: #1f2329;
   outline: none;
 }
 .form-card .form-item textarea {
@@ -534,12 +534,12 @@ function askDetective() {
 .form-card .form-item input:focus,
 .form-card .form-item textarea:focus {
   background: #fff;
-  border-color: #7A3CB0;
+  border-color: #9484e2;
 }
 .pub-note {
   font-size: 9px;
   line-height: 1.6;
-  color: #A99BB9;
+  color: #8a8f99;
   text-align: center;
   padding: 4px 8px 20px;
 }
@@ -548,10 +548,10 @@ function askDetective() {
 <style>
 .type-tab { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
 .type-tab button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 9px 4px; font-family: inherit; font-size: 11px; color: var(--sub); }
-.type-tab button.active { background: linear-gradient(135deg, #5B2A91, #7A3CB0); color: #fff; font-weight: 600; }
+.type-tab button.active { background: linear-gradient(135deg, #7c6bd6, #9484e2); color: #fff; font-weight: 600; }
 .help-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
 .help-picker button { border: 1px solid var(--line); border-radius: 11px; background: #fff; padding: 9px; font-family: inherit; font-size: 10.5px; color: var(--sub); }
-.help-picker button.on { background: #F4EEFB; border-color: #5B2A91; color: #5B2A91; font-weight: 600; }
+.help-picker button.on { background: #f4f1fb; border-color: #7c6bd6; color: #7c6bd6; font-weight: 600; }
 </style>
 
 <style>
@@ -561,12 +561,12 @@ function askDetective() {
 
 
 <style scoped>
-.ai-pub-preview { background:#FBF8FF; border:1px solid #E4D4F7; border-radius:13px; padding:11px 12px; margin:0 0 10px; }
-.app-head { display:flex; justify-content:space-between; font-size:10px; color:#5B2A91; font-weight:600; margin-bottom:7px; }
-.app-head span { color:#A99BB9; font-weight:400; }
-.ai-pub-preview b { display:block; font-size:13px; color:#3B1D63; }
-.ai-pub-preview p { margin:4px 0; font-size:10.5px; line-height:1.7; color:#6E607F; }
-.app-meta { font-size:9px; color:#A99BB9; margin-top:3px; }
+.ai-pub-preview { background:#fcfbff; border:1px solid #e4d4f7; border-radius:13px; padding:11px 12px; margin:0 0 10px; }
+.app-head { display:flex; justify-content:space-between; font-size:10px; color:#7c6bd6; font-weight:600; margin-bottom:7px; }
+.app-head span { color:#8a8f99; font-weight:400; }
+.ai-pub-preview b { display:block; font-size:13px; color:#5f4fb5; }
+.ai-pub-preview p { margin:4px 0; font-size:10.5px; line-height:1.7; color:#646a73; }
+.app-meta { font-size:9px; color:#8a8f99; margin-top:3px; }
 </style>
 
 
@@ -574,22 +574,22 @@ function askDetective() {
 
 <style scoped>
 .photo-picked { position:relative; }
-.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#FBF8FF; border-radius:14px; display:block; }
-.vision-pill { display:flex; align-items:center; gap:6px; margin-top:7px; padding:7px 9px; border-radius:9px; font-size:10px; line-height:1.5; background:#F4EEFB; color:#5B2A91; }
+.photo-picked img { width:100%; height:210px; object-fit:contain; object-position:center; background:#fcfbff; border-radius:14px; display:block; }
+.vision-pill { display:flex; align-items:center; gap:6px; margin-top:7px; padding:7px 9px; border-radius:9px; font-size:10px; line-height:1.5; background:#f4f1fb; color:#7c6bd6; }
 .vision-pill i { width:15px; height:15px; flex:0 0 15px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:10px; }
-.vision-pill.busy i { border:2px solid #D8C8EE; border-top-color:#5B2A91; animation:spin 1s linear infinite; }
-.vision-pill.ok { background:#EAF7EE; color:#2F7D46; }
-.vision-pill.ok i { background:#2F7D46; color:#fff; }
-.vision-pill.bad { background:#FDF2F2; color:#A94A4A; }
-.vision-pill.bad i { background:#F3CFCF; color:#A94A4A; }
+.vision-pill.busy i { border:2px solid #d8c8ee; border-top-color:#7c6bd6; animation:spin 1s linear infinite; }
+.vision-pill.ok { background:#eaf7ee; color:#2f7d46; }
+.vision-pill.ok i { background:#2f7d46; color:#fff; }
+.vision-pill.bad { background:#fdf2f2; color:#a94a4a; }
+.vision-pill.bad i { background:#f3cfcf; color:#a94a4a; }
 .vision-spin { display:block !important; }
-.photo-change { width:100%; margin-top:6px; border:1px dashed #D8C8EE; background:#FBF8FF; color:#5B2A91; border-radius:9px; padding:7px; font-family:inherit; font-size:10px; }
+.photo-change { width:100%; margin-top:6px; border:1px dashed #d8c8ee; background:#fcfbff; color:#7c6bd6; border-radius:9px; padding:7px; font-family:inherit; font-size:10px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 </style>
 
 
 <style scoped>
-.photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(18,8,30,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
+.photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(15,10,28,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
 .photo-viewer img { max-width:100%; max-height:86vh; border-radius:10px; object-fit:contain; }
 .photo-viewer button { position:fixed; top:18px; right:18px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:17px; }
 </style>
@@ -597,13 +597,13 @@ function askDetective() {
 
 
 <style scoped>
-.vision-apply { width:100%; margin-top:6px; border:1px solid #D8C8EE; background:#F1E8FB; color:#5B2A91; border-radius:9px; padding:7px; font-family:inherit; font-size:10.5px; }
+.vision-apply { width:100%; margin-top:6px; border:1px solid #d8c8ee; background:#f1eefc; color:#7c6bd6; border-radius:9px; padding:7px; font-family:inherit; font-size:10.5px; }
 </style>
 
 
 <style scoped>
-.draft-note { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#F1E8FB; color:#5B2A91; border-radius:9px; padding:8px 10px; margin:0 0 10px; font-size:10.5px; }
-.draft-note button { border:0; background:transparent; color:#5B2A91; text-decoration:underline; font-family:inherit; font-size:10.5px; white-space:nowrap; }
+.draft-note { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f1eefc; color:#7c6bd6; border-radius:9px; padding:8px 10px; margin:0 0 10px; font-size:10.5px; }
+.draft-note button { border:0; background:transparent; color:#7c6bd6; text-decoration:underline; font-family:inherit; font-size:10.5px; white-space:nowrap; }
 </style>
 
 
@@ -611,12 +611,12 @@ function askDetective() {
 
 
 <style scoped>
-.tc-overlay { position:fixed; inset:0; z-index:9999; background:rgba(28,18,42,.62); display:flex; align-items:center; justify-content:center; padding:18px; }
-.type-confirm { width:min(420px,100%); max-height:86vh; overflow:auto; padding:16px; border:1px solid #E7C98F; border-radius:14px; background:#FFF9EC; box-shadow:0 18px 50px rgba(20,10,35,.28); }
-.tc-kicker { font-size:9px; letter-spacing:.12em; color:#A56A16; }
-.type-confirm h3 { margin:5px 0 6px; font-size:14px; color:#5B3A10; }
-.type-confirm p { margin:0; font-size:10px; line-height:1.7; color:#7C6648; }
+.tc-overlay { position:fixed; inset:0; z-index:9999; background:rgba(25,20,40,.62); display:flex; align-items:center; justify-content:center; padding:18px; }
+.type-confirm { width:min(420px,100%); max-height:86vh; overflow:auto; padding:16px; border:1px solid #e7c98f; border-radius:14px; background:#fff9ec; box-shadow:0 18px 50px rgba(18,12,33,.28); }
+.tc-kicker { font-size:9px; letter-spacing:.12em; color:#a56a16; }
+.type-confirm h3 { margin:5px 0 6px; font-size:14px; color:#5b3a10; }
+.type-confirm p { margin:0; font-size:10px; line-height:1.7; color:#7c6648; }
 .tc-actions { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
 .tc-actions .btn { width:100%; }
-.tc-note { margin-top:7px; font-size:8.5px; color:#9B8768; }
+.tc-note { margin-top:7px; font-size:8.5px; color:#9b8768; }
 </style>

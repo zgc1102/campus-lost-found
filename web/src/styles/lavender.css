@@ -1,0 +1,55 @@
+/* THU · 清爽薰衣草主题（2026 配色方向） */
+:root{
+  --bg:#F7F8FA;
+  --surface:#FFFFFF;
+  --surface-2:#F1EEFC;
+  --surface-3:#E6E0F8;
+  --ink:#1F2329;
+  --sub:#646A73;
+  --line:#E5E6EB;
+  --line-2:#D9D2F2;
+  --primary:#7C6BD6;
+  --primary-2:#9484E2;
+  --accent:#7C6BD6;
+  --accent-2:#5F4FB5;
+  --gold:#C8A96A;
+  --ink-soft:#3D4450;
+  --purple:#7C6BD6;
+  --purple-l:#9484E2;
+  --purple-ll:#F1EEFC;
+}
+body{background:#F7F8FA !important;color:var(--ink);}
+.phone{background:var(--bg);box-shadow:0 0 0 1px #E5E6EB,0 26px 70px rgba(35,43,55,.10);}
+.topbar{background:#5F4FB5 !important;}
+.sg-home{background:#F7F8FA !important;}
+.sg-topbar{
+  background:linear-gradient(120deg,#4F3FA8 0%,#5F4FB5 55%,#7C6BD6 100%) !important;
+  box-shadow:0 8px 20px rgba(80,66,150,.14) !important;
+}
+.sg-hero{
+  color:#1F2329 !important;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(124,107,214,.14), transparent 70%),
+    linear-gradient(135deg,#FCFBFF 0%,#F5F2FE 58%,#ECE7FB 100%) !important;
+  box-shadow:0 14px 32px rgba(92,80,150,.12) !important;
+}
+.sg-hero::after{border-color:rgba(124,107,214,.16) !important;}
+.sg-eyebrow{color:#6F5DCC !important;}
+.sg-hero h1{color:#1F2329 !important;}
+.sg-hero-sub{color:#646A73 !important;}
+.sg-hero-meta,.sg-trust{color:#646A73 !important;}
+.sg-hero-meta b{color:#1F2329 !important;}
+.sg-hero-meta button,.sg-hero-all{color:#6F5DCC !important;}
+.sg-trust{border-top-color:#E5E6EB !important;}
+.sg-trust span::before{background:#7C6BD6 !important;}
+.sg-main-btn{border-color:rgba(124,107,214,.25) !important;}
+.sg-main-lost{background:#7C6BD6 !important;color:#FFFFFF !important;border-color:#7C6BD6 !important;}
+.sg-main-found{background:rgba(124,107,214,.07) !important;color:#1F2329 !important;}
+.sg-btn-icon{background:#EFEAFC !important;color:#5F4FB5 !important;}
+.sg-main-found .sg-btn-icon{background:#EAE4FA !important;color:#5F4FB5 !important;}
+
+.admin-shell{background:#F7F8FA !important;}
+.admin-shell.guest{background:
+  radial-gradient(760px 480px at 20% 8%, rgba(124,107,214,.10), transparent 65%),
+  radial-gradient(760px 480px at 80% 8%, rgba(31,35,41,.04), transparent 60%),
+  #F7F8FA !important;}

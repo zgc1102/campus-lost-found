@@ -11,19 +11,19 @@ const emit = defineEmits(['nav'])
 const cats = [
   {
     id: 'help_borrow', name: '借用工具', sub: '借伞、充电宝、工具',
-    svg: '<svg viewBox="0 0 80 80" fill="none"><path d="M12 40a28 28 0 0 1 56 0H12Z" fill="#8A52C7"/><path d="M12 40c8-8 14-8 20 0 6-8 12-8 20 0 6-8 12-8 16 0" stroke="#C8A96A" stroke-width="3" stroke-linecap="round"/><path d="M40 40v20a8 8 0 0 0 16 0" stroke="#3B1D63" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="62" r="5" fill="#E8DCF7"/></svg>'
+    svg: '<svg viewBox="0 0 80 80" fill="none"><path d="M12 40a28 28 0 0 1 56 0H12Z" fill="#9d8ee9"/><path d="M12 40c8-8 14-8 20 0 6-8 12-8 20 0 6-8 12-8 16 0" stroke="#c8a96a" stroke-width="3" stroke-linecap="round"/><path d="M40 40v20a8 8 0 0 0 16 0" stroke="#5f4fb5" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="62" r="5" fill="#e8dcf7"/></svg>'
   },
   {
     id: 'help_errand', name: '代办跑腿', sub: '帮取、帮带、帮买',
-    svg: '<svg viewBox="0 0 80 80" fill="none"><rect x="18" y="28" width="32" height="32" rx="6" fill="#E8B4A0"/><path d="M24 28v-6h20v6" stroke="#8A4A33" stroke-width="4" stroke-linecap="round"/><path d="M50 38h9l7 10v10H52V38Z" fill="#C8A96A"/><circle cx="26" cy="64" r="5" fill="#5B2A91"/><circle cx="54" cy="64" r="5" fill="#5B2A91"/><path d="M26 48h14M26 54h9" stroke="#8A4A33" stroke-width="2.5" stroke-linecap="round"/></svg>'
+    svg: '<svg viewBox="0 0 80 80" fill="none"><rect x="18" y="28" width="32" height="32" rx="6" fill="#e8b4a0"/><path d="M24 28v-6h20v6" stroke="#8a4a33" stroke-width="4" stroke-linecap="round"/><path d="M50 38h9l7 10v10H52V38Z" fill="#c8a96a"/><circle cx="26" cy="64" r="5" fill="#7c6bd6"/><circle cx="54" cy="64" r="5" fill="#7c6bd6"/><path d="M26 48h14M26 54h9" stroke="#8a4a33" stroke-width="2.5" stroke-linecap="round"/></svg>'
   },
   {
     id: 'help_donate', name: '爱心捐赠', sub: '闲置物品送人',
-    svg: '<svg viewBox="0 0 80 80" fill="none"><rect x="16" y="30" width="48" height="34" rx="5" fill="#E8B4A0"/><rect x="16" y="24" width="48" height="12" rx="4" fill="#C8A96A"/><rect x="36" y="24" width="8" height="40" fill="#FFF4E8"/><path d="M40 50s-9-5.4-9-10a5 5 0 0 1 9-2 5 5 0 0 1 9 2c0 4.6-9 10-9 10Z" fill="#B85A3C"/></svg>'
+    svg: '<svg viewBox="0 0 80 80" fill="none"><rect x="16" y="30" width="48" height="34" rx="5" fill="#e8b4a0"/><rect x="16" y="24" width="48" height="12" rx="4" fill="#c8a96a"/><rect x="36" y="24" width="8" height="40" fill="#fff4e8"/><path d="M40 50s-9-5.4-9-10a5 5 0 0 1 9-2 5 5 0 0 1 9 2c0 4.6-9 10-9 10Z" fill="#b85a3c"/></svg>'
   },
   {
     id: 'help_volunteer', name: '志愿帮忙', sub: '找人搭把手',
-    svg: '<svg viewBox="0 0 80 80" fill="none"><path d="M14 54c0-12 12-20 26-20s26 8 26 20" fill="#C9A7F0"/><path d="M40 46s-11-6.5-11-12a6 6 0 0 1 11-2 6 6 0 0 1 11 2c0 5.5-11 12-11 12Z" fill="#8A52C7"/><path d="M18 58l-8 10M62 58l8 10" stroke="#5B2A91" stroke-width="4" stroke-linecap="round"/></svg>'
+    svg: '<svg viewBox="0 0 80 80" fill="none"><path d="M14 54c0-12 12-20 26-20s26 8 26 20" fill="#c9a7f0"/><path d="M40 46s-11-6.5-11-12a6 6 0 0 1 11-2 6 6 0 0 1 11 2c0 5.5-11 12-11 12Z" fill="#9d8ee9"/><path d="M18 58l-8 10M62 58l8 10" stroke="#7c6bd6" stroke-width="4" stroke-linecap="round"/></svg>'
   }
 ]
 const meta = {
@@ -153,7 +153,7 @@ async function submit() {
         <label>照片（选填）</label>
         <label class="hp-photo" @click.prevent="fileInput && fileInput.click()">点击上传一张照片，方便对方判断</label>
         <input ref="fileInput" type="file" accept="image/*" style="display:none" @change="onPhoto">
-        <img v-if="photo" :src="photo" alt="" style="width:100%;height:180px;object-fit:contain;object-position:center;background:#FBF8FF;border-radius:14px;margin-top:8px" @click="photoOpen = true">
+        <img v-if="photo" :src="photo" alt="" style="width:100%;height:180px;object-fit:contain;object-position:center;background:#fcfbff;border-radius:14px;margin-top:8px" @click="photoOpen = true">
         <div v-if="photoOpen" class="hp-photo-viewer" @click="photoOpen = false">
           <img :src="photo" alt="查看大图">
           <button type="button" @click.stop="photoOpen = false">✕</button>
@@ -180,7 +180,7 @@ async function submit() {
 
 
 <style scoped>
-.hp-photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(18,8,30,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
+.hp-photo-viewer { position:fixed; inset:0; z-index:999; background:rgba(15,10,28,.94); display:flex; align-items:center; justify-content:center; padding:18px; }
 .hp-photo-viewer img { max-width:100%; max-height:86vh; border-radius:10px; object-fit:contain; }
 .hp-photo-viewer button { position:fixed; top:18px; right:18px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:17px; }
 </style>

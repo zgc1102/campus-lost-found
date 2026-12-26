@@ -100,21 +100,21 @@ function backToDetective() {
 </template>
 
 <style scoped>
-.review-panel { display:flex; gap:12px; align-items:center; background:#FBF8FF; border:1px solid #EADFF5; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
-.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #E8D8F5; border-top-color:#5B2A91; display:flex; align-items:center; justify-content:center; color:#5B2A91; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
-.review-ring.done { animation:none; background:#EAF7EE; border-color:#BFE3CB; color:#2F7D46; font-size:19px; }
-.review-ring.bad { background:#FDECEA; border-color:#F2C1BA; color:#C0392B; }
+.review-panel { display:flex; gap:12px; align-items:center; background:#fcfbff; border:1px solid #ece7fb; border-radius:14px; padding:13px 14px; margin:10px 0 4px; }
+.review-ring { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:3px solid #e8d8f5; border-top-color:#7c6bd6; display:flex; align-items:center; justify-content:center; color:#7c6bd6; font-size:11px; font-weight:700; animation:reviewSpin 1s linear infinite; }
+.review-ring.done { animation:none; background:#eaf7ee; border-color:#bfe3cb; color:#2f7d46; font-size:19px; }
+.review-ring.bad { background:#fdecea; border-color:#f2c1ba; color:#c0392b; }
 @keyframes reviewSpin { to { transform:rotate(360deg); } }
 .review-main { min-width:0; }
-.review-main > b { display:block; font-size:12px; color:#4B2B72; }
+.review-main > b { display:block; font-size:12px; color:#4b2b72; }
 .review-steps { display:flex; gap:10px; margin-top:5px; flex-wrap:wrap; }
-.review-steps span { font-size:9px; color:#B3A4C5; position:relative; padding-left:8px; }
-.review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#D9CCE8; position:absolute; left:0; top:5px; }
-.review-steps span.on { color:#5B2A91; }
-.review-steps span.on::before { background:#5B2A91; }
-.review-ai { margin-top:4px; font-size:9px; color:#8E7FA3; }
+.review-steps span { font-size:9px; color:#b3a4c5; position:relative; padding-left:8px; }
+.review-steps span::before { content:""; width:4px; height:4px; border-radius:50%; background:#d9cce8; position:absolute; left:0; top:5px; }
+.review-steps span.on { color:#7c6bd6; }
+.review-steps span.on::before { background:#7c6bd6; }
+.review-ai { margin-top:4px; font-size:9px; color:#7b7f89; }
 </style>
 
 <style scoped>
-.type-suggest { margin:8px 0; padding:8px 9px; border-radius:8px; background:#FFF8E8; border:1px solid #F0D6A8; color:#8A5A16; font-size:10px; line-height:1.6; }
+.type-suggest { margin:8px 0; padding:8px 9px; border-radius:8px; background:#fff8e8; border:1px solid #f0d6a8; color:#8a5a16; font-size:10px; line-height:1.6; }
 </style>
