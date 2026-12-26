@@ -44,7 +44,6 @@ const captchaX = ref(0)
 const captchaBusy = ref(false)
 const captchaFetching = ref(false)
 const captchaError = ref('')
-let captchaIntroTimer = null
 let captchaCheckTimer = null
 const captchaBgLoaded = ref(false)
 const captchaPieceLoaded = ref(false)
@@ -119,19 +118,23 @@ function resetCaptchaState() {
 }
 
 function clearCaptchaIntro() {
-  if (captchaIntroTimer) clearTimeout(captchaIntroTimer)
-  captchaIntroTimer = null
   captchaIntro.value = false
 }
 
 function startCaptchaIntro() {
   clearCaptchaIntro()
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   captchaIntro.value = true
-  captchaIntroTimer = setTimeout(() => {
-    captchaIntro.value = false
-    captchaIntroTimer = null
-  }, 1600)
+  return true
+}
+
+function preloadCaptchaImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve()
+    img.onerror = () => reject(new Error('验证图片加载失败，请点“换一张”重试'))
+    img.src = src
+  })
 }
 
 function closeCaptcha() {
@@ -207,7 +210,28 @@ async function loadCaptcha(purpose) {
   captchaBgLoaded.value = false
   captchaPieceLoaded.value = false
   captchaOpen.value = true
-  startCaptchaIntro()
+  const showIntro = startCaptchaIntro()
+  if (showIntro) {
+    const startedAt = Date.now()
+    let loaded = true
+    try {
+      await Promise.all([
+        preloadCaptchaImage(r.background),
+        preloadCaptchaImage(r.piece)
+      ])
+    } catch (e) {
+      loaded = false
+      captchaError.value = e.message || '验证图片加载失败，请点“换一张”重试'
+    }
+    const remaining = Math.max(0, 1300 - (Date.now() - startedAt))
+    if (remaining) await new Promise(resolve => setTimeout(resolve, remaining))
+    if (!captchaOpen.value || !captcha.value || captcha.value.id !== r.id) return
+    if (loaded) {
+      captchaBgLoaded.value = true
+      captchaPieceLoaded.value = true
+    }
+    captchaIntro.value = false
+  }
 }
 
 async function sendSmsCode(purpose) {
@@ -233,12 +257,12 @@ async function sendSmsCode(purpose) {
   }
 }
 
-async function refreshCaptcha() {
+async function refreshCaptcha(notice = '') {
   if (!captchaPurpose.value || captchaBusy.value || captchaFetching.value) return
   captchaFetching.value = true
   cancelCaptchaCheck()
   clearCaptchaIntro()
-  captchaError.value = ''
+  captchaError.value = typeof notice === 'string' ? notice : ''
   try {
     const r = await api.accountCaptcha({ phone: phone.value.trim(), purpose: captchaPurpose.value })
     if (r && r.disabled) {
@@ -280,7 +304,7 @@ async function submitCaptcha() {
     if (e && e.body && e.body.captcha) {
       if (e.body.refresh) {
         captchaBusy.value = false
-        await refreshCaptcha()
+        await refreshCaptcha('没对齐，已自动换一张，再试一次')
         return
       }
       captchaError.value = e.message || '拼图位置不对，请再试一次'
@@ -387,7 +411,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('sg:auth-expired', authExpired)
   if (smsTimer) clearInterval(smsTimer)
-  if (captchaIntroTimer) clearTimeout(captchaIntroTimer)
   if (captchaCheckTimer) clearTimeout(captchaCheckTimer)
 })
 async function load(silent = false) {
@@ -703,28 +726,29 @@ function openAnnouncements() {
       </template>
 
       <div v-if="captchaOpen && captcha" class="mine-captcha-mask" @click.self="captchaBusy || captchaFetching ? null : closeCaptcha()">
-        <div class="mine-captcha-card" :class="{ 'is-intro': captchaIntro }" :style="{ '--captcha-piece-ratio': captchaPieceRatio }" role="dialog" aria-modal="true" aria-label="拾光里人机验证">
+        <div class="mine-captcha-card" :style="{ '--captcha-piece-ratio': captchaPieceRatio }" role="dialog" aria-modal="true" aria-label="拾光里人机验证">
           <button type="button" class="mine-captcha-close" :disabled="captchaBusy || captchaFetching" aria-label="关闭人机验证" @click="closeCaptcha">×</button>
+          <div class="mine-captcha-intro-orbit" :class="{ 'is-corner': !captchaIntro }" aria-hidden="true">
+            <svg class="mine-captcha-intro-logo" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="78" fill="none" stroke="#e8cd8e" stroke-width="3"></circle>
+              <path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#e8cd8e" stroke-width="4.5" stroke-linecap="round"></path>
+              <path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#e8cd8e" stroke-width="3.8" stroke-linecap="round"></path>
+              <path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#e8cd8e" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"></path>
+              <circle cx="160" cy="56" r="4" fill="#e8cd8e"></circle>
+            </svg>
+            <i class="mine-captcha-intro-particle p1"></i>
+            <i class="mine-captcha-intro-particle p2"></i>
+            <i class="mine-captcha-intro-particle p3"></i>
+          </div>
           <div v-if="captchaIntro" class="mine-captcha-intro" aria-live="polite">
-            <div class="mine-captcha-intro-orbit" aria-hidden="true">
-              <svg class="mine-captcha-intro-logo" viewBox="0 0 200 200">
-                <circle cx="100" cy="100" r="78" fill="none" stroke="#e8cd8e" stroke-width="3"></circle>
-                <path d="M34 116 C52 178 148 178 166 116" fill="none" stroke="#e8cd8e" stroke-width="4.5" stroke-linecap="round"></path>
-                <path d="M47 106 C60 158 140 158 153 106" fill="none" stroke="#e8cd8e" stroke-width="3.8" stroke-linecap="round"></path>
-                <path d="M60 96 C70 138 130 138 140 96" fill="none" stroke="#e8cd8e" stroke-width="3" stroke-linecap="round"></path>
-                <path d="M100 30 L108 70 L148 78 L108 86 L100 126 L92 86 L52 78 L92 70 Z" fill="#f4deaa"></path>
-                <circle cx="160" cy="56" r="4" fill="#e8cd8e"></circle>
-              </svg>
-              <i class="mine-captcha-intro-particle p1"></i>
-              <i class="mine-captcha-intro-particle p2"></i>
-              <i class="mine-captcha-intro-particle p3"></i>
-            </div>
             <div class="mine-captcha-intro-brand">拾光里</div>
             <div class="mine-captcha-intro-title">欢迎来到人机验证</div>
             <div class="mine-captcha-intro-sub">正在准备拼图</div>
             <div class="mine-captcha-intro-dots" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
           <template v-else>
+            <div class="mine-captcha-puzzle-content">
             <div class="mine-captcha-eyebrow">拾光人机验证</div>
             <h3>拼回一粒拾光</h3>
             <p class="mine-captcha-sub">拖到缺口位置后松开，松手即自动验证并发送验证码。</p>
@@ -745,6 +769,7 @@ function openAnnouncements() {
                 {{ captchaBusy ? '正在验证并发送…' : (captchaFetching ? '正在换一张…' : '松开后自动验证') }}
               </span>
               <button type="button" class="mine-captcha-cancel" :disabled="captchaBusy || captchaFetching" @click="closeCaptcha">取消</button>
+            </div>
             </div>
           </template>
         </div>
@@ -854,9 +879,9 @@ function openAnnouncements() {
 .mine-auth-links.single { justify-content: center; }
 .mine-auth-links button { border: 0; background: transparent; padding: 0; color: #7e4bb0; font-family: inherit; font-size: 10px; cursor: pointer; }
 .mine-captcha-mask { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 8, 30, .66); animation: captchaMaskIn .22s ease-out both; }
-.mine-captcha-card { position: relative; --stage-w: min(320px, calc(100vw - 70px)); --captcha-thumb-size: calc(var(--stage-w) * var(--captcha-piece-ratio, .15625)); width: min(360px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid #e7d9f5; border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgba(14, 6, 26, .34); color: #2e1d42; animation: captchaCardIn .28s cubic-bezier(.2, .8, .2, 1) both; }
-.mine-captcha-card.is-intro { min-height: 400px; display: flex; flex-direction: column; justify-content: center; }
-.mine-captcha-close { position: absolute; right: 10px; top: 7px; z-index: 2; width: 30px; height: 30px; border: 0; background: transparent; color: #9b8aa9; font-size: 21px; line-height: 1; cursor: pointer; }
+.mine-captcha-card { position: relative; --stage-w: min(320px, calc(100vw - 70px)); --captcha-thumb-size: calc(var(--stage-w) * var(--captcha-piece-ratio, .15625)); width: min(360px, 100%); min-height: min(420px, calc(100vh - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid #e7d9f5; border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgba(14, 6, 26, .34); color: #2e1d42; animation: captchaCardIn .28s cubic-bezier(.2, .8, .2, 1) both; }
+.mine-captcha-close { position: absolute; right: 10px; top: 7px; z-index: 3; width: 30px; height: 30px; border: 0; background: transparent; color: #9b8aa9; font-size: 21px; line-height: 1; cursor: pointer; }
+.mine-captcha-puzzle-content { animation: captchaPuzzleReveal .35s .78s both; }
 .mine-captcha-eyebrow { color: #b08a4d; font-size: 9px; letter-spacing: .14em; text-align: center; }
 .mine-captcha-card h3 { margin: 6px 0 0; text-align: center; color: #3b1d63; font-size: 18px; letter-spacing: .04em; }
 .mine-captcha-sub { margin: 5px 0 12px; text-align: center; color: #8e7fa3; font-size: 10px; line-height: 1.6; }
@@ -883,13 +908,16 @@ function openAnnouncements() {
 .mine-captcha-spinner { width: 11px; height: 11px; border: 2px solid #d9c9ea; border-top-color: #6b38a3; border-radius: 50%; animation: captchaSpin .7s linear infinite; }
 .mine-captcha-cancel { border: 0; background: transparent; padding: 4px 0; color: #7e4bb0; font-family: inherit; font-size: 9px; cursor: pointer; }
 .mine-captcha-cancel:disabled, .mine-captcha-close:disabled { opacity: .55; cursor: default; }
-.mine-captcha-intro { min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 0 8px; text-align: center; animation: captchaIntroIn .3s ease-out both; }
-.mine-captcha-intro-orbit { position: relative; width: 116px; height: 116px; margin-bottom: 16px; }
-.mine-captcha-intro-logo { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 14px rgba(231, 204, 143, .42)); animation: captchaStarPulse 1.7s ease-in-out infinite; }
-.mine-captcha-intro-particle { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #e6c98f; box-shadow: 0 0 10px rgba(230, 201, 143, .65); animation: captchaParticle 1.9s ease-in-out infinite; }
+.mine-captcha-intro { min-height: 384px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 248px 0 0; text-align: center; animation: captchaIntroIn .3s ease-out both; }
+.mine-captcha-intro-orbit { position: absolute; left: 50%; top: 50%; z-index: 2; width: 116px; height: 116px; transform: translate(-50%, -50%); pointer-events: none; transition: left .85s cubic-bezier(.2, .8, .2, 1), top .85s cubic-bezier(.2, .8, .2, 1), width .85s cubic-bezier(.2, .8, .2, 1), height .85s cubic-bezier(.2, .8, .2, 1); }
+.mine-captcha-intro-orbit.is-corner { left: 34px; top: 30px; width: 46px; height: 46px; }
+.mine-captcha-intro-logo { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; transform: translate(-50%, -50%); filter: drop-shadow(0 0 14px rgba(231, 204, 143, .42)); animation: captchaStarPulse 1.7s ease-in-out infinite; transition: width .85s cubic-bezier(.2, .8, .2, 1), height .85s cubic-bezier(.2, .8, .2, 1), opacity .35s ease; }
+.mine-captcha-intro-orbit.is-corner .mine-captcha-intro-logo { width: 38px; height: 38px; animation: none; opacity: .95; }
+.mine-captcha-intro-particle { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #e6c98f; box-shadow: 0 0 10px rgba(230, 201, 143, .65); animation: captchaParticle 1.9s ease-in-out infinite; transition: opacity .25s ease; }
 .mine-captcha-intro-particle.p1 { left: 12px; top: 26px; animation-delay: .1s; }
 .mine-captcha-intro-particle.p2 { right: 15px; top: 34px; width: 4px; height: 4px; animation-delay: .5s; }
 .mine-captcha-intro-particle.p3 { left: 55px; bottom: 3px; width: 3px; height: 3px; animation-delay: .8s; }
+.mine-captcha-intro-orbit.is-corner .mine-captcha-intro-particle { opacity: 0; animation: none; }
 .mine-captcha-intro-brand { margin-top: 2px; color: #3b1d63; font-size: 13px; font-weight: 700; letter-spacing: .28em; text-indent: .28em; animation: captchaIntroText .5s .1s both; }
 .mine-captcha-intro-title { margin-top: 8px; color: #3b1d63; font-size: 19px; font-weight: 800; letter-spacing: .06em; animation: captchaIntroText .5s .16s both; }
 .mine-captcha-intro-sub { margin-top: 8px; color: #9b8aa9; font-size: 10px; letter-spacing: .05em; animation: captchaIntroText .5s .24s both; }
@@ -906,9 +934,10 @@ function openAnnouncements() {
 @keyframes captchaIntroText { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @keyframes captchaDotPulse { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes captchaStageIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes captchaPuzzleReveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes captchaSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .mine-captcha-mask, .mine-captcha-card, .mine-captcha-stage, .mine-captcha-intro, .mine-captcha-intro-logo, .mine-captcha-intro-brand, .mine-captcha-intro-particle, .mine-captcha-intro-title, .mine-captcha-intro-sub, .mine-captcha-intro-dots i, .mine-captcha-spinner { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .mine-captcha-mask, .mine-captcha-card, .mine-captcha-stage, .mine-captcha-intro, .mine-captcha-intro-logo, .mine-captcha-intro-brand, .mine-captcha-intro-particle, .mine-captcha-intro-title, .mine-captcha-intro-sub, .mine-captcha-intro-dots i, .mine-captcha-puzzle-content, .mine-captcha-spinner { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; }
 }
 
 .mine-profile { margin-top: 13px; border-radius: 16px; background: linear-gradient(135deg, #3b1d63, #5b2a82); padding: 16px; color: #fff; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(50,24,83,.2); }

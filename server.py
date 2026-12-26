@@ -100,14 +100,13 @@ SMS_IP_SEND_LOG = {}    # ip -> [timestamps]
 SMS_CHECK_FAILS = {}    # phone|purpose -> [timestamps]
 SMS_USED_CODES = {}     # sha256(phone|purpose|code) -> expire ts
 CAPTCHA_LOCK = threading.Lock()
-CAPTCHA_CHALLENGES = {}  # challenge id -> target/phone/purpose/owner/expires/attempts
+CAPTCHA_CHALLENGES = {}  # challenge id -> target/phone/purpose/owner/expires
 CAPTCHA_CREATE_LOG = {}  # ip -> [timestamps]
 CAPTCHA_DISABLED_FILE = os.path.join(PRIVATE_DIR, "captcha_disabled")
 CAPTCHA_WIDTH = 320
 CAPTCHA_HEIGHT = 180
 CAPTCHA_PIECE = 56
 CAPTCHA_TTL = 180
-CAPTCHA_MAX_ATTEMPTS = 3
 CAPTCHA_TOLERANCE = 0.02
 
 PUBLIC_STATUS = ("approved", "claimed", "closed")
@@ -729,7 +728,6 @@ def _captcha_create(phone, purpose, owner):
             "purpose": purpose,
             "owner": owner or "",
             "expires": now + CAPTCHA_TTL,
-            "attempts": 0,
         }
         if len(CAPTCHA_CHALLENGES) > 3000:
             for old in sorted(CAPTCHA_CHALLENGES, key=lambda k: CAPTCHA_CHALLENGES[k].get("expires", 0))[:500]:
@@ -764,14 +762,12 @@ def _captcha_verify(challenge_id, answer, phone, purpose, owner):
         if rec.get("phone") != phone or rec.get("purpose") != purpose or (rec.get("owner") or "") != (owner or ""):
             CAPTCHA_CHALLENGES.pop(challenge_id, None)
             return False, True
-        rec["attempts"] = int(rec.get("attempts") or 0) + 1
         if abs(value - float(rec.get("target") or 0)) <= CAPTCHA_TOLERANCE:
             CAPTCHA_CHALLENGES.pop(challenge_id, None)
             return True, False
-        if rec["attempts"] >= CAPTCHA_MAX_ATTEMPTS:
-            CAPTCHA_CHALLENGES.pop(challenge_id, None)
-            return False, True
-        return False, False
+        # 每次拖错都直接废掉当前图片，前端立即换一张，不能让同一张反复试。
+        CAPTCHA_CHALLENGES.pop(challenge_id, None)
+        return False, True
 
 
 def load_claims():
