@@ -479,6 +479,16 @@ function buildMainTeaching(b) {
   photoPlane.position.set(b.x, 16.2, b.z + b.d / 2 + 1.0)
   scene.add(photoPlane)
   addSteps(b.x, b.z + b.d / 2 + 1.6, 54, 8, 2.5, .42, new THREE.MeshStandardMaterial({ color: 0xdcd8cd, roughness: .95 }))
+  // 侧翼竖向“一号教学楼”标识（对应日景照片）
+  const nameTex = canvasTexture(180, 680, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = '#ece6d8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.font = '700 105px "Microsoft YaHei", "PingFang SC", sans-serif'
+    ;[...'一号教学楼'].forEach((c, i) => ctx.fillText(c, w / 2, 80 + i * 150))
+  }, 1, 1)
+  const nameSign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 13), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true, toneMapped: false }))
+  nameSign.position.set(wingX - wingW * .18, 22, b.z + b.d / 2 + .8)
+  scene.add(nameSign)
   // 屋顶收口
   const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.2, b.d + 1.2), roofMat)
   cap.position.set(b.x, h + .5, b.z)
@@ -627,7 +637,71 @@ function signTexture(text) {
   }, 1, 1)
 }
 
+function buildStone(b) {
+  const g = new THREE.Group()
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x9a9b88, roughness: 1 })
+  const rocks = [
+    [-11, 2.8, 0, 7.5], [-4, 3.4, 1, 8.4], [4, 3.0, -1, 7.8], [11, 2.4, 0, 6.6], [0, 1.6, 4, 5.2]
+  ]
+  for (const [x, y, z, r] of rocks) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), rockMat)
+    rock.scale.set(1.15, .58, 1)
+    rock.position.set(x, y, z)
+    rock.rotation.set(Math.random() * .4, Math.random() * 2, Math.random() * .3)
+    rock.castShadow = true; rock.receiveShadow = true
+    g.add(rock)
+  }
+  const textTex = canvasTexture(1200, 300, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = '#4a2d22'; ctx.font = '700 190px "STKaiti", "KaiTi", serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('北京城市学院', w / 2, h / 2)
+  }, 1, 1)
+  const text = new THREE.Mesh(new THREE.PlaneGeometry(24, 6), new THREE.MeshBasicMaterial({ map: textTex, transparent: true, toneMapped: false }))
+  text.position.set(0, 5.6, 8.3)
+  g.add(text)
+  g.position.set(b.x, 0, b.z)
+  scene.add(g)
+}
+
+function buildWestGate(b) {
+  const g = new THREE.Group()
+  const cream = new THREE.MeshStandardMaterial({ color: 0xefe9dd, roughness: .8 })
+  const red = new THREE.MeshStandardMaterial({ color: 0x9a4c3c, roughness: .8 })
+  const glass = new THREE.MeshStandardMaterial({ color: 0x273b45, roughness: .25, metalness: .35 })
+  // 门房主体：奶白色框架 + 玻璃
+  const base = new THREE.Mesh(new THREE.BoxGeometry(22, 5.8, 9), cream); base.position.set(0, 2.9, 0); base.castShadow = true; g.add(base)
+  for (let i = -2; i <= 2; i++) {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.8, .25), glass)
+    win.position.set(i * 4.2, 3.0, 4.65); g.add(win)
+  }
+  // 两侧门柱
+  for (const x of [-11.5, 11.5]) {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.3, 7.5, 1.3), cream); col.position.set(x, 3.75, 4.6); g.add(col)
+  }
+  // 红砖学校标识塔
+  const tower = new THREE.Mesh(new THREE.BoxGeometry(14, 5.8, 8), red); tower.position.set(0, 9.0, 0); tower.castShadow = true; g.add(tower)
+  const signTex = canvasTexture(1200, 560, (ctx, w, h) => {
+    ctx.fillStyle = '#9a4c3c'; ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#f3e8c8'; ctx.font = '700 150px "Microsoft YaHei", "PingFang SC", sans-serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('北京城市学院', w / 2 + 45, 190)
+    ctx.font = '600 76px Arial, sans-serif'; ctx.fillText('Beijing City University', w / 2 + 45, 370)
+    ctx.beginPath(); ctx.arc(140, 280, 92, 0, Math.PI * 2); ctx.fillStyle = '#e6d8ad'; ctx.fill()
+    ctx.lineWidth = 12; ctx.strokeStyle = '#f3e8c8'; ctx.stroke()
+    ctx.fillStyle = '#9a4c3c'; ctx.font = '700 78px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('北城', 140, 280)
+  }, 1, 1)
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 5.8), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false }))
+  sign.position.set(0, 8.9, 4.12); g.add(sign)
+  const signBack = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 5.8), new THREE.MeshBasicMaterial({ map: signTex, toneMapped: false }))
+  signBack.position.set(0, 8.9, -4.12); signBack.rotation.y = Math.PI; g.add(signBack)
+  // 雨棚与顶檐
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(27, .8, 11), roofMat); canopy.position.set(0, 6.4, 1.5); canopy.castShadow = true; g.add(canopy)
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(15, .9, 9), roofMat); roof.position.set(0, 12.2, 0); roof.castShadow = true; g.add(roof)
+  g.position.set(b.x, 0, b.z); g.rotation.y = b.ry || 0
+  scene.add(g)
+}
+
 function buildGate(b) {
+  if (b.name === '西门') return buildWestGate(b)
   const g = new THREE.Group()
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(4.4, 11, 4.4), whiteMat)
@@ -660,6 +734,7 @@ const existingData = [
   { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建；红砖 + 白色竖向窗框 + 潮白讲堂大台阶' },
   { name: '潮白讲堂', x: 30, z: 523, w: 62, d: 10, h: 1, kind: 'area', key: true, desc: '1号教学楼中央白色门厅；宽台阶、深色玻璃门、潮白讲堂标识与入口花坛' },
   { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 42, floors: 10, style: 'comprehensive', key: true, desc: '10层 · 约42m · 教学与办公综合楼' },
+  { name: '综合楼前大石头', x: -38, z: 850, w: 32, d: 16, h: 8, kind: 'stone', key: true, desc: '综合楼前的“北京城市学院”大石头（用户照片）' },
   { name: '6#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 实训楼（最北端，紧邻1号教学楼）' },
   { name: '5#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
   { name: '4#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
@@ -732,6 +807,7 @@ for (const b of existingData) {
   else if (b.kind === 'gate') buildGate(b)
   else if (b.kind === 'lockers') buildLockers(b)
   else if (b.kind === 'library') buildLibrary(b)
+  else if (b.kind === 'stone') buildStone(b)
   else if (b.kind === 'track' || b.kind === 'area') { /* 专用地面/空白区域 */ }
   else buildExistingBlock(b)
 }
@@ -951,6 +1027,10 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') sourceModal.hi
 // ---------------- 实景照片集 ----------------
 const photos = [
   { id: '1teaching', src: './assets/photo-1teaching.jpg', title: '1号教学楼', sub: '北京城市学院官方公开照片（2026 考点资料）' },
+  { id: '1teaching-day', src: './assets/photo-1teaching-day.jpg', title: '1号教学楼 / 潮白讲堂（日景）', sub: '你提供的照片 · 白竖向窗、一号教学楼竖牌、红色门厅框架' },
+  { id: '1teaching-night', src: './assets/photo-1teaching-night.jpg', title: '1号教学楼 / 潮白讲堂（操场夜景）', sub: '你提供的照片 · 白色潮白门厅与宽台阶' },
+  { id: 'zonghe-night', src: './assets/photo-zonghe-night.jpg', title: '综合楼（夜景）', sub: '你提供的照片 · 10层白色综合楼，楼前大石头' },
+  { id: 'westgate', src: './assets/photo-westgate.jpg', title: '学校西门', sub: '你提供的照片 · 奶白门房、红砖校名灯箱与雨棚' },
   { id: 'chaobai', src: './assets/photo-chaobai.jpg', title: '潮白讲堂入口', sub: '学校公开照片 · 台阶、玻璃门、花坛与 BCU 标识' },
   { id: '4dorm', src: './assets/photo-4dorm.jpg', title: '4号学生公寓', sub: '2019年公开校园视频截图 · 红色砖墙与竖向楼号' },
   { id: '9dorm', src: './assets/photo-9dorm.jpg', title: '9号学生公寓', sub: '学校公开照片 · U 形公寓与白色竖向楼号' },
