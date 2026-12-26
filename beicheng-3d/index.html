@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>北京城市学院顺义校区 · 3D 校园规划地图 · 拾光里北城</title>
+<title>北京城市学院顺义校区 · 一期二期现状与未来三期 · 拾光里北城</title>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -28,39 +28,42 @@
     <div class="divider"></div>
     <div class="title-block">
       <b>北京城市学院</b>
-      <span>顺义校区 · 3D 校园规划地图</span>
-      <em>北城版 · 第一版</em>
+      <span>顺义校区 · 一期二期现状 + 未来三期</span>
+      <em>北城版 · 修正版</em>
     </div>
     <div class="top-actions">
-      <button class="pill active" data-view="overview">全景</button>
-      <button class="pill" data-view="axis">中轴</button>
-      <button class="pill" data-view="north">北区</button>
-      <button class="pill" data-view="living">生活区</button>
+      <button class="pill" data-view="all">全貌</button>
+      <button class="pill active" data-view="existing">一期二期</button>
+      <button class="pill" data-view="future">未来三期</button>
       <button class="pill gold" id="sourceBtn">公开资料</button>
     </div>
   </header>
 
+  <div class="future-banner">
+    <span>北侧为未来三期工程，正在建设中，可能与实物存在不符</span>
+  </div>
+
   <aside class="panel info-panel">
     <div class="panel-kicker">BEIJING CITY UNIVERSITY · SHUNYI</div>
     <h1>顺义校区</h1>
-    <p class="subtle">北京市顺义区杨镇木燕路杨镇段26号。依据 2026 年公开总平面图、官方效果图与公开地图制作的校园三维规划总览；含三期新建建筑，部分在建。</p>
-    <div class="notice">规划示意 · 含三期在建，非校方正式导航；以现场实际为准</div>
+    <p class="subtle">一期、二期已建成校园：1号教学楼、综合楼、2—6号实训楼、1—9号宿舍楼、学生食堂、图书馆、报告厅、气膜馆、运动场、会议中心等。</p>
+    <div class="notice">未来三期工程正在建设中，可能与实物存在不符；本页含三期规划示意，以现场实际为准。</div>
     <div class="panel-sep"></div>
     <div class="source-line">资料来源：<a id="sourceLink" href="#">查看公开资料</a></div>
   </aside>
 
   <aside class="panel list-panel">
     <div class="panel-head"><b>地标与建筑</b><span id="buildingCount">—</span></div>
-    <input id="search" class="search" type="search" placeholder="搜索：图书馆 / 体育中心 / 教学楼…" aria-label="搜索建筑">
+    <input id="search" class="search" type="search" placeholder="搜索：综合楼 / 实训楼 / 宿舍 / 图书馆…" aria-label="搜索建筑">
     <div id="buildingList" class="building-list"></div>
-    <div class="list-foot">点击地标镜头飞到近景 · 白色为三期规划/新建，米色为已建成生活组团</div>
+    <div class="list-foot">实色：一期二期已建成 · 蓝色半透明：未来三期（在建）</div>
   </aside>
 
   <div id="focusCard" class="focus-card" hidden>
     <small>当前视角</small>
     <b id="focusName"></b>
     <span id="focusMeta"></span>
-    <button id="focusBack" type="button">返回全景</button>
+    <button id="focusBack" type="button">返回全貌</button>
   </div>
 
   <div class="right-controls">
@@ -82,18 +85,21 @@
       <button class="source-close" id="closeSource" aria-label="关闭">×</button>
       <div class="source-head">
         <b>顺义校区 · 公开资料</b>
-        <span>本页以 2026 年公开资料为参考，含三期规划/在建建筑；不代表全部已建成</span>
+        <span>一期二期按公开校园平面图与官方照片重建；北侧未来三期按 2026 公开总平面/效果图加入，正在建设中，可能与实物存在不符</span>
       </div>
       <div class="source-grid">
-        <figure><img src="./src/assets/plan.jpg" alt="北京城市学院顺义校区三期建设工程总平面图"><figcaption>2026 年三期建设工程总平面图（北京市规划和自然资源委员会顺义分局）</figcaption></figure>
-        <figure><img src="./src/assets/render.jpg" alt="北京城市学院顺义校区三期项目鸟瞰效果图"><figcaption>官方项目鸟瞰效果图（北京市人民政府门户网站，2026-03-30）</figcaption></figure>
-        <figure><img src="./src/assets/current-map.jpg" alt="北京城市学院顺义校区公开地图现状参考"><figcaption>公开地图现状参考（高德地图，仅用于位置/建筑对照）</figcaption></figure>
+        <figure><img src="./src/assets/existing-campus.jpg" alt="北京城市学院顺义校区校园平面分布导览图"><figcaption>顺义校区校园平面分布导览图（北京城市学院考点公开资料，2026）</figcaption></figure>
+        <figure><img src="./src/assets/main-teaching.jpg" alt="北京城市学院顺义校区1号教学楼"><figcaption>1号教学楼 / 潮白讲堂（北京城市学院官方公开照片）</figcaption></figure>
+        <figure><img src="./src/assets/phase3-plan.jpg" alt="北京城市学院顺义校区三期建设工程总平面图"><figcaption>未来三期总平面图（北京市规划和自然资源委员会顺义分局，2026-02）</figcaption></figure>
+        <figure><img src="./src/assets/phase3-render.jpg" alt="北京城市学院顺义校区三期项目鸟瞰效果图"><figcaption>未来三期官方鸟瞰效果图（北京市人民政府门户网站，2026-03）</figcaption></figure>
       </div>
       <div class="source-note">
-        <p>官方总平面图：<a href="https://ghzrzyw.beijing.gov.cn/chengxiangguihua/ghlgg/sy_ghlgg/202602/t20260226_4541401.html" target="_blank" rel="noopener">《北京城市学院顺义校区三期建设工程项目设计方案总平面图》</a></p>
-        <p>官方进展与效果图：<a href="https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202603/t20260330_4569978.html" target="_blank" rel="noopener">《6000名学生将住“新家” 北京城市学院顺义校区三期最新进展》</a></p>
+        <p>一期二期校园平面图及 1号教学楼照片：<a href="https://www.bcu.edu.cn//hwdx/info/1117/2052.htm" target="_blank" rel="noopener">北京城市学院（1155）考点考生须知（2025-12）</a>；校园布局同时对照了北京城市学院官方校园导游及公开地图。</p>
+        <p>三期规划总平面图：<a href="https://ghzrzyw.beijing.gov.cn/chengxiangguihua/ghlgg/sy_ghlgg/202602/t20260226_4541401.html" target="_blank" rel="noopener">《北京城市学院顺义校区三期建设工程项目设计方案总平面图》</a></p>
+        <p>三期进展及效果图：<a href="https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202603/t20260330_4569978.html" target="_blank" rel="noopener">《6000名学生将住“新家” 北京城市学院顺义校区三期最新进展》</a></p>
         <p>地址参考：<a href="https://www4.bcu.edu.cn/info/1012/1010.htm" target="_blank" rel="noopener">北京城市学院·校园导游</a>（北京市顺义区杨镇木燕路杨镇段26号）</p>
-        <p>说明：本页是依据公开资料制作的三维规划示意，不是校方官方 3D 系统，也不代表所有建筑均已建成。</p>
+        <p>建筑构成参考：<a href="https://www.sohu.com/a/238204643_661656" target="_blank" rel="noopener">《小哥哥带你游北城》</a>（公开介绍：1号教学楼、综合楼、6座实训楼、礼堂、图书馆、食堂、气膜馆、宿舍等）。</p>
+        <p>说明：本页是依据公开资料制作的三维校园示意，不是校方官方 3D 系统。未来三期工程正在建设中，可能与实物存在不符。</p>
       </div>
     </div>
   </div>

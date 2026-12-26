@@ -15,40 +15,39 @@ renderer.toneMappingExposure = 1.04
 stage.appendChild(renderer.domElement)
 
 const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 2200)
-camera.position.set(430, 370, 570)
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 2600)
+camera.position.set(780, 700, 1760)
 
 const controls = new OrbitControls(camera, renderer.domElement)
-controls.target.set(0, 8, -10)
+controls.target.set(0, 10, 350)
 controls.enableDamping = true
 controls.dampingFactor = 0.07
 controls.enablePan = true
 controls.screenSpacePanning = false
 controls.minDistance = 20
-controls.maxDistance = 1150
+controls.maxDistance = 2400
 controls.maxPolarAngle = Math.PI * 0.49
 controls.minPolarAngle = 0.10
 controls.rotateSpeed = 0.65
 controls.zoomSpeed = 0.9
 controls.update()
 
-const hemi = new THREE.HemisphereLight(0xdcecfa, 0x586457, 1.45)
-scene.add(hemi)
-const sun = new THREE.DirectionalLight(0xfff0d2, 2.35)
-sun.position.set(-340, 480, 300)
+scene.add(new THREE.HemisphereLight(0xdcecfa, 0x586457, 1.45))
+const sun = new THREE.DirectionalLight(0xfff0d2, 2.3)
+sun.position.set(-420, 560, 420)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
-sun.shadow.camera.left = -520
-sun.shadow.camera.right = 520
-sun.shadow.camera.top = 520
-sun.shadow.camera.bottom = -520
+sun.shadow.camera.left = -820
+sun.shadow.camera.right = 820
+sun.shadow.camera.top = 820
+sun.shadow.camera.bottom = -820
 sun.shadow.camera.near = 50
-sun.shadow.camera.far = 1400
+sun.shadow.camera.far = 2200
 sun.shadow.bias = -0.00045
-sun.shadow.normalBias = 0.5
+sun.shadow.normalBias = 0.55
 scene.add(sun)
 const fill = new THREE.DirectionalLight(0xc3d9f0, 0.42)
-fill.position.set(320, 180, -340)
+fill.position.set(380, 200, -420)
 scene.add(fill)
 
 let seed = 20261226
@@ -81,9 +80,8 @@ function grassTexture() {
       ctx.fillStyle = `rgba(20,40,22,${rr(.02,.05)})`
       ctx.fillRect(0, y, w, rr(8, 25))
     }
-  }, 7, 6)
+  }, 9, 10)
 }
-
 function paverTexture() {
   return canvasTexture(512, 512, (ctx, w, h) => {
     ctx.fillStyle = '#b9b7ac'; ctx.fillRect(0, 0, w, h)
@@ -96,9 +94,8 @@ function paverTexture() {
       ctx.fillStyle = rand() > .5 ? 'rgba(255,255,255,.03)' : 'rgba(30,30,30,.03)'
       ctx.fillRect(rand() * w, rand() * h, rr(1, 3), rr(1, 3))
     }
-  }, 7, 6)
+  }, 9, 10)
 }
-
 function roadTexture() {
   return canvasTexture(512, 512, (ctx, w, h) => {
     ctx.fillStyle = '#51575a'; ctx.fillRect(0, 0, w, h)
@@ -109,26 +106,33 @@ function roadTexture() {
   }, 12, 5)
 }
 
-const grass = grassTexture()
-const paver = paverTexture()
-const roadTex = roadTexture()
-const grassMat = new THREE.MeshStandardMaterial({ map: grass, color: 0xc6d1b7, roughness: 1 })
-const paverMat = new THREE.MeshStandardMaterial({ map: paver, color: 0xe5ddce, roughness: 1 })
-const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, color: 0x777b7c, roughness: 1 })
-const roofMat = new THREE.MeshStandardMaterial({ color: 0x5a6264, roughness: 0.86, metalness: 0.05 })
+const grassMat = new THREE.MeshStandardMaterial({ map: grassTexture(), color: 0xc6d1b7, roughness: 1 })
+const paverMat = new THREE.MeshStandardMaterial({ map: paverTexture(), color: 0xe5ddce, roughness: 1 })
+const roadMat = new THREE.MeshStandardMaterial({ map: roadTexture(), color: 0x777b7c, roughness: 1 })
+const roofMat = new THREE.MeshStandardMaterial({ color: 0x575f61, roughness: 0.86, metalness: 0.05 })
 const whiteMat = new THREE.MeshStandardMaterial({ color: 0xe8e7df, roughness: 0.78 })
-const glassMat = new THREE.MeshStandardMaterial({ color: 0x5f89a2, roughness: 0.3, metalness: 0.22, transparent: true, opacity: 0.78 })
 const darkMat = new THREE.MeshStandardMaterial({ color: 0x314650, roughness: 0.5, metalness: 0.15 })
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x65503d, roughness: 1 })
+const futureMat = new THREE.MeshStandardMaterial({ color: 0x8fc1da, transparent: true, opacity: 0.38, roughness: 0.4, metalness: 0.15, depthWrite: false })
+const craneMat = new THREE.MeshStandardMaterial({ color: 0xd78631, roughness: 0.65, metalness: 0.15 })
+const edgeMat = new THREE.LineBasicMaterial({ color: 0xa9d9ea, transparent: true, opacity: 0.55 })
+const signMatBoard = new THREE.MeshStandardMaterial({ color: 0xf0eee6, roughness: 0.7 })
 
-// ---------------- 边界与底图 ----------------
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1500), grassMat)
+function addEdges(mesh) {
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), edgeMat)
+  edges.position.copy(mesh.position)
+  edges.rotation.copy(mesh.rotation)
+  edges.scale.copy(mesh.scale)
+  scene.add(edges)
+}
+
+// ---------------- 地面、道路、河流 ----------------
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2200, 2600), grassMat)
 ground.rotation.x = -Math.PI / 2
-ground.position.y = -0.10
+ground.position.set(0, -0.10, 450)
 ground.receiveShadow = true
 scene.add(ground)
 
-// 校区主要铺装场地
 function pavedRect(x, z, w, d, y = 0.04, mat = paverMat) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat)
   m.rotation.x = -Math.PI / 2
@@ -137,17 +141,6 @@ function pavedRect(x, z, w, d, y = 0.04, mat = paverMat) {
   scene.add(m)
   return m
 }
-// 中央图书馆前广场与中轴步道
-pavedRect(-65, 0, 230, 195, 0.045)
-pavedRect(-65, 160, 140, 115, 0.05)
-pavedRect(-65, 250, 55, 180, 0.05)
-pavedRect(-255, -65, 215, 90, 0.045)
-pavedRect(-260, 55, 170, 85, 0.045)
-pavedRect(-290, 170, 160, 125, 0.045)
-pavedRect(55, -45, 115, 335, 0.045)
-pavedRect(55, 215, 100, 110, 0.045)
-
-// 道路
 function road(x, z, w, d, y = 0.065) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), roadMat)
   m.rotation.x = -Math.PI / 2
@@ -155,305 +148,458 @@ function road(x, z, w, d, y = 0.065) {
   m.receiveShadow = true
   scene.add(m)
 }
-road(0, -390, 1300, 26)
-road(0, 392, 1300, 23)
-road(-405, 0, 24, 900)
-road(408, 0, 20, 900)
-road(0, -152, 790, 18)
-road(0, -332, 760, 12)
-// 校园内部环路
-road(-342, 0, 14, 660)
-road(348, 0, 12, 680)
-road(0, 327, 700, 12)
-// 路缘线
-const lineMat = new THREE.MeshBasicMaterial({ color: 0xf0eee2, transparent: true, opacity: 0.55 })
 function lane(x, z, w, d) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lineMat)
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ color: 0xf0eee2, transparent: true, opacity: 0.55 }))
   m.rotation.x = -Math.PI / 2
   m.position.set(x, 0.078, z)
   scene.add(m)
 }
-for (const z of [-402, -378, 380, 404]) lane(0, z, 1300, .5)
-for (const x of [-416, -394, 397, 419]) lane(x, 0, .5, 900)
+
+// 主要外部道路（与三期总平面及一期二期校园平面图关系一致）
+road(0, -410, 1340, 26)
+road(-405, 220, 24, 1480)
+road(408, 220, 20, 1480)
+road(0, -152, 790, 18)
+road(0, -338, 760, 12)
+road(0, 1082, 1280, 23)
+
+// 三期内部道路
+road(-342, 0, 14, 660)
+road(348, 0, 12, 680)
+road(0, 327, 700, 12)
+
+for (const z of [-423, -397, 1070, 1094]) lane(0, z, 1300, .5)
+for (const x of [-417, -393, 398, 418]) lane(x, 220, .5, 1480)
 lane(0, -143, 780, .45)
 lane(0, -161, 780, .45)
 lane(0, 321, 700, .45)
 
-// ---------------- 体育场与运动场 ----------------
-const trackTex = canvasTexture(1024, 656, (ctx, w, h) => {
-  ctx.fillStyle = '#779a61'; ctx.fillRect(0, 0, w, h)
-  // 足球场草坪条纹
-  for (let i = 0; i < 16; i++) {
-    ctx.fillStyle = i % 2 ? 'rgba(210,230,170,.10)' : 'rgba(20,60,30,.10)'
-    ctx.fillRect(0, i * h / 16, w, h / 16)
-  }
-  // 红色跑道
-  ctx.fillStyle = '#b55d4a'
-  ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 470, 288, 0, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#779a61'
-  ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 376, 205, 0, 0, Math.PI * 2); ctx.fill()
-  // 跑道分道线
-  ctx.strokeStyle = 'rgba(255,235,220,.70)'; ctx.lineWidth = 2
-  for (let i = 0; i < 8; i++) {
-    const r = 1 - i * .035
-    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 466 * r, 284 * r, 0, 0, Math.PI * 2); ctx.stroke()
-  }
-  // 足球场线
-  ctx.strokeStyle = 'rgba(245,250,230,.65)'; ctx.lineWidth = 3
-  ctx.strokeRect(w / 2 - 150, h / 2 - 96, 300, 192)
-  ctx.beginPath(); ctx.moveTo(w / 2, h / 2 - 96); ctx.lineTo(w / 2, h / 2 + 96); ctx.stroke()
-  ctx.beginPath(); ctx.arc(w / 2, h / 2, 48, 0, Math.PI * 2); ctx.stroke()
-}, 1, 1)
-const trackMat = new THREE.MeshStandardMaterial({ map: trackTex, roughness: 0.95 })
-const track = new THREE.Mesh(new THREE.PlaneGeometry(215, 138), trackMat)
-track.rotation.x = -Math.PI / 2
-track.position.set(-255, 0.055, -247)
-track.receiveShadow = true
-scene.add(track)
+// 一期二期内部道路 / 步道
+pavedRect(30, 545, 210, 65, 0.045)
+pavedRect(30, 760, 260, 45, 0.045)
+pavedRect(30, 900, 210, 100, 0.05)
+pavedRect(30, 1035, 130, 25, 0.08)
+pavedRect(-60, 760, 120, 55, 0.05)
+pavedRect(120, 900, 210, 110, 0.045)
 
-// ---------------- 建筑立面纹理 ----------------
+// 蔡家河（一期二期与未来三期之间）
+const riverMat = new THREE.MeshStandardMaterial({ color: 0x5d9fb5, roughness: 0.18, metalness: 0.12 })
+const river = new THREE.Mesh(new THREE.PlaneGeometry(1000, 30), riverMat)
+river.rotation.x = -Math.PI / 2
+river.position.set(0, 0.085, 376)
+scene.add(river)
+const bankMat = new THREE.MeshStandardMaterial({ color: 0xb7b59e, roughness: 1 })
+for (const z of [352, 400]) {
+  const bank = new THREE.Mesh(new THREE.PlaneGeometry(1000, 7), bankMat)
+  bank.rotation.x = -Math.PI / 2
+  bank.position.set(0, 0.086, z)
+  scene.add(bank)
+}
+// 跨蔡家河连接桥
+road(30, 376, 34, 92, 0.09)
+lane(22, 376, 1.2, 88)
+lane(38, 376, 1.2, 88)
+
+// 三期未来范围的淡蓝色覆盖与虚线边界
+const hatch = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.clearRect(0, 0, w, h)
+  ctx.strokeStyle = 'rgba(107,173,207,.20)'
+  ctx.lineWidth = 2
+  for (let i = -h; i < w + h; i += 28) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke()
+  }
+}, 5, 5)
+const futurePatch = new THREE.Mesh(new THREE.PlaneGeometry(760, 700), new THREE.MeshBasicMaterial({ map: hatch, transparent: true, opacity: 0.75, depthWrite: false }))
+futurePatch.rotation.x = -Math.PI / 2
+futurePatch.position.set(0, 0.095, -5)
+scene.add(futurePatch)
+function dashedRect(x, z, w, d, color = 0xa8d6e8) {
+  const pts = [new THREE.Vector3(-w / 2, 0, -d / 2), new THREE.Vector3(w / 2, 0, -d / 2), new THREE.Vector3(w / 2, 0, d / 2), new THREE.Vector3(-w / 2, 0, d / 2), new THREE.Vector3(-w / 2, 0, -d / 2)]
+  const geo = new THREE.BufferGeometry().setFromPoints(pts)
+  const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color, dashSize: 7, gapSize: 5, transparent: true, opacity: 0.75 }))
+  line.computeLineDistances()
+  line.position.set(x, 0.12, z)
+  scene.add(line)
+}
+dashedRect(0, 0, 730, 670)
+
+// ---------------- 运动场、篮球场 ----------------
+function makeTrackTexture() {
+  return canvasTexture(1024, 700, (ctx, w, h) => {
+    ctx.fillStyle = '#779a61'; ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 18; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(210,230,170,.10)' : 'rgba(20,60,30,.10)'
+      ctx.fillRect(0, i * h / 18, w, h / 18)
+    }
+    ctx.fillStyle = '#b55d4a'
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 470, 310, 0, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = '#779a61'
+    ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 372, 216, 0, 0, Math.PI * 2); ctx.fill()
+    ctx.strokeStyle = 'rgba(255,235,220,.70)'; ctx.lineWidth = 2
+    for (let i = 0; i < 8; i++) {
+      const r = 1 - i * .035
+      ctx.beginPath(); ctx.ellipse(w / 2, h / 2, 466 * r, 305 * r, 0, 0, Math.PI * 2); ctx.stroke()
+    }
+    ctx.strokeStyle = 'rgba(245,250,230,.65)'; ctx.lineWidth = 3
+    ctx.strokeRect(w / 2 - 160, h / 2 - 104, 320, 208)
+    ctx.beginPath(); ctx.moveTo(w / 2, h / 2 - 104); ctx.lineTo(w / 2, h / 2 + 104); ctx.stroke()
+    ctx.beginPath(); ctx.arc(w / 2, h / 2, 52, 0, Math.PI * 2); ctx.stroke()
+  }, 1, 1)
+}
+function addTrack(x, z, w, d, opacity = 1) {
+  const mat = new THREE.MeshStandardMaterial({ map: makeTrackTexture(), roughness: 0.95, transparent: opacity < 1, opacity })
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat)
+  m.rotation.x = -Math.PI / 2
+  m.position.set(x, 0.055, z)
+  m.receiveShadow = true
+  scene.add(m)
+  return m
+}
+// 三期体育场
+addTrack(-255, -247, 215, 138, 0.46)
+// 一期二期运动场
+addTrack(0, 605, 185, 112, 1)
+// 篮球场
+const basketballTex = canvasTexture(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#779a61'; ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = '#a05d44'; ctx.fillRect(40, 40, w - 80, h - 80)
+  ctx.strokeStyle = 'rgba(255,245,220,.88)'; ctx.lineWidth = 5
+  ctx.strokeRect(40, 40, w - 80, h - 80)
+  ctx.beginPath(); ctx.moveTo(w / 2, 40); ctx.lineTo(w / 2, h - 40); ctx.stroke()
+  ctx.beginPath(); ctx.arc(w / 2, 40, 55, 0, Math.PI); ctx.stroke()
+  ctx.beginPath(); ctx.arc(w / 2, h - 40, 55, Math.PI, Math.PI * 2); ctx.stroke()
+  ctx.strokeStyle = 'rgba(255,245,220,.75)'; ctx.lineWidth = 4
+  ctx.strokeRect(w / 2 - 70, h / 2 - 80, 140, 160)
+}, 1, 1)
+const basketball = new THREE.Mesh(new THREE.PlaneGeometry(60, 92), new THREE.MeshStandardMaterial({ map: basketballTex, roughness: .9 }))
+basketball.rotation.x = -Math.PI / 2
+basketball.position.set(100, .06, 605)
+scene.add(basketball)
+
+// ---------------- 建筑纹理 ----------------
 function facadeTexture(b) {
   const floors = Math.max(1, b.floors || Math.round(b.h / 4))
   const cols = Math.max(2, Math.round(b.w / 6))
   const style = b.style || 'grid'
   const palette = {
-    grid: ['#e6e5dd', '#4e7087', '#a6a7a2'],
-    tower: ['#f2f2eb', '#3f627a', '#c9cac4'],
-    teaching: ['#e9e7e0', '#57788d', '#b34f3e'],
-    dorm: ['#ddd2be', '#4f6570', '#b8aa91'],
-    library: ['#e9e6dc', '#3f6f8c', '#8b8f8d'],
-    glass: ['#dfe5e5', '#37637f', '#a9afab'],
-    admin: ['#e8e2d7', '#4e6f82', '#b14d3d'],
-    sport: ['#dfe4e3', '#3e6984', '#b6bcb9'],
-    art: ['#eae5da', '#476d85', '#b45a46'],
-    low: ['#e5ded2', '#557381', '#b7ad9c']
+    redbrick: ['#9c4735', '#304b5a', '#f0eee6'],
+    dorm: ['#8d3e35', '#2d4652', '#e4d6c2'],
+    training: ['#d8d6cc', '#435f70', '#b64f3d'],
+    comprehensive: ['#d9d7cc', '#456478', '#ad4d3e'],
+    canteen: ['#e4dfd2', '#476677', '#b25040'],
+    library: ['#e1e2dd', '#345d78', '#9ea5a2'],
+    report: ['#d6cebd', '#405c6d', '#b04f3d'],
+    meeting: ['#d8d0c1', '#4e6e7f', '#b05442'],
+    grid: ['#e6e5dd', '#4e7087', '#a6a7a2']
   }[style] || ['#e6e5dd', '#4e7087', '#a6a7a2']
   return canvasTexture(512, 512, (ctx, w, h) => {
     ctx.fillStyle = palette[0]; ctx.fillRect(0, 0, w, h)
     const fh = h / floors
     const cw = w / cols
-    for (let f = 0; f < floors; f++) {
-      const y = h - (f + 1) * fh
-      if (style === 'dorm') {
-        ctx.fillStyle = 'rgba(255,252,240,.22)'
-        ctx.fillRect(0, y + fh * .70, w, fh * .18)
+    if (style === 'redbrick') {
+      // 红砖 + 白色竖向遮阳/窗框（参考 1号教学楼）
+      for (let f = 0; f < floors; f++) {
+        const y = h - (f + 1) * fh
+        ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(0, y, w, fh * .05)
+        ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(0, y + fh * .93, w, fh * .07)
       }
       for (let c = 0; c < cols; c++) {
         const x = c * cw
-        const inset = style === 'glass' ? .12 : .22
-        ctx.fillStyle = palette[1]
-        ctx.fillRect(x + cw * inset, y + fh * 0.18, cw * (1 - inset * 2), fh * 0.63)
-        ctx.fillStyle = palette[0]
-        ctx.fillRect(x + cw * (inset + .12), y + fh * .24, cw * .13, fh * .5)
-        ctx.fillStyle = style === 'teaching' ? palette[2] : 'rgba(255,255,255,.12)'
-        if (style === 'teaching') ctx.fillRect(x + cw * .08, y + fh * .80, cw * .84, fh * .12)
-        if (style === 'admin') ctx.fillRect(0, y + fh * .82, w, fh * .12)
+        ctx.fillStyle = palette[1]; ctx.fillRect(x + cw * .30, fh * .15, cw * .40, h - fh * .55)
+        ctx.fillStyle = palette[2]; ctx.fillRect(x + cw * .18, 0, cw * .09, h); ctx.fillRect(x + cw * .73, 0, cw * .09, h)
       }
-      ctx.fillStyle = 'rgba(255,255,255,.08)'
-      ctx.fillRect(0, y, w, fh * .05)
+    } else if (style === 'dorm') {
+      for (let f = 0; f < floors; f++) {
+        const y = h - (f + 1) * fh
+        ctx.fillStyle = 'rgba(255,248,232,.18)'; ctx.fillRect(0, y + fh * .68, w, fh * .16)
+        for (let c = 0; c < cols; c++) {
+          const x = c * cw
+          ctx.fillStyle = palette[1]; ctx.fillRect(x + cw * .26, y + fh * .18, cw * .48, fh * .50)
+          ctx.fillStyle = palette[2]; ctx.fillRect(x + cw * .17, y + fh * .78, cw * .66, fh * .10)
+        }
+      }
+    } else {
+      for (let f = 0; f < floors; f++) {
+        const y = h - (f + 1) * fh
+        if (style === 'training' || style === 'comprehensive') {
+          ctx.fillStyle = palette[2]; ctx.fillRect(0, y + fh * .82, w, fh * .10)
+        }
+        for (let c = 0; c < cols; c++) {
+          const x = c * cw
+          const inset = .22
+          ctx.fillStyle = palette[1]
+          ctx.fillRect(x + cw * inset, y + fh * .18, cw * (1 - inset * 2), fh * .60)
+          ctx.fillStyle = palette[0]
+          ctx.fillRect(x + cw * (inset + .12), y + fh * .24, cw * .13, fh * .48)
+          ctx.fillStyle = 'rgba(255,255,255,.10)'
+          ctx.fillRect(0, y, w, fh * .05)
+        }
+      }
     }
-    // subtle noise and vertical color break
-    for (let i = 0; i < 1800; i++) {
-      ctx.fillStyle = rand() > .5 ? `rgba(255,255,255,${rr(.015,.05)})` : `rgba(0,0,0,${rr(.015,.05)})`
-      ctx.fillRect(rand() * w, rand() * h, rr(1, 4), rr(1, 3))
+    // 砖缝/颗粒
+    if (style === 'redbrick') {
+      ctx.strokeStyle = 'rgba(60,25,20,.12)'; ctx.lineWidth = 1
+      for (let y = 0; y < h; y += 9) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke() }
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = rand() > .5 ? 'rgba(255,220,180,.04)' : 'rgba(40,20,15,.06)'
+        ctx.fillRect(rand() * w, rand() * h, rr(3, 9), 2)
+      }
+    } else {
+      for (let i = 0; i < 1400; i++) {
+        ctx.fillStyle = rand() > .5 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.035)'
+        ctx.fillRect(rand() * w, rand() * h, rr(1, 4), rr(1, 3))
+      }
     }
   }, 1, 1)
 }
 
-function boxMesh(b, x, z, w, d, h, material) {
+function boxMesh(b, x, z, w, d, h, material, y0 = 0) {
   const geo = new THREE.BoxGeometry(w, h, d)
   const mesh = new THREE.Mesh(geo, material)
-  mesh.position.set(x, h / 2, z)
+  mesh.position.set(x, y0 + h / 2, z)
   mesh.castShadow = true
   mesh.receiveShadow = true
   scene.add(mesh)
   return mesh
 }
 
-function buildBlock(b) {
-  const tex = facadeTexture(b)
-  const side = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0.03 })
-  const roof = roofMat
-  const mats = [side, side, roof, roof, side, side]
-  let y0 = 0
-  if (b.style === 'tower' || b.style === 'library' || b.style === 'glass') {
-    // glass podium for the taller new buildings
-    const podiumH = b.style === 'library' ? 0 : 7
-    if (podiumH) {
-      const ptex = facadeTexture({ w: b.w + 12, floors: 2, style: 'glass' })
-      const pm = new THREE.MeshStandardMaterial({ map: ptex, roughness: .5, metalness: .1 })
-      boxMesh(b, b.x, b.z, b.w + 12, b.d + 12, podiumH, [pm, pm, roof, roof, pm, pm])
-      y0 = podiumH
-    }
+function ghostBox(b, x, z, w, d, h, y0 = 0, parent = scene) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), futureMat)
+  mesh.position.set(x, y0 + h / 2, z)
+  mesh.castShadow = false
+  parent.add(mesh)
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), edgeMat)
+  edges.position.copy(mesh.position)
+  parent.add(edges)
+  return mesh
+}
+
+function buildExistingBlock(b) {
+  const side = new THREE.MeshStandardMaterial({ map: facadeTexture(b), roughness: 0.72, metalness: 0.03 })
+  const mats = [side, side, roofMat, roofMat, side, side]
+  if (b.style === 'comprehensive') {
+    // 综合楼：中部大块 + 两端翼楼
+    boxMesh(b, b.x, b.z, b.w * .72, b.d, b.h, mats)
+    boxMesh(b, b.x - b.w * .38, b.z, b.w * .24, b.d * .72, b.h, mats)
+    boxMesh(b, b.x + b.w * .38, b.z, b.w * .24, b.d * .72, b.h, mats)
+  } else {
+    boxMesh(b, b.x, b.z, b.w, b.d, b.h, mats)
   }
-  const geo = new THREE.BoxGeometry(b.w, b.h - y0, b.d)
-  const mesh = new THREE.Mesh(geo, mats)
-  mesh.position.set(b.x, y0 + (b.h - y0) / 2, b.z)
-  mesh.castShadow = true
-  mesh.receiveShadow = true
-  scene.add(mesh)
-  // 女儿墙
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.3, 1.2, b.d + 1.3), roofMat)
-  cap.position.set(b.x, b.h + 0.55, b.z)
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.1, b.d + 1.2), roofMat)
+  cap.position.set(b.x, b.h + .5, b.z)
   cap.castShadow = true
   scene.add(cap)
-  // 高层屋顶设备
-  if (b.h > 35) {
-    const ac = new THREE.Mesh(new THREE.BoxGeometry(b.w * .32, 2.2, b.d * .32), darkMat)
-    ac.position.set(b.x, b.h + 2.1, b.z)
-    ac.castShadow = true
+  if (b.h > 32) {
+    const ac = new THREE.Mesh(new THREE.BoxGeometry(b.w * .28, 2, b.d * .28), darkMat)
+    ac.position.set(b.x, b.h + 2, b.z)
     scene.add(ac)
   }
 }
 
-function buildLibrary(b) {
-  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, floors: 8, style: 'library' }), roughness: 0.62, metalness: 0.06 })
-  const wing = 27
-  const h = b.h
-  const cw = b.w - wing * 2
-  const cd = b.d - wing * 2
-  for (const s of [-1, 1]) {
-    // north/south wings
-    boxMesh(b, b.x, b.z + s * (b.d / 2 - wing / 2), b.w, wing, h, [side, side, roofMat, roofMat, side, side])
-    // west/east wings
-    boxMesh(b, b.x + s * (b.w / 2 - wing / 2), b.z, wing, cd, h, [side, side, roofMat, roofMat, side, side])
+function buildMainTeaching(b) {
+  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'redbrick', floors: 8 }), roughness: 0.73 })
+  const mats = [side, side, roofMat, roofMat, side, side]
+  boxMesh(b, b.x, b.z, b.w, b.d, b.h, mats)
+  // 白色中央门厅/潮白讲堂
+  const lobby = boxMesh(b, b.x - 12, b.z + b.d / 2 + 3, 42, 8, 22, [whiteMat, whiteMat, roofMat, roofMat, whiteMat, whiteMat])
+  const signTex = canvasTexture(700, 180, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = '#5b3a2f'; ctx.font = '700 108px "Microsoft YaHei", "PingFang SC", sans-serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('潮白讲堂', w / 2, h / 2)
+  }, 1, 1)
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(21, 5.4), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }))
+  sign.position.set(b.x - 12, 15.5, b.z + b.d / 2 + 7.1)
+  scene.add(sign)
+  // 屋顶女儿墙
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.2, b.d + 1.2), roofMat)
+  cap.position.set(b.x, b.h + .5, b.z)
+  cap.castShadow = true
+  scene.add(cap)
+  // 入口台阶
+  for (let i = 0; i < 5; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(54 - i * 3, 0.5, 10 - i * 1.2), whiteMat)
+    s.position.set(b.x - 12, .25 + i * .5, b.z + b.d / 2 + 8 + i * 1.1)
+    s.receiveShadow = true
+    scene.add(s)
   }
-  // 中庭玻璃顶
-  const glass = new THREE.Mesh(new THREE.ConeGeometry(Math.min(cw, cd) * .46, 13, 4), glassMat)
-  glass.rotation.y = Math.PI / 4
-  glass.position.set(b.x, h + 6.2, b.z)
-  glass.castShadow = true
-  scene.add(glass)
-  const base = new THREE.Mesh(new THREE.BoxGeometry(cw * .86, 2.2, cd * .86), darkMat)
-  base.position.set(b.x, h + 1.1, b.z)
-  scene.add(base)
 }
 
-function buildArt(b) {
-  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, floors: 4, style: 'art' }), roughness: 0.72 })
-  const main = [side, side, roofMat, roofMat, side, side]
-  boxMesh(b, b.x - b.w * .22, b.z, b.w * .55, b.d, b.h, main)
-  boxMesh(b, b.x + b.w * .20, b.z - b.d * .35, b.w * .48, b.d * .3, b.h, main)
-  boxMesh(b, b.x + b.w * .20, b.z + b.d * .35, b.w * .48, b.d * .3, b.h, main)
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(b.w * .26, b.w * .26, b.h * .72, 24), glassMat)
-  glass.position.set(b.x + b.w * .18, b.h * .36, b.z)
-  glass.castShadow = true
-  scene.add(glass)
+function buildDome(b) {
+  const base = boxMesh(b, b.x, b.z, b.w * .95, b.d * .9, 5, [whiteMat, whiteMat, roofMat, roofMat, whiteMat, whiteMat])
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(Math.min(b.w, b.d) * .5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xf0eee5, roughness: .65 }))
+  dome.scale.y = .52
+  dome.position.set(b.x, 5, b.z)
+  dome.castShadow = true
+  scene.add(dome)
+  // 气膜分缝
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(.5, 13, .5), new THREE.MeshStandardMaterial({ color: 0xc7c3b6, roughness: .8 }))
+    rib.position.set(b.x + Math.cos(a) * b.w * .24, 8, b.z + Math.sin(a) * b.d * .22)
+    rib.rotation.z = Math.cos(a) * .35
+    scene.add(rib)
+  }
 }
 
-function gateSignTexture() {
-  return canvasTexture(1024, 160, (ctx, w, h) => {
-    ctx.fillStyle = '#f2f0e9'; ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#b08b54'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16)
-    ctx.fillStyle = '#273b45'; ctx.font = '700 104px "Microsoft YaHei", "PingFang SC", sans-serif'
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('北京城市学院', w / 2, h / 2 + 3)
+function signTexture(text) {
+  return canvasTexture(900, 150, (ctx, w, h) => {
+    ctx.fillStyle = '#f0eee6'; ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#b08b54'; ctx.lineWidth = 6; ctx.strokeRect(7, 7, w - 14, h - 14)
+    ctx.fillStyle = '#273b45'; ctx.font = '700 96px "Microsoft YaHei", "PingFang SC", sans-serif'
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, h / 2 + 3)
   }, 1, 1)
 }
-const signMat = new THREE.MeshStandardMaterial({ map: gateSignTexture(), roughness: .7 })
 
 function buildGate(b) {
   const g = new THREE.Group()
-  const pillarMat = whiteMat
   for (const s of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(4.6, 12, 4.6), pillarMat)
-    p.position.set(s * 14, 6, 0); p.castShadow = true; g.add(p)
+    const p = new THREE.Mesh(new THREE.BoxGeometry(4.4, 11, 4.4), whiteMat)
+    p.position.set(s * 13, 5.5, 0); p.castShadow = true; g.add(p)
   }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry(38, 4.5, 6.5), pillarMat)
-  beam.position.set(0, 13.6, 0); beam.castShadow = true; g.add(beam)
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(27, 4.1), signMat)
-  sign.position.set(0, 13.55, 3.35); g.add(sign)
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(41, 1.1, 9), roofMat)
-  roof.position.set(0, 16.3, 0); roof.castShadow = true; g.add(roof)
-  g.position.set(b.x, 0, b.z)
-  g.rotation.y = b.ry || 0
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(36, 4.2, 6), whiteMat)
+  beam.position.set(0, 12.7, 0); beam.castShadow = true; g.add(beam)
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.9), new THREE.MeshStandardMaterial({ map: signTexture('北京城市学院'), roughness: .7 }))
+  sign.position.set(0, 12.7, 3.25); g.add(sign)
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(39, 1, 8.5), roofMat)
+  roof.position.set(0, 15.2, 0); roof.castShadow = true; g.add(roof)
+  g.position.set(b.x, 0, b.z); g.rotation.y = b.ry || 0
   scene.add(g)
 }
 
-// ---------------- 建筑数据 ----------------
-const buildings = [
-  { name: '12#体育中心', x: -315, z: -315, w: 58, d: 58, h: 24, floors: 4, style: 'sport', key: true, kind: 'box', desc: '4层 · 24m · 体育中心（三期规划）' },
-  { name: '体育场', x: -255, z: -247, w: 215, d: 138, h: 1, floors: 0, key: true, kind: 'track', desc: '标准田径场 / 足球场' },
-  { name: '13#培训中心', x: -65, z: -302, w: 98, d: 42, h: 39.75, floors: 9, style: 'grid', key: true, desc: '9层 · 39.75m · 培训中心（三期规划）' },
-  { name: '1#实训楼', x: -65, z: -218, w: 100, d: 42, h: 49.5, floors: 9, style: 'grid', key: true, desc: '9层 · 49.5m · 实训楼（三期规划）' },
-  { name: '16#学研中心', x: 20, z: -304, w: 38, d: 36, h: 59.4, floors: 13, style: 'tower', key: true, desc: '13层 · 59.4m · 学研中心（三期规划）' },
-  { name: '14#学研中心', x: 78, z: -304, w: 38, d: 36, h: 59.4, floors: 13, style: 'tower', key: true, desc: '13层 · 59.4m · 学研中心（三期规划）' },
-  { name: '15#硕博楼', x: 49, z: -215, w: 108, d: 38, h: 46.15, floors: 11, style: 'tower', key: true, desc: '11层 · 46.15m · 硕博楼（三期规划）' },
-  { name: '11#展览中心', x: -252, z: -75, w: 82, d: 50, h: 15, floors: 2, style: 'glass', key: true, desc: '2层 · 15m · 展览中心（三期规划）' },
-  { name: '6#图书馆', x: -65, z: 0, w: 116, d: 104, h: 45, floors: 8, style: 'library', key: true, kind: 'library', desc: '8层 · 45m · 中央图书馆（三期规划）' },
-  { name: '10#行政办公楼', x: -260, z: 55, w: 86, d: 45, h: 18.75, floors: 3, style: 'admin', key: true, desc: '3层 · 18.75m · 行政办公楼（三期规划）' },
-  { name: '9#艺术楼', x: -292, z: 170, w: 78, d: 92, h: 24, floors: 4, style: 'art', key: true, kind: 'art', desc: '4层 · 24m · 艺术楼（三期规划）' },
-  { name: '8#校友之家', x: -172, z: 283, w: 86, d: 44, h: 6.5, floors: 1, style: 'low', key: false, desc: '1层 · 6.5m · 校友之家（三期规划）' },
-  { name: '2#教学楼', x: 48, z: -59, w: 66, d: 36, h: 24, floors: 5, style: 'teaching', key: true, desc: '5层 · 24m · 教学楼（三期规划）' },
-  { name: '3#教学楼', x: 48, z: 43, w: 66, d: 36, h: 24, floors: 5, style: 'teaching', key: false, desc: '5层 · 24m · 教学楼（三期规划）' },
-  { name: '4#教学楼', x: 48, z: 145, w: 66, d: 36, h: 24, floors: 5, style: 'teaching', key: false, desc: '5层 · 24m · 教学楼（三期规划）' },
-  { name: '5#教学楼', x: 48, z: 247, w: 66, d: 36, h: 24, floors: 5, style: 'teaching', key: true, desc: '5层 · 24m · 教学楼（三期规划）' },
-  { name: '1号宿舍楼', x: 160, z: 250, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '2号宿舍楼', x: 160, z: 196, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '3号宿舍楼', x: 160, z: 142, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '4号宿舍楼', x: 274, z: 247, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '5号宿舍楼', x: 274, z: 180, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '6号宿舍楼', x: 274, z: 114, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '7号宿舍楼', x: 206, z: 62, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '8号宿舍楼', x: 206, z: 10, w: 54, d: 36, h: 28, floors: 8, style: 'dorm', key: false, desc: '8层 · 约28m · 生活组团（已建成）' },
-  { name: '餐厅', x: 146, z: 78, w: 52, d: 30, h: 12, floors: 2, style: 'low', key: true, desc: '2层 · 12m · 学生餐厅（已建成）' },
-  { name: '生活组团', x: 208, z: 130, w: 160, d: 292, h: 28, floors: 8, kind: 'area', key: true, desc: '1—8号宿舍楼与餐厅（已建成生活组团）' },
-  { name: '南门', x: -70, z: 338, w: 34, d: 10, h: 18, kind: 'gate', key: true, desc: '南门（崇新街）' },
-  { name: '西门', x: -352, z: -18, w: 34, d: 10, h: 18, kind: 'gate', ry: -Math.PI / 2, key: true, desc: '西门（木燕路）' },
-  { name: '北门', x: 38, z: -338, w: 34, d: 10, h: 18, kind: 'gate', ry: Math.PI, key: true, desc: '北门（白马路）' }
+function buildCrane(x, z) {
+  const g = new THREE.Group()
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(3, 78, 3), craneMat); mast.position.set(0, 39, 0); g.add(mast)
+  const jib = new THREE.Mesh(new THREE.BoxGeometry(64, 2, 2.4), craneMat); jib.position.set(24, 78, 0); g.add(jib)
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(18, 2, 2.4), craneMat); counter.position.set(-20, 78, 0); g.add(counter)
+  const hook = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, 24, 5), darkMat); hook.position.set(36, 65, 0); g.add(hook)
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1, 8, 1), craneMat); top.position.set(0, 82, 0); g.add(top)
+  g.position.set(x, 0, z)
+  g.traverse(o => { if (o.isMesh) o.castShadow = true })
+  scene.add(g)
+}
+
+// ---------------- 建筑数据：一期 / 二期（已建成） ----------------
+const existingData = [
+  { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建，含潮白讲堂' },
+  { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 32, floors: 8, style: 'comprehensive', key: true, desc: '8层 · 约32m · 教学与办公综合楼' },
+  { name: '1#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 约26m · 实训楼' },
+  { name: '6#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
+  { name: '5#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
+  { name: '4#实训楼', x: -160, z: 632, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
+  { name: '3#实训楼', x: -160, z: 696, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
+  { name: '2#实训楼', x: -160, z: 738, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 约24m · 实训楼' },
+  { name: '会议中心', x: -160, z: 808, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 约18m · 会议中心' },
+  { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 约24m · 学生食堂' },
+  { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 27, floors: 5, style: 'library', key: true, desc: '5层 · 约27m · 图书馆' },
+  { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 约18m · 潮白讲堂/报告厅' },
+  { name: '气膜馆', x: 0, z: 942, w: 54, d: 46, h: 18, kind: 'dome', key: true, desc: '气膜体育馆“大白” · 室内运动场馆' },
+  { name: '运动场', x: 0, z: 605, w: 185, d: 112, h: 1, kind: 'track', key: true, desc: '田径场 / 足球场 / 篮球场' },
+  { name: '1—9号宿舍楼', x: 128, z: 650, w: 190, d: 410, h: 30, floors: 9, kind: 'area', key: true, desc: '1—9号学生宿舍楼，位于运动场东侧' },
+  { name: '1号宿舍楼', x: 55, z: 840, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '2号宿舍楼', x: 55, z: 800, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '3号宿舍楼', x: 55, z: 760, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '4号宿舍楼', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '5号宿舍楼', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '6号宿舍楼', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '7号宿舍楼', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '8号宿舍楼', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '9号宿舍楼', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', desc: '9层 · 约30m · 学生宿舍' },
+  { name: '南门', x: 30, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 学校主入口' },
+  { name: '西门', x: -242, z: 656, w: 34, d: 10, h: 17, kind: 'gate', ry: -Math.PI / 2, desc: '西门 · 木燕路方向' }
 ]
 
-// 建筑生成
-for (const b of buildings) {
-  const kind = b.kind || 'box'
-  if (kind === 'box') buildBlock(b)
-  else if (kind === 'library') buildLibrary(b)
-  else if (kind === 'art') buildArt(b)
-  else if (kind === 'gate') buildGate(b)
-}
-// 教学组团连接桥
-for (const z of [-8, 94, 196]) {
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 30), glassMat)
-  bridge.position.set(48, 14, z)
-  bridge.castShadow = true
-  scene.add(bridge)
-}
+// ---------------- 建筑数据：未来三期（在建/规划） ----------------
+const futureRaw = [
+  { name: '12#体育中心', x: -315, z: -315, w: 58, d: 58, h: 24, floors: 4, key: true, desc: '4层 · 24m · 未来三期规划' },
+  { name: '体育场', x: -255, z: -247, w: 215, d: 138, h: 1, kind: 'track', key: true, desc: '未来三期规划 · 田径场/足球场' },
+  { name: '13#培训中心', x: -65, z: -302, w: 98, d: 42, h: 39.75, floors: 9, key: true, desc: '9层 · 39.75m · 未来三期规划' },
+  { name: '1#实训楼', x: -65, z: -218, w: 100, d: 42, h: 49.5, floors: 9, key: true, desc: '9层 · 49.5m · 未来三期规划' },
+  { name: '16#学研中心', x: 20, z: -304, w: 38, d: 36, h: 59.4, floors: 13, key: true, desc: '13层 · 59.4m · 未来三期规划' },
+  { name: '14#学研中心', x: 78, z: -304, w: 38, d: 36, h: 59.4, floors: 13, key: true, desc: '13层 · 59.4m · 未来三期规划' },
+  { name: '15#硕博楼', x: 49, z: -215, w: 108, d: 38, h: 46.15, floors: 11, key: true, desc: '11层 · 46.15m · 未来三期规划' },
+  { name: '11#展览中心', x: -252, z: -75, w: 82, d: 50, h: 15, floors: 2, key: true, desc: '2层 · 15m · 未来三期规划' },
+  { name: '6#图书馆', x: -65, z: 0, w: 116, d: 104, h: 45, floors: 8, key: true, desc: '8层 · 45m · 未来三期规划' },
+  { name: '10#行政办公楼', x: -260, z: 55, w: 86, d: 45, h: 18.75, floors: 3, key: true, desc: '3层 · 18.75m · 未来三期规划' },
+  { name: '9#艺术楼', x: -292, z: 170, w: 78, d: 92, h: 24, floors: 4, key: true, desc: '4层 · 24m · 未来三期规划' },
+  { name: '8#校友之家', x: -172, z: 283, w: 86, d: 44, h: 6.5, floors: 1, desc: '1层 · 6.5m · 未来三期规划' },
+  { name: '2#教学楼', x: 48, z: -59, w: 66, d: 36, h: 24, floors: 5, key: true, desc: '5层 · 24m · 未来三期规划' },
+  { name: '3#教学楼', x: 48, z: 43, w: 66, d: 36, h: 24, floors: 5, desc: '5层 · 24m · 未来三期规划' },
+  { name: '4#教学楼', x: 48, z: 145, w: 66, d: 36, h: 24, floors: 5, desc: '5层 · 24m · 未来三期规划' },
+  { name: '5#教学楼', x: 48, z: 247, w: 66, d: 36, h: 24, floors: 5, desc: '5层 · 24m · 未来三期规划' },
+  { name: '1号宿舍楼', x: 160, z: 250, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '2号宿舍楼', x: 160, z: 196, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '3号宿舍楼', x: 160, z: 142, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '4号宿舍楼', x: 274, z: 247, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '5号宿舍楼', x: 274, z: 180, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '6号宿舍楼', x: 274, z: 114, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '7号宿舍楼', x: 206, z: 62, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '8号宿舍楼', x: 206, z: 10, w: 54, d: 36, h: 28, floors: 8, desc: '未来三期生活组团（规划）' },
+  { name: '餐厅', x: 146, z: 78, w: 52, d: 30, h: 12, floors: 2, key: true, desc: '未来三期生活组团（规划）' },
+  { name: '生活组团', x: 208, z: 130, w: 160, d: 292, h: 28, floors: 8, kind: 'area', key: true, desc: '未来三期生活组团（规划）' },
+  { name: '南门', x: -70, z: 338, w: 34, d: 10, h: 18, kind: 'gate', key: true, desc: '未来三期南侧出入口（规划）' },
+  { name: '西门', x: -352, z: -18, w: 34, d: 10, h: 18, kind: 'gate', ry: -Math.PI / 2, desc: '未来三期西门（规划）' },
+  { name: '北门', x: 38, z: -338, w: 34, d: 10, h: 18, kind: 'gate', ry: Math.PI, key: true, desc: '未来三期北门（规划）' }
+]
+const futureData = futureRaw.map(b => ({ ...b, period: 'future', name: `三期·${b.name}`, desc: `${b.desc} · 未来三期工程正在建设中，可能与实物存在不符` }))
+for (const b of existingData) b.period = 'existing'
+const allData = [...existingData, ...futureData]
 
-// 水景
-const pondRim = new THREE.Mesh(new THREE.CircleGeometry(1, 48), whiteMat)
-pondRim.rotation.x = -Math.PI / 2
-pondRim.scale.set(47, 26, 1)
-pondRim.position.set(-83, 0.10, 296)
-pondRim.receiveShadow = true
-scene.add(pondRim)
-const pond = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshStandardMaterial({ color: 0x5ca4bd, roughness: .18, metalness: .15 }))
-pond.rotation.x = -Math.PI / 2
-pond.scale.set(43, 22, 1)
-pond.position.set(-83, 0.13, 296)
-scene.add(pond)
-
-// 南入口广场
-pavedRect(-70, 318, 86, 30, 0.08)
+// 生成一期/二期建筑
+const craneSpots = [[-180, -150], [190, -260], [80, 160]]
+for (const [cx, cz] of craneSpots) buildCrane(cx, cz)
+for (const b of existingData) {
+  if (b.kind === 'mainTeaching') buildMainTeaching(b)
+  else if (b.kind === 'dome') buildDome(b)
+  else if (b.kind === 'gate') buildGate(b)
+  else if (b.kind === 'track' || b.kind === 'area') { /* 专用地面/空白区域 */ }
+  else buildExistingBlock(b)
+}
+// 生成未来三期（半透明蓝色示意）
+for (const raw of futureRaw) {
+  const b = { ...raw, period: 'future', name: `三期·${raw.name}` }
+  if (b.kind === 'track' || b.kind === 'area') continue
+  if (b.kind === 'gate') {
+    ghostBox(b, b.x - 13, b.z, 4, 4, 14)
+    ghostBox(b, b.x + 13, b.z, 4, 4, 14)
+    ghostBox(b, b.x, b.z, 34, 5, 4, 13)
+  } else {
+    ghostBox(b, b.x, b.z, b.w, b.d, b.h)
+  }
+}
+// 未来三期已有规划建筑之间的连桥
+for (const z of [-8, 94, 196]) ghostBox({}, 48, z, 12, 30, 8, 0, scene)
 
 // ---------------- 树木 ----------------
-function insideBuilding(x, z, margin = 8) {
-  for (const b of buildings) {
-    if (b.kind === 'area' || b.kind === 'track' || b.kind === 'gate') continue
+const existingFootprints = existingData.filter(b => !['track', 'area', 'gate', 'dome'].includes(b.kind))
+function insideExisting(x, z, margin = 8) {
+  for (const b of existingFootprints) {
+    if (Math.abs(x - b.x) < b.w / 2 + margin && Math.abs(z - b.z) < b.d / 2 + margin) return true
+  }
+  if (Math.abs(x) < 107 && Math.abs(z - 605) < 70) return true
+  if (Math.abs(z - 376) < 25) return true
+  return false
+}
+function insideFuture(x, z, margin = 8) {
+  for (const b of futureRaw) {
+    if (['area', 'track', 'gate'].includes(b.kind)) continue
     if (Math.abs(x - b.x) < b.w / 2 + margin && Math.abs(z - b.z) < b.d / 2 + margin) return true
   }
   if (Math.abs(x + 255) < 112 && Math.abs(z + 247) < 74) return true
-  if (Math.hypot((x + 83) / 56, (z - 296) / 33) < 1.15) return true
   return false
 }
 const treePositions = []
-for (let i = 0; i < 330; i++) {
+for (let i = 0; i < 380; i++) {
   const x = rr(-360, 360), z = rr(-333, 333)
-  if (!insideBuilding(x, z, 9) && !(Math.abs(z + 152) < 12) && !(Math.abs(z - 327) < 9)) treePositions.push([x, z, rr(.8, 1.3)])
+  if (!insideFuture(x, z, 9)) treePositions.push([x, z, rr(.78, 1.25), 'future'])
 }
-// 道路边明确种树
+for (let i = 0; i < 300; i++) {
+  const x = rr(-228, 228), z = rr(445, 1030)
+  if (!insideExisting(x, z, 8)) treePositions.push([x, z, rr(.8, 1.2), 'existing'])
+}
+// 道路边树
 for (const s of [-1, 1]) {
-  for (let t = -320; t <= 320; t += 24) {
-    if (Math.abs(t - 0) > 20) treePositions.push([s * 366, t, .9])
-    if (Math.abs(t + 70) > 20) treePositions.push([s * 330, t, .85])
+  for (let t = -320; t <= 1000; t += 25) {
+    if (Math.abs(t - 376) > 25) treePositions.push([s * 365, t, .85, 'existing'])
   }
 }
 const trunkGeo = new THREE.CylinderGeometry(.32, .48, 4, 6)
@@ -480,9 +626,7 @@ trunks.castShadow = false
 leaves.castShadow = false
 scene.add(trunks, leaves)
 
-// ---------------- UI / 交互 ----------------
-const data = buildings.filter(b => b.kind !== 'box' || b.d !== undefined)
-const byName = new Map(data.map(b => [b.name, b]))
+// ---------------- 标签与界面 ----------------
 const listEl = document.querySelector('#buildingList')
 const searchEl = document.querySelector('#search')
 const countEl = document.querySelector('#buildingCount')
@@ -495,53 +639,29 @@ document.querySelector('#app').appendChild(pinsRoot)
 
 let currentName = ''
 let flight = null
-let dragged = false
-
-function metaFor(b) {
-  if (!b) return ''
-  if (b.kind === 'track') return '标准田径场 · 足球场'
-  if (b.kind === 'gate') return '校园出入口'
-  if (b.kind === 'area') return '已建成生活组团'
-  return `${b.floors || 0}F · ${b.h}m`
-}
-
-function matches(b, q) {
-  return !q || b.name.toLowerCase().includes(q.toLowerCase()) || (b.desc || '').toLowerCase().includes(q.toLowerCase())
-}
-const listed = [...data].sort((a, b) => (Number(!!b.key) - Number(!!a.key)) || a.name.localeCompare(b.name, 'zh-CN'))
-function renderList() {
-  const q = searchEl.value.trim()
-  const items = listed.filter(b => matches(b, q))
-  countEl.textContent = `${items.length} 个`
-  listEl.replaceChildren(...items.map(b => {
-    const btn = document.createElement('button')
-    btn.type = 'button'; btn.textContent = b.name; btn.title = `飞近查看：${b.name}`
-    btn.classList.toggle('active', b.name === currentName)
-    btn.addEventListener('click', () => flyTo(b))
-    return btn
-  }))
-}
-renderList()
-searchEl.addEventListener('input', renderList)
+let activeView = 'all'
 
 const pins = []
-for (const b of data.filter(b => b.key)) {
+for (const b of allData.filter(b => b.key)) {
   const el = document.createElement('button')
-  el.type = 'button'; el.className = 'pin'; el.textContent = b.name
+  el.type = 'button'; el.className = `pin ${b.period === 'future' ? 'future' : ''}`; el.textContent = b.name
   el.addEventListener('click', () => flyTo(b))
   pinsRoot.appendChild(el)
   pins.push({ el, b })
 }
 
+function setActiveView(name) {
+  activeView = name
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === name))
+}
+const views = {
+  all: { pos: [780, 700, 1760], target: [0, 10, 350] },
+  existing: { pos: [500, 410, 1470], target: [0, 10, 740] },
+  future: { pos: [560, 450, 880], target: [0, 10, -10] }
+}
 function aspectFactor() {
   const a = window.innerWidth / window.innerHeight
   return a < 1.15 ? Math.min(2.35, 1.12 / a) : 1
-}
-const views = {
-  overview: { pos: [430, 370, 570], target: [0, 8, -10] },
-  axis: { pos: [0, 165, 390], target: [0, 8, 30] },
-  north: { pos: [110, 255, 170], target: [-55, 6, -225] },
-  living: { pos: [350, 190, 300], target: [205, 6, 135] }
 }
 function hideFocus() {
   focusCard.hidden = true
@@ -552,13 +672,13 @@ function hideFocus() {
 function showFocus(b) {
   currentName = b.name
   focusName.textContent = b.name
-  focusMeta.textContent = b.desc || metaFor(b)
+  focusMeta.textContent = b.desc || ''
   focusCard.hidden = false
   for (const x of listEl.querySelectorAll('button')) x.classList.toggle('active', x.textContent === b.name)
   for (const p of pins) p.el.classList.toggle('active', p.b.name === b.name)
 }
 function setView(name) {
-  const v = views[name] || views.overview
+  const v = views[name] || views.all
   flight = null
   controls.enabled = true
   const target = new THREE.Vector3(...v.target)
@@ -566,15 +686,16 @@ function setView(name) {
   const dir = pos.clone().sub(target)
   camera.position.copy(target).add(dir.multiplyScalar(aspectFactor()))
   controls.target.copy(target)
+  setActiveView(name)
   hideFocus()
   controls.update()
 }
 function flyTo(b) {
   const isArea = b.kind === 'area'
   const h = isArea ? 0 : b.h
-  const center = new THREE.Vector3(b.x, isArea ? 4 : h * .36, b.z)
+  const center = new THREE.Vector3(b.x, isArea ? 5 : h * .36, b.z)
   const span = Math.max(b.w || 0, b.d || 0, h || 0, 1)
-  const distance = Math.max(28, span * (b.kind === 'track' ? 1.25 : 1.7) + 14)
+  const distance = Math.max(30, span * (b.kind === 'track' ? 1.25 : 1.7) + 14)
   const dir = new THREE.Vector3(.55, .34, 1).normalize()
   const toPos = center.clone().add(dir.multiplyScalar(distance * aspectFactor()))
   flight = {
@@ -585,18 +706,44 @@ function flyTo(b) {
   controls.enabled = false
   showFocus(b)
 }
-document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
-  setView(btn.dataset.view)
-  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn))
-}))
-document.querySelector('#focusBack').addEventListener('click', () => {
-  setView('overview')
-  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === 'overview'))
-})
-document.querySelector('#resetView').addEventListener('click', () => {
-  setView('overview')
-  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === 'overview'))
-})
+function matches(b, q) {
+  return !q || b.name.toLowerCase().includes(q.toLowerCase()) || (b.desc || '').toLowerCase().includes(q.toLowerCase())
+}
+function makeButton(b, totalFuture) {
+  const btn = document.createElement('button')
+  btn.type = 'button'; btn.textContent = b.name; btn.title = `飞近查看：${b.name}`
+  if (b.period === 'future') btn.classList.add('future')
+  btn.classList.toggle('active', b.name === currentName)
+  btn.addEventListener('click', () => flyTo(b))
+  return btn
+}
+function renderList() {
+  const q = searchEl.value.trim()
+  const sections = [
+    { title: '一期二期 · 已建成', period: 'existing', items: existingData },
+    { title: '未来三期 · 在建（示意）', period: 'future', items: futureData }
+  ]
+  const nodes = []
+  let total = 0
+  for (const sec of sections) {
+    const items = sec.items.filter(b => matches(b, q))
+    if (!items.length) continue
+    total += items.length
+    const head = document.createElement('div')
+    head.className = `list-section ${sec.period === 'future' ? 'future' : ''}`
+    head.textContent = sec.title
+    nodes.push(head)
+    for (const b of items) nodes.push(makeButton(b, false))
+  }
+  listEl.replaceChildren(...nodes)
+  countEl.textContent = `${total} 个`
+}
+renderList()
+searchEl.addEventListener('input', renderList)
+
+document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)))
+document.querySelector('#focusBack').addEventListener('click', () => setView(activeView))
+document.querySelector('#resetView').addEventListener('click', () => setView('existing'))
 
 function zoomBy(f) {
   const dir = camera.position.clone().sub(controls.target)
@@ -616,20 +763,20 @@ document.querySelector('#closeSource').addEventListener('click', () => sourceMod
 sourceModal.addEventListener('click', e => { if (e.target === sourceModal) sourceModal.hidden = true })
 window.addEventListener('keydown', e => { if (e.key === 'Escape') sourceModal.hidden = true })
 
-// 相机与标签
 function updateLabels() {
   const w = window.innerWidth, h = window.innerHeight
   const v = new THREE.Vector3()
   const used = []
   for (const p of pins) {
-    v.set(p.b.x, p.b.kind === 'area' ? 12 : Math.max(p.b.h * .55, 2), p.b.z).project(camera)
+    const y = p.b.kind === 'area' ? 12 : Math.max((p.b.h || 0) * .55, 2)
+    v.set(p.b.x, y, p.b.z).project(camera)
     let visible = v.z < 1 && v.z > -1 && v.x > -1.05 && v.x < 1.05 && v.y > -1.08 && v.y < 1.08
     let left = 0, top = 0, box = null
     if (visible) {
       left = (v.x * .5 + .5) * w
       top = (-v.y * .5 + .5) * h
-      const width = Math.max(54, p.b.name.length * 10 + 22)
-      box = [left - width / 2, top - 24, left + width / 2, top]
+      const width = Math.max(58, p.b.name.length * 10 + 22)
+      box = [left - width / 2, top - 25, left + width / 2, top]
       if (used.some(r => !(box[2] < r[0] || box[0] > r[2] || box[3] < r[1] || box[1] > r[3]))) visible = false
     }
     p.el.hidden = !visible
@@ -640,14 +787,13 @@ function updateLabels() {
     }
   }
 }
-
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(window.innerWidth, window.innerHeight)
 }
 window.addEventListener('resize', resize)
-setView('overview')
+setView('existing')
 
 let first = true
 function animate(now) {
