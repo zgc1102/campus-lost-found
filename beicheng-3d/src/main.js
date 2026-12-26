@@ -162,7 +162,10 @@ road(408, 220, 20, 1480)
 road(0, -152, 790, 18)
 road(0, -338, 760, 12)
 road(0, 1082, 1280, 23)
-road(-155, 650, 245, 12, 0.085)
+road(-195, 650, 126, 12, 0.085)
+road(-135, 715, 12, 570, 0.075)
+addGreenStrip(-190, 632, 96, 9)
+addGreenStrip(-190, 668, 96, 9)
 
 // 三期内部道路
 road(-342, 0, 14, 660)
@@ -183,23 +186,10 @@ pavedRect(30, 1035, 130, 25, 0.08)
 pavedRect(-60, 760, 120, 55, 0.05)
 pavedRect(120, 900, 210, 110, 0.045)
 
-// 蔡家河（一期二期与未来三期之间）
-const riverMat = new THREE.MeshStandardMaterial({ color: 0x5d9fb5, roughness: 0.18, metalness: 0.12 })
-const river = new THREE.Mesh(new THREE.PlaneGeometry(1000, 30), riverMat)
-river.rotation.x = -Math.PI / 2
-river.position.set(0, 0.085, 376)
-scene.add(river)
-const bankMat = new THREE.MeshStandardMaterial({ color: 0xb7b59e, roughness: 1 })
-for (const z of [352, 400]) {
-  const bank = new THREE.Mesh(new THREE.PlaneGeometry(1000, 7), bankMat)
-  bank.rotation.x = -Math.PI / 2
-  bank.position.set(0, 0.086, z)
-  scene.add(bank)
-}
-// 跨蔡家河连接桥
-road(30, 376, 34, 92, 0.09)
-lane(22, 376, 1.2, 88)
-lane(38, 376, 1.2, 88)
+// 北侧校内道路（原蓝色区域按用户指正改为马路）
+road(0, 376, 1000, 30, 0.075)
+lane(0, 362, 1000, .45)
+lane(0, 390, 1000, .45)
 
 // 三期未来范围的淡蓝色覆盖与虚线边界
 const hatch = canvasTexture(256, 256, (ctx, w, h) => {
@@ -376,6 +366,50 @@ function ghostBox(b, x, z, w, d, h, y0 = 0, parent = scene) {
   return mesh
 }
 
+function buildParking(b) {
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x50534d, roughness: .95 })
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xf0eee2, transparent: true, opacity: .7 })
+  const lot = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), asphalt)
+  lot.rotation.x = -Math.PI / 2; lot.position.set(b.x, .065, b.z); lot.receiveShadow = true; scene.add(lot)
+  for (let i = -Math.floor(b.w / 4); i <= Math.floor(b.w / 4); i++) {
+    const line = new THREE.Mesh(new THREE.PlaneGeometry(.28, b.d - 3), lineMat)
+    line.rotation.x = -Math.PI / 2; line.position.set(b.x + i * 4, .075, b.z); scene.add(line)
+  }
+  const carMat = new THREE.MeshStandardMaterial({ color: 0xb9c0c4, roughness: .55, metalness: .2 })
+  for (let i = -3; i <= 3; i += 2) {
+    const car = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.35, 5.0), carMat)
+    car.position.set(b.x + i * 8, .8, b.z); car.castShadow = true; scene.add(car)
+  }
+}
+
+function buildGarden(b) {
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(b.w, b.d), grassMat)
+  lawn.rotation.x = -Math.PI / 2; lawn.position.set(b.x, .07, b.z); scene.add(lawn)
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(3.2, b.d - 12), paverMat)
+  path.rotation.x = -Math.PI / 2; path.position.set(b.x, .075, b.z); scene.add(path)
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x7a5b3c, roughness: .9 })
+  for (const z of [b.z - b.d * .28, b.z + b.d * .28]) {
+    for (const x of [b.x - 5.5, b.x + 5.5]) {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(4.2, .6, 1.2), benchMat)
+      bench.position.set(x, .65, z); bench.castShadow = true; scene.add(bench)
+    }
+  }
+  for (let i = 0; i < 18; i++) {
+    const flower = new THREE.Mesh(new THREE.SphereGeometry(.4, 6, 5), new THREE.MeshStandardMaterial({ color: [0xd76a5a, 0xe6c766, 0xc57aa0][i % 3], roughness: .8 }))
+    flower.position.set(b.x + (i % 2 ? -1 : 1) * (2.8 + (i % 5) * .9), .45, b.z - b.d / 2 + 8 + i * 2.6)
+    scene.add(flower)
+  }
+}
+
+function addGreenStrip(x, z, w, d) {
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(w, d), grassMat)
+  strip.rotation.x = -Math.PI / 2; strip.position.set(x, .075, z); scene.add(strip)
+  for (let i = -Math.floor(w / 12); i <= Math.floor(w / 12); i++) {
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(3.6, .55, 1.1), new THREE.MeshStandardMaterial({ color: 0x7a5b3c, roughness: .9 }))
+    bench.position.set(x + i * 10, .62, z + 2.8); scene.add(bench)
+  }
+}
+
 function buildTrainingC(b) {
   const t = 9
   const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'training', floors: b.floors || 6 }), roughness: .74 })
@@ -512,6 +546,15 @@ function buildMainTeaching(b) {
   const nameSign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 13), new THREE.MeshBasicMaterial({ map: nameTex, transparent: true, toneMapped: false }))
   nameSign.position.set(wingX - wingW * .18, 22, b.z + b.d / 2 + .8)
   scene.add(nameSign)
+  // 1号教学楼前的小花园
+  for (const sx of [-58, 58]) {
+    const bed = new THREE.Mesh(new THREE.BoxGeometry(32, 1.1, 7), new THREE.MeshStandardMaterial({ color: 0x4f7342, roughness: 1 }))
+    bed.position.set(b.x + sx, .55, b.z + b.d / 2 + 14); bed.castShadow = true; scene.add(bed)
+    for (let i = 0; i < 10; i++) {
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(.36, 6, 5), new THREE.MeshStandardMaterial({ color: [0xd76a5a, 0xe6c766, 0xc57aa0][i % 3], roughness: .8 }))
+      fl.position.set(b.x + sx - 14 + i * 3.1, 1.25, b.z + b.d / 2 + 14 + (i % 2 ? 1.4 : -1.4)); scene.add(fl)
+    }
+  }
   // 屋顶收口
   const cap = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 1.2, b.d + 1.2), roofMat)
   cap.position.set(b.x, h + .5, b.z)
@@ -758,12 +801,14 @@ const existingData = [
   { name: '潮白讲堂', x: 30, z: 523, w: 62, d: 10, h: 1, kind: 'area', key: true, desc: '1号教学楼中央白色门厅；宽台阶、深色玻璃门、潮白讲堂标识与入口花坛' },
   { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 42, floors: 10, style: 'comprehensive', key: true, desc: '10层 · 约42m · 教学与办公综合楼' },
   { name: '综合楼前大石头', x: -38, z: 900, w: 32, d: 16, h: 8, kind: 'stone', key: true, desc: '综合楼前的“北京城市学院”大石头（用户照片）' },
-  { name: '6#实训楼', x: -160, z: 488, w: 64, d: 40, h: 26, floors: 6, style: 'training', kind: 'trainingC', key: true, desc: '6层 · C字形实训楼（两翼 + 连廊）' },
-  { name: '5#实训楼', x: -160, z: 544, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
-  { name: '4#实训楼', x: -160, z: 600, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
-  { name: '3#实训楼', x: -160, z: 800, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼（2号北侧）' },
-  { name: '2#实训楼', x: -160, z: 930, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼，紧邻会议中心' },
-  { name: '会议中心', x: -160, z: 1046, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心（与南门同一水平，紧邻2#实训楼）' },
+  { name: '6#实训楼停车场', x: -183, z: 440, w: 70, d: 24, h: 1, kind: 'parking', key: true, desc: '6#实训楼北侧停车场' },
+  { name: '6#实训楼快递柜', x: -155, z: 460, w: 18, d: 4, h: 6, kind: 'lockers', key: true, desc: '6#实训楼旁快递柜 / 快递区' },
+  { name: '6#实训楼', x: -178, z: 488, w: 64, d: 40, h: 26, floors: 6, style: 'training', kind: 'trainingC', key: true, desc: '6层 · C字形实训楼（两翼 + 连廊）' },
+  { name: '5#实训楼', x: -178, z: 544, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
+  { name: '4#实训楼', x: -178, z: 600, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼' },
+  { name: '3#实训楼', x: -178, z: 800, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼（2号北侧）' },
+  { name: '2#实训楼', x: -178, z: 930, w: 64, d: 40, h: 24, floors: 6, style: 'training', kind: 'trainingC', desc: '6层 · C字形实训楼，紧邻会议中心' },
+  { name: '会议中心', x: -178, z: 1046, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心（与南门同一水平，紧邻2#实训楼）' },
   { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 学生食堂，运动场东侧' },
   { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 24, floors: 5, style: 'redbrick', kind: 'library', key: true, desc: '5层 · 红砖图书馆，位于校园东南角，屋内有方形中庭' },
   { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 报告厅' },
@@ -775,10 +820,11 @@ const existingData = [
   { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
   { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '7号学生公寓', x: 162, z: 596, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
-  { name: '8号学生公寓', x: 162, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
-  { name: '9号学生公寓', x: 162, z: 460, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
-  { name: '北侧快递柜', x: 112, z: 446, w: 26, d: 5, h: 6, kind: 'lockers', key: true, desc: '北侧快递柜（补在北门 / 1号教学楼北侧一带）' },
+  { name: '7号学生公寓', x: 156, z: 590, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
+  { name: '8号学生公寓', x: 156, z: 525, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '9号学生公寓', x: 156, z: 460, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
+  { name: '北侧快递柜', x: 112, z: 446, w: 26, d: 5, h: 6, kind: 'lockers', key: true, desc: '1号教学楼北侧快递柜' },
+  { name: '7—9号公寓前花园', x: 112, z: 525, w: 18, d: 175, h: 1, kind: 'garden', key: true, desc: '7—9号学生公寓前休息花园' },
   { name: '北门', x: 150, z: 430, w: 34, d: 10, h: 17, kind: 'gate', ry: Math.PI, key: true, desc: '北门 · 校园北侧出入口' },
   { name: '南门', x: -38, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 正对综合楼 / 大石头' },
   { name: '西门', x: -242, z: 656, w: 34, d: 10, h: 17, kind: 'gate', ry: -Math.PI / 2, desc: '西门 · 木燕路方向' }
@@ -832,6 +878,8 @@ for (const b of existingData) {
   else if (b.kind === 'library') buildLibrary(b)
   else if (b.kind === 'stone') buildStone(b)
   else if (b.kind === 'trainingC') buildTrainingC(b)
+  else if (b.kind === 'parking') buildParking(b)
+  else if (b.kind === 'garden') buildGarden(b)
   else if (b.kind === 'track' || b.kind === 'area') { /* 专用地面/空白区域 */ }
   else buildExistingBlock(b)
 }
