@@ -188,6 +188,9 @@ export const api = {
   accountLogin(body) {
     return call('/account/login', { method: 'POST', body: JSON.stringify(body) })
   },
+  accountCaptcha(body) {
+    return call('/account/captcha', { method: 'POST', body: JSON.stringify(body), skipCacheClear: true, cache: 'no-store' })
+  },
   accountSendCode(body) {
     return call('/account/send-code', { method: 'POST', body: JSON.stringify(body), skipCacheClear: true })
   },

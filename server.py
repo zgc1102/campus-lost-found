@@ -16,6 +16,7 @@ import collections
 import queue
 import random
 import re
+import secrets
 import socket
 import string
 import subprocess
@@ -98,6 +99,16 @@ SMS_SEND_LOG = {}       # phone|purpose -> [timestamps]
 SMS_IP_SEND_LOG = {}    # ip -> [timestamps]
 SMS_CHECK_FAILS = {}    # phone|purpose -> [timestamps]
 SMS_USED_CODES = {}     # sha256(phone|purpose|code) -> expire ts
+CAPTCHA_LOCK = threading.Lock()
+CAPTCHA_CHALLENGES = {}  # challenge id -> target/phone/purpose/owner/expires/attempts
+CAPTCHA_CREATE_LOG = {}  # ip -> [timestamps]
+CAPTCHA_DISABLED_FILE = os.path.join(PRIVATE_DIR, "captcha_disabled")
+CAPTCHA_WIDTH = 320
+CAPTCHA_HEIGHT = 180
+CAPTCHA_PIECE = 50
+CAPTCHA_TTL = 180
+CAPTCHA_MAX_ATTEMPTS = 3
+CAPTCHA_TOLERANCE = 0.02
 
 PUBLIC_STATUS = ("approved", "claimed", "closed")
 ALLOWED_STATUS = ("pending", "approved", "rejected", "claimed", "closed", "removed", "hidden")
@@ -518,6 +529,164 @@ def _sms_provider_message(result, fallback="短信服务暂时不可用，请稍
     if code in ("FUNCTION_NOT_OPENED", "CONFIG"):
         return "短信认证服务尚未配置完成，请联系管理员"
     return fallback
+
+
+def _captcha_disabled():
+    """应急开关：private/captcha_disabled 存在时关闭人机验证，保留短信限流。"""
+    if os.path.exists(CAPTCHA_DISABLED_FILE):
+        return True
+    return str(os.environ.get("CAPTCHA_DISABLED") or "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _captcha_cleanup_locked(now):
+    for key in [k for k, v in CAPTCHA_CHALLENGES.items() if float(v.get("expires") or 0) <= now]:
+        CAPTCHA_CHALLENGES.pop(key, None)
+
+
+def _captcha_create_allow(ip):
+    now = time.time()
+    key = ip or "unknown"
+    with CAPTCHA_LOCK:
+        arr = [x for x in CAPTCHA_CREATE_LOG.get(key, []) if now - x < 3600]
+        if len(arr) >= 100:
+            return False
+        CAPTCHA_CREATE_LOG[key] = (arr + [now])[-110:]
+    for key2 in list(CAPTCHA_CREATE_LOG.keys()):
+        if len(CAPTCHA_CREATE_LOG[key2]) > 110:
+            CAPTCHA_CREATE_LOG[key2] = CAPTCHA_CREATE_LOG[key2][-110:]
+    return True
+
+
+def _captcha_generate():
+    """服务端生成拾光里配色的拼图；正确答案只返回给服务端内部。"""
+    import io as _io
+    from PIL import Image, ImageDraw
+
+    w, h, p = CAPTCHA_WIDTH, CAPTCHA_HEIGHT, CAPTCHA_PIECE
+    rng = random.Random()
+    base = Image.new("RGB", (w, h))
+    draw = ImageDraw.Draw(base)
+    top = (42, 18, 68)
+    bottom = (91, 42, 145)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        draw.line((0, y, w, y), fill=color)
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    palette = [(236, 207, 140), (164, 116, 214), (248, 240, 255), (25, 12, 38), (116, 67, 168)]
+    for _ in range(20):
+        cx = rng.randint(-20, w + 20)
+        cy = rng.randint(-20, h + 20)
+        radius = rng.randint(14, 54)
+        color = rng.choice(palette) + (rng.randint(28, 82),)
+        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
+    for _ in range(7):
+        cx = rng.randint(12, w - 12)
+        cy = rng.randint(12, h - 12)
+        radius = rng.randint(4, 9)
+        color = rng.choice([(236, 207, 140, 185), (255, 255, 255, 155), (164, 116, 214, 160)])
+        od.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=color)
+    for _ in range(4):
+        cx = rng.randint(20, w - 20)
+        cy = rng.randint(20, h - 20)
+        size = rng.randint(8, 16)
+        color = rng.choice([(236, 207, 140, 150), (255, 255, 255, 125)])
+        points = [(cx, cy - size), (cx + size // 4, cy - size // 4), (cx + size, cy),
+                  (cx + size // 4, cy + size // 4), (cx, cy + size),
+                  (cx - size // 4, cy + size // 4), (cx - size, cy),
+                  (cx - size // 4, cy - size // 4)]
+        od.polygon(points, fill=color)
+    base = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
+
+    max_x = w - p
+    target_x = 28 + secrets.randbelow(max(1, max_x - 48))
+    target_y = 44 + secrets.randbelow(max(1, h - p - 72))
+    piece = base.crop((target_x, target_y, target_x + p, target_y + p)).convert("RGBA")
+    mask = Image.new("L", (p, p), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, p - 1, p - 1), radius=9, fill=255)
+    piece.putalpha(mask)
+    ImageDraw.Draw(piece).rounded_rectangle((1, 1, p - 2, p - 2), radius=9,
+                                           outline=(226, 196, 126, 255), width=2)
+    bg = base.copy()
+    ImageDraw.Draw(bg).rounded_rectangle(
+        (target_x, target_y, target_x + p, target_y + p), radius=9,
+        fill=(242, 234, 251), outline=(216, 181, 106), width=2
+    )
+    b1 = _io.BytesIO()
+    b2 = _io.BytesIO()
+    bg.save(b1, format="PNG", optimize=True)
+    piece.save(b2, format="PNG", optimize=True)
+
+    def data_url(buf):
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+    return {
+        "background": data_url(b1),
+        "piece": data_url(b2),
+        "pieceY": target_y,
+        "pieceSize": p,
+        "width": w,
+        "height": h,
+        "target": target_x / max_x,
+    }
+
+
+def _captcha_create(phone, purpose, owner):
+    challenge = _captcha_generate()
+    cid = "cap_" + secrets.token_urlsafe(24)
+    now = time.time()
+    with CAPTCHA_LOCK:
+        _captcha_cleanup_locked(now)
+        CAPTCHA_CHALLENGES[cid] = {
+            "target": challenge["target"],
+            "phone": phone,
+            "purpose": purpose,
+            "owner": owner or "",
+            "expires": now + CAPTCHA_TTL,
+            "attempts": 0,
+        }
+        if len(CAPTCHA_CHALLENGES) > 3000:
+            for old in sorted(CAPTCHA_CHALLENGES, key=lambda k: CAPTCHA_CHALLENGES[k].get("expires", 0))[:500]:
+                CAPTCHA_CHALLENGES.pop(old, None)
+    return {
+        "id": cid,
+        "background": challenge["background"],
+        "piece": challenge["piece"],
+        "pieceY": challenge["pieceY"],
+        "pieceSize": challenge["pieceSize"],
+        "width": challenge["width"],
+        "height": challenge["height"],
+        "expiresIn": CAPTCHA_TTL,
+    }
+
+
+def _captcha_verify(challenge_id, answer, phone, purpose, owner):
+    if not challenge_id or answer is None:
+        return False, True
+    try:
+        value = float(answer)
+    except (TypeError, ValueError):
+        return False, True
+    if not math.isfinite(value) or value < 0 or value > 1:
+        return False, True
+    now = time.time()
+    with CAPTCHA_LOCK:
+        _captcha_cleanup_locked(now)
+        rec = CAPTCHA_CHALLENGES.get(challenge_id)
+        if not rec:
+            return False, True
+        if rec.get("phone") != phone or rec.get("purpose") != purpose or (rec.get("owner") or "") != (owner or ""):
+            CAPTCHA_CHALLENGES.pop(challenge_id, None)
+            return False, True
+        rec["attempts"] = int(rec.get("attempts") or 0) + 1
+        if abs(value - float(rec.get("target") or 0)) <= CAPTCHA_TOLERANCE:
+            CAPTCHA_CHALLENGES.pop(challenge_id, None)
+            return True, False
+        if rec["attempts"] >= CAPTCHA_MAX_ATTEMPTS:
+            CAPTCHA_CHALLENGES.pop(challenge_id, None)
+            return False, True
+        return False, False
 
 
 def load_claims():
@@ -4121,6 +4290,25 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(vision_analyze(img, mime))
 
 
+        if path == "/api/account/captcha":
+            body = self._read_body()
+            if _captcha_disabled():
+                return self._json({"disabled": True})
+            phone = re.sub(r"\D", "", str(body.get("phone") or ""))
+            purpose = str(body.get("purpose") or "register")
+            _chk = phone_check(phone)
+            if _chk["status"] == "red" or _chk["type"] != "mobile":
+                return self._json({"error": "请用 11 位手机号"}, 400)
+            if purpose not in ("register", "reset"):
+                return self._json({"error": "验证码用途不正确"}, 400)
+            if not _captcha_create_allow(self._client_ip()):
+                return self._json({"error": "验证请求过多，请稍后再试"}, 429)
+            try:
+                challenge = _captcha_create(phone, purpose, self._owner())
+            except Exception:
+                return self._json({"error": "人机验证暂时不可用，请稍后再试"}, 503)
+            return self._json(challenge)
+
         if path == "/api/account/send-code":
             body = self._read_body()
             phone = re.sub(r"\D", "", str(body.get("phone") or ""))
@@ -4140,6 +4328,18 @@ class Handler(BaseHTTPRequestHandler):
                 # 不泄露手机号是否注册；未注册时不发送。
                 if not acc:
                     return self._json({"ok": True, "message": "如果手机号已注册，验证码会发送到该手机"})
+            if not _captcha_disabled():
+                _cid = str(body.get("captchaId") or "")
+                _cx = body.get("captchaX")
+                if not _cid or _cx is None:
+                    return self._json({"error": "请先完成人机验证", "refresh": True, "captcha": True}, 403)
+                _ok_c, _refresh = _captcha_verify(_cid, _cx, phone, purpose, self._owner())
+                if not _ok_c:
+                    return self._json({
+                        "error": "人机验证已失效，请换一张" if _refresh else "拼图位置不对，请再试一次",
+                        "refresh": bool(_refresh),
+                        "captcha": True,
+                    }, 403)
             _ip = self._client_ip()
             _ok, _msg = _sms_send_allow(phone, purpose, _ip)
             if not _ok:

@@ -36,8 +36,33 @@ const resetPassword2 = ref('')
 const smsBusy = ref(false)
 const smsCountdown = ref(0)
 let smsTimer = null
+const captchaOpen = ref(false)
+const captcha = ref(null)
+const captchaPurpose = ref('register')
+const captchaX = ref(0)
+const captchaBusy = ref(false)
+const captchaFetching = ref(false)
+const captchaError = ref('')
+const captchaBgLoaded = ref(false)
+const captchaPieceLoaded = ref(false)
+const captchaReady = computed(() => Boolean(captcha.value) && captchaBgLoaded.value && captchaPieceLoaded.value && !captchaFetching.value)
+const captchaPiecePct = computed(() => {
+  if (!captcha.value || !captcha.value.width) return 0
+  return Math.max(1, Math.min(45, Number(captcha.value.pieceSize) / Number(captcha.value.width) * 100))
+})
+const captchaLeftPct = computed(() => {
+  const value = Number(captchaX.value)
+  if (!Number.isFinite(value)) return 0
+  const ratio = Math.max(0, Math.min(1, value / 1000))
+  return ratio * Math.max(0, 100 - captchaPiecePct.value)
+})
+const captchaTopPct = computed(() => {
+  if (!captcha.value || !captcha.value.height) return 0
+  return Number(captcha.value.pieceY) / Number(captcha.value.height) * 100
+})
 
 function setAuthMode(mode) {
+  closeCaptcha()
   authMode.value = mode
   authMsg.value = ''
   authOk.value = false
@@ -71,6 +96,70 @@ function saveSession(r) {
   clearApiCache()
 }
 
+function resetCaptchaState() {
+  captcha.value = null
+  captchaX.value = 0
+  captchaError.value = ''
+  captchaBgLoaded.value = false
+  captchaPieceLoaded.value = false
+}
+
+function closeCaptcha() {
+  captchaOpen.value = false
+  captchaBusy.value = false
+  captchaFetching.value = false
+  resetCaptchaState()
+}
+
+function captchaSourceMatches(event) {
+  if (!captcha.value || !event || !event.target) return false
+  const src = event.target.getAttribute('src') || ''
+  return src === captcha.value.background || src === captcha.value.piece
+}
+
+function captchaImageFailed(event) {
+  if (!captchaSourceMatches(event)) return
+  captchaError.value = '验证图片加载失败，请点“换一张”重试'
+}
+
+function onCaptchaBgLoad(event) {
+  if (captcha.value && event && event.target && event.target.getAttribute('src') === captcha.value.background) {
+    captchaBgLoaded.value = true
+  }
+}
+
+function onCaptchaPieceLoad(event) {
+  if (captcha.value && event && event.target && event.target.getAttribute('src') === captcha.value.piece) {
+    captchaPieceLoaded.value = true
+  }
+}
+
+async function sendCodeNow(purpose, extra = {}) {
+  const p = phone.value.trim()
+  const r = await api.accountSendCode({ phone: p, purpose, ...extra })
+  authMsg.value = r.message || '验证码已发送'
+  authOk.value = true
+  startSmsCountdown()
+  return r
+}
+
+async function loadCaptcha(purpose) {
+  const p = phone.value.trim()
+  const r = await api.accountCaptcha({ phone: p, purpose })
+  if (r && r.disabled) {
+    await sendCodeNow(purpose)
+    return
+  }
+  if (!r || !r.id) throw new Error('人机验证加载失败，请重新获取')
+  captchaPurpose.value = purpose
+  captcha.value = r
+  captchaX.value = 0
+  captchaError.value = ''
+  captchaBgLoaded.value = false
+  captchaPieceLoaded.value = false
+  captchaOpen.value = true
+}
+
 async function sendSmsCode(purpose) {
   authMsg.value = ''
   authOk.value = false
@@ -82,14 +171,73 @@ async function sendSmsCode(purpose) {
   if (smsBusy.value || smsCountdown.value > 0) return
   smsBusy.value = true
   try {
-    const r = await api.accountSendCode({ phone: p, purpose })
-    authMsg.value = r.message || '验证码已发送'
-    authOk.value = true
-    startSmsCountdown()
+    await loadCaptcha(purpose)
   } catch (e) {
-    authMsg.value = e.message || '验证码发送失败'
+    if (e && e.body && e.body.captcha) {
+      authMsg.value = e.message || '人机验证未通过'
+    } else {
+      authMsg.value = e.message || '验证码发送失败'
+    }
   } finally {
     smsBusy.value = false
+  }
+}
+
+async function refreshCaptcha() {
+  if (!captchaPurpose.value || captchaBusy.value || captchaFetching.value) return
+  captchaFetching.value = true
+  captchaError.value = ''
+  try {
+    const r = await api.accountCaptcha({ phone: phone.value.trim(), purpose: captchaPurpose.value })
+    if (r && r.disabled) {
+      closeCaptcha()
+      try {
+        await sendCodeNow(captchaPurpose.value)
+      } catch (e) {
+        authMsg.value = e.message || '验证码发送失败'
+        authOk.value = false
+      }
+      return
+    }
+    if (!r || !r.id) throw new Error('人机验证加载失败，请换一张')
+    captcha.value = r
+    captchaX.value = 0
+    captchaBgLoaded.value = false
+    captchaPieceLoaded.value = false
+  } catch (e) {
+    closeCaptcha()
+    authMsg.value = e.message || '人机验证加载失败，请重新获取'
+    authOk.value = false
+  } finally {
+    captchaFetching.value = false
+  }
+}
+
+async function submitCaptcha() {
+  if (!captcha.value || captchaBusy.value || !captchaReady.value) return
+  captchaBusy.value = true
+  captchaError.value = ''
+  try {
+    await sendCodeNow(captchaPurpose.value, {
+      captchaId: captcha.value.id,
+      captchaX: Number(captchaX.value) / 1000
+    })
+    closeCaptcha()
+  } catch (e) {
+    if (e && e.body && e.body.captcha) {
+      if (e.body.refresh) {
+        captchaBusy.value = false
+        await refreshCaptcha()
+        return
+      }
+      captchaError.value = e.message || '拼图位置不对，请再试一次'
+    } else {
+      closeCaptcha()
+      authMsg.value = e.message || '验证码发送失败'
+      authOk.value = false
+    }
+  } finally {
+    captchaBusy.value = false
   }
 }
 
@@ -169,6 +317,7 @@ async function resetAccountPassword() {
 }
 
 function authExpired() {
+  closeCaptcha()
   account.value = ''
   accountPhone.value = ''
   phone.value = ''
@@ -220,6 +369,7 @@ async function login() {
 }
 async function logout() {
   try { await api.accountLogout() } catch (_) {}
+  closeCaptcha()
   localStorage.removeItem('sg:account:v1')
   localStorage.removeItem('sg:account:token:v1')
   localStorage.removeItem('sg:account:phone')
@@ -429,7 +579,7 @@ function openAnnouncements() {
           <div class="mine-code-row">
             <input v-model="regCode" inputmode="numeric" maxlength="6" placeholder="6 位短信验证码" autocomplete="one-time-code">
             <button type="button" class="mine-code-btn" :disabled="smsBusy || smsCountdown > 0" @click="sendSmsCode('register')">
-              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '发送中…' : '获取验证码') }}
+              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '加载中…' : '获取验证码') }}
             </button>
           </div>
           <div class="mine-login-row">
@@ -450,7 +600,7 @@ function openAnnouncements() {
           <div class="mine-code-row">
             <input v-model="resetCode" inputmode="numeric" maxlength="6" placeholder="6 位短信验证码" autocomplete="one-time-code">
             <button type="button" class="mine-code-btn" :disabled="smsBusy || smsCountdown > 0" @click="sendSmsCode('reset')">
-              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '发送中…' : '获取验证码') }}
+              {{ smsCountdown > 0 ? smsCountdown + 's' : (smsBusy ? '加载中…' : '获取验证码') }}
             </button>
           </div>
           <div class="mine-login-row">
@@ -465,6 +615,31 @@ function openAnnouncements() {
 
         <div v-if="authMsg" :class="authOk ? 'mine-auth-ok' : 'mine-error'">{{ authMsg }}</div>
         <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。</p>
+      </div>
+
+      <div v-if="captchaOpen && captcha" class="mine-captcha-mask" @click.self="captchaBusy || captchaFetching ? null : closeCaptcha()">
+        <div class="mine-captcha-card" role="dialog" aria-modal="true" aria-labelledby="mine-captcha-title">
+          <button type="button" class="mine-captcha-close" :disabled="captchaBusy || captchaFetching" aria-label="关闭人机验证" @click="closeCaptcha">×</button>
+          <div class="mine-captcha-eyebrow">拾光人机验证</div>
+          <h3 id="mine-captcha-title">拼回一粒拾光</h3>
+          <p class="mine-captcha-sub">拖动滑块，把拼图放回缺口，验证后发送验证码。</p>
+          <div class="mine-captcha-stage" :style="{ aspectRatio: captcha.width + ' / ' + captcha.height }">
+            <img class="mine-captcha-bg" :src="captcha.background" alt="" draggable="false" @load="onCaptchaBgLoad" @error="captchaImageFailed">
+            <img class="mine-captcha-piece" :src="captcha.piece" alt="" draggable="false" :style="{ left: captchaLeftPct + '%', top: captchaTopPct + '%', width: captchaPiecePct + '%' }" @load="onCaptchaPieceLoad" @error="captchaImageFailed">
+          </div>
+          <input class="mine-captcha-range" type="range" min="0" max="1000" step="1" v-model.number="captchaX" :disabled="captchaBusy" aria-label="拖动拼图滑块">
+          <div class="mine-captcha-row">
+            <span>拖动滑块对齐缺口</span>
+            <button type="button" class="mine-captcha-refresh" :disabled="captchaBusy || captchaFetching" @click="refreshCaptcha">换一张</button>
+          </div>
+          <div v-if="captchaError" class="mine-captcha-error">{{ captchaError }}</div>
+          <div v-if="!captchaReady && !captchaError" class="mine-captcha-loading">正在加载验证图片…</div>
+          <div class="mine-captcha-actions">
+            <button type="button" class="mine-captcha-cancel" :disabled="captchaBusy || captchaFetching" @click="closeCaptcha">取消</button>
+            <button type="button" class="mine-captcha-submit" :disabled="captchaBusy || captchaFetching || !captchaReady" @click="submitCaptcha">{{ captchaBusy ? '验证中…' : '验证并发送' }}</button>
+          </div>
+          <p class="mine-captcha-note">验证由拾光里服务器校验，图片只用于本次验证。</p>
+        </div>
       </div>
 
       <template v-else>
@@ -600,6 +775,27 @@ function openAnnouncements() {
 .mine-auth-links { display: flex; justify-content: space-between; margin-top: 10px; }
 .mine-auth-links.single { justify-content: center; }
 .mine-auth-links button { border: 0; background: transparent; padding: 0; color: #7e4bb0; font-family: inherit; font-size: 10px; cursor: pointer; }
+.mine-captcha-mask { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 8, 30, .66); }
+.mine-captcha-card { position: relative; width: min(360px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid #e7d9f5; border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgba(14, 6, 26, .34); color: #2e1d42; }
+.mine-captcha-close { position: absolute; right: 10px; top: 7px; width: 30px; height: 30px; border: 0; background: transparent; color: #9b8aa9; font-size: 21px; line-height: 1; cursor: pointer; }
+.mine-captcha-eyebrow { color: #b08a4d; font-size: 9px; letter-spacing: .14em; text-align: center; }
+.mine-captcha-card h3 { margin: 6px 0 0; text-align: center; color: #3b1d63; font-size: 18px; letter-spacing: .04em; }
+.mine-captcha-sub { margin: 5px 0 12px; text-align: center; color: #8e7fa3; font-size: 10px; line-height: 1.6; }
+.mine-captcha-stage { position: relative; width: 100%; max-width: 320px; margin: 0 auto; overflow: hidden; border: 1px solid #e2d2f2; border-radius: 12px; background: #f2eafb; }
+.mine-captcha-bg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+.mine-captcha-piece { position: absolute; display: block; height: auto; border-radius: 8px; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 4px rgba(20, 8, 32, .24)); }
+.mine-captcha-range { width: 100%; margin: 13px 0 2px; accent-color: #5b2a91; cursor: pointer; }
+.mine-captcha-row { display: flex; align-items: center; justify-content: space-between; color: #9b8aa9; font-size: 9px; }
+.mine-captcha-refresh { border: 0; background: transparent; padding: 3px 0; color: #7e4bb0; font-family: inherit; font-size: 9px; cursor: pointer; }
+.mine-captcha-refresh:disabled { opacity: .5; cursor: default; }
+.mine-captcha-error { margin-top: 8px; color: #c05c56; font-size: 9.5px; text-align: center; }
+.mine-captcha-loading { margin-top: 8px; color: #9b8aa9; font-size: 9.5px; text-align: center; }
+.mine-captcha-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mine-captcha-cancel, .mine-captcha-submit { height: 38px; border-radius: 10px; font-family: inherit; font-size: 11px; cursor: pointer; }
+.mine-captcha-cancel { flex: 0 0 88px; border: 1px solid #e2d2f2; background: #fff; color: #765d8c; }
+.mine-captcha-submit { flex: 1; border: 0; background: linear-gradient(135deg, #5B2A91, #7A3CB0); color: #fff; font-weight: 700; }
+.mine-captcha-submit:disabled, .mine-captcha-cancel:disabled, .mine-captcha-close:disabled { opacity: .55; cursor: default; }
+.mine-captcha-note { margin: 10px 0 0; color: #b3a0c4; font-size: 8px; text-align: center; }
 
 .mine-profile { margin-top: 13px; border-radius: 16px; background: linear-gradient(135deg, #3b1d63, #5b2a82); padding: 16px; color: #fff; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(50,24,83,.2); }
 .mine-profile::after { content: ''; position: absolute; right: -28px; top: -30px; width: 120px; height: 120px; border: 1px solid rgba(246,219,155,.18); border-radius: 50%; }
