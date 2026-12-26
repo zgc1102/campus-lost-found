@@ -200,13 +200,18 @@ async function refreshSelected() {
     await hydrateNoticeImages(selected.value)
   }
 }
+let noticePollTimer = null
 onMounted(() => {
   document.addEventListener('visibilitychange', refreshWhenVisible)
   window.addEventListener('focus', refreshWhenVisible)
+  noticePollTimer = setInterval(() => {
+    if (!document.hidden && !loading.value) load(true)
+  }, 10000)
 })
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', refreshWhenVisible)
   window.removeEventListener('focus', refreshWhenVisible)
+  if (noticePollTimer) clearInterval(noticePollTimer)
 })
 async function readAll() {
   items.value = items.value.map((x) => ({ ...x, read: true }))

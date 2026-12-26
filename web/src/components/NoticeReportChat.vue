@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
 import ReportDialog from './ReportDialog.vue'
 import ModerationNotice from './ModerationNotice.vue'
@@ -22,6 +22,8 @@ const blocked = ref(false)
 const blockedBy = ref('')
 const showReport = ref(false)
 let refreshTimer = null
+let pollTimer = null
+let polling = false
 
 function key(m) {
   return m.id || m.clientMsgId || `${m.from || ''}|${m.at || ''}|${m.text || ''}`
@@ -125,7 +127,26 @@ function retry(item) {
   deliver(item)
 }
 
-onMounted(() => load(false))
+async function pollNewMessages() {
+  if (document.hidden || polling || loading.value || props.closed || error.value) return
+  if (blocked.value) return
+  polling = true
+  try {
+    await load(true)
+  } catch (_) {
+    // Keep the last good messages; manual refresh remains available.
+  } finally {
+    polling = false
+  }
+}
+onMounted(() => {
+  load(false)
+  pollTimer = setInterval(pollNewMessages, 2500)
+})
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
+  if (refreshTimer) clearTimeout(refreshTimer)
+})
 watch(() => props.reportId, () => {
   messages.value = []
   outbox.value = []
@@ -172,7 +193,7 @@ watch(() => props.reportId, () => {
       </div>
       <div v-if="!closed" class="cc-foot">
         <button type="button" class="cc-refresh" :disabled="loading" @click="load(false)">{{ loading ? '刷新中…' : '刷新消息' }}</button>
-        <span class="cc-hint">发送后会自动拉取对方的新消息（可能多条）；也可以点“刷新消息”手动获取。</span>
+        <span class="cc-hint">系统会自动刷新新消息（约 2.5 秒）；也可以点“刷新消息”手动获取。</span>
       </div>
       <div v-else class="cc-closed">这次沟通已经结束，不能再发送新消息。</div>
     </template>

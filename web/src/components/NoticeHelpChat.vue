@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
 import ReportDialog from './ReportDialog.vue'
 import ModerationNotice from './ModerationNotice.vue'
@@ -17,6 +17,8 @@ const outbox = ref([])
 const side = ref('')
 const showReport = ref(false)
 let refreshTimer = null
+let pollTimer = null
+let polling = false
 function key(m) {
   return m.id || m.clientMsgId || `${m.from}|${m.at}|${m.text}`
 }
@@ -96,7 +98,25 @@ async function deliver(item) {
     item.error = e.message || '发送失败'
   }
 }
-onMounted(load)
+async function pollNewMessages() {
+  if (document.hidden || polling || loading.value || props.closed || error.value) return
+  polling = true
+  try {
+    await load(true, true)
+  } catch (_) {
+    // Keep the last good messages; manual refresh remains available.
+  } finally {
+    polling = false
+  }
+}
+onMounted(() => {
+  load(false)
+  pollTimer = setInterval(pollNewMessages, 2500)
+})
+onUnmounted(() => {
+  if (pollTimer) clearInterval(pollTimer)
+  if (refreshTimer) clearTimeout(refreshTimer)
+})
 watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load() })
 </script>
 
@@ -127,7 +147,7 @@ watch(() => props.claimId, () => { messages.value = []; outbox.value = []; load(
       <button type="button" :disabled="!text.trim()" @click="send">发送</button>
     </div>
     <button type="button" class="hc-refresh" :disabled="loading" @click="load">{{ loading ? '刷新中…' : '刷新消息' }}</button>
-    <div class="hc-auto-hint">发送后会自动拉取对方的新消息（可能多条）；也可以点“刷新消息”手动获取。</div>
+    <div class="hc-auto-hint">系统会自动刷新新消息（约 2.5 秒）；也可以点“刷新消息”手动获取。</div>
     <ReportDialog v-if="showReport" kind="help" :target-id="claimId" :item-title="itemTitle" :messages="messages" :side="side" @close="showReport = false" />
   </div>
 </template>
