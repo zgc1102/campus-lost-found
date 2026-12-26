@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
-import LoadingState from '../components/LoadingState.vue'
 
 const emit = defineEmits(['nav'])
 const question = ref('')
@@ -19,7 +18,7 @@ const cleanAnswer = computed(() => {
     .replace(/\n{2,}/g, '\n')
     .trim()
   if (!text) return ''
-  return text.startsWith('根据资料') ? text : '根据资料：\n' + text
+  return text.startsWith('根据资料') || !sources.value.length ? text : '根据资料：\n' + text
 })
 
 async function ask(q) {
@@ -57,7 +56,7 @@ onMounted(() => {
       <div class="t">校园问答</div>
     </div>
     <div class="scroll">
-      <div class="ask-hint">基于校园知识库（入校、校园卡、食堂、失物招领和平台使用）回答，答案会标注来源；知识库没有的会直接说不知道。</div>
+      <div class="ask-hint">优先基于校园知识库（入校、校园卡、食堂、失物招领和平台使用）回答，答案会标注来源；知识库没有命中时会进入受限的通用校园向导，并提醒以学校最新公告为准。</div>
 
       <div class="ask-row">
         <input v-model="question" maxlength="200" placeholder="输入问题，例如：访客怎么预约进清华" @keyup.enter="ask()">
@@ -70,8 +69,8 @@ onMounted(() => {
 
       <div v-if="asked" class="ask-card">
         <div class="ask-q">你问：{{ asked }}</div>
-        <LoadingState v-if="loading && !answer" compact />
-        <div v-else class="ask-a" style="white-space:pre-line">{{ cleanAnswer }}</div>
+        <div v-if="loading" class="ask-thinking" role="status" aria-live="polite"><span class="ask-dots"><i></i><i></i><i></i></span><span>正在思考输出中…</span></div>
+        <div v-if="answer" class="ask-a" style="white-space:pre-line">{{ cleanAnswer }}</div>
       </div>
 
       <div v-if="sources.length" class="ask-card" style="margin-top:10px">
@@ -115,6 +114,12 @@ onMounted(() => {
   padding: 0 18px;
   font-size: 13px;
 }
+.ask-thinking { display:flex; align-items:center; gap:6px; padding:8px 0 2px; color:var(--sub); font-size:10.5px; }
+.ask-dots { display:inline-flex; gap:3px; }
+.ask-dots i { width:5px; height:5px; border-radius:50%; background:var(--primary); display:inline-block; animation:askDot 1.1s infinite ease-in-out; }
+.ask-dots i:nth-child(2) { animation-delay:.15s; }
+.ask-dots i:nth-child(3) { animation-delay:.3s; }
+@keyframes askDot { 0%, 70%, 100% { transform:translateY(0); opacity:.35; } 35% { transform:translateY(-3px); opacity:1; } }
 .ask-chips {
   display: grid;
   grid-template-columns: 1fr 1fr;

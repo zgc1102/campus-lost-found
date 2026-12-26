@@ -43,6 +43,8 @@ import lexicon_miner
 import chat_escalation
 import ai_budget
 import ai_audit
+from moderation_normalize import contains_variant, context_hint, forms, is_obfuscated
+import moderation_web
 import sms_dypns
 
 
@@ -964,6 +966,10 @@ def save_ai_config(cfg):
 def ai_rules(it):
     """本地规则预审：零成本、立即出结果"""
     text = "%s %s %s" % (it.get("title") or "", it.get("desc") or "", it.get("secret") or "")
+    try:
+        text += " " + forms(text)["canonical"]
+    except Exception:
+        pass
     score = 0
     reasons = []
 
@@ -1045,6 +1051,10 @@ AI_SYSTEM_PROMPT = (
     "不是在威胁或交易时不要误判；引用或反讽也要结合上下文。\n"
     "第五步：结合标题、正文、地点、图片识别等上下文判断真实语义，"
     "识别拼音、谐音、缩写、拆字、emoji、分隔符和隐晦暗示；不要只按单个关键词机械判断。\n"
+    "第六步：输入可能包含拆字、空格、标点、拼音、首字母、谐音、异体字/生僻字、emoji、网络代称；"
+    "如果附带了“规范化候选/拼音/同音还原”，先据此还原真实含义，再结合语境判断。"
+    "不要把单个词直接当结论；正常的“出生、牛逼、垃圾、滚、刀、剪刀、玩具枪、报警、维权”等要看语境和指代对象，"
+    "不能因为是生僻字、谐音或网络热词就机械判为违规。\n"
     "正常情况：真实的失物招领/寻物启事，哪怕描述很短、带了手机号，"
     "或提到悬赏酬谢，都算通过。\n"
     "只输出 JSON，不要输出任何其他文字。字段："
@@ -1222,6 +1232,9 @@ def ai_llm(it, cfg, timeout=25):
     )
     if it.get("visionDesc"):
         user_text += "\n图片识别：%s" % it.get("visionDesc")
+    _hint = context_hint((it.get("title") or "") + " " + (it.get("desc") or ""))
+    if _hint:
+        user_text += "\n规范化候选（仅帮助理解，不代表结论）：\n" + _hint
     payload = {
         "model": cfg.get("model") or "deepseek-flash",
         "temperature": 0,
@@ -1339,9 +1352,10 @@ def ai_binary(it, cfg, timeout=12):
         "temperature": 0,
         "messages": [
             {"role": "system", "content": AI_BINARY_PROMPT},
-            {"role": "user", "content": "标题：%s\n描述：%s\n地点：%s%s" % (
+            {"role": "user", "content": "标题：%s\n描述：%s\n地点：%s%s%s" % (
                 it.get("title") or "", it.get("desc") or "", it.get("place") or "",
-                ("\n图片识别：" + it["visionDesc"]) if it.get("visionDesc") else "")},
+                ("\n图片识别：" + it["visionDesc"]) if it.get("visionDesc") else "",
+                ("\n规范化候选（仅帮助理解，不代表结论）：\n" + context_hint((it.get("title") or "") + " " + (it.get("desc") or ""))) if context_hint((it.get("title") or "") + " " + (it.get("desc") or "")) else "")},
         ],
     }
     data = None
@@ -1627,7 +1641,7 @@ def apply_ai_decision(item, ai, cfg):
         reject_at = 80
     item["ai"] = ai
     # 本项目是全自动 AI 审核，不设人工审核队列；规则兜底也视为自动审核
-    ai_trusted = ai.get("source") in ("llm", "rule-fallback")
+    ai_trusted = ai.get("source") in ("llm", "llm-web", "rule-fallback")
     scope_hits = scope_violation(item)
     if (ai_trusted and item.get("type") in ("lost", "found")
             and ai.get("guessType") and ai["guessType"] != item.get("type")):
@@ -1736,7 +1750,26 @@ def review_item(item):
     """跑一遍 AI 审核（含终审），发布和预检共用"""
     ai = ai_review(item, use_llm=True, timeout=12)
     cfg = load_ai_config()
-    if ai.get("source") == "llm" and ai.get("decision") == "review":
+    # 可选第二意见：仅在模型存疑、或有拆字/空格/谐音/生僻字等混淆迹象时，
+    # 让带联网搜索的 deepseek-flash 复核词义。调用失败不改变主审结果。
+    try:
+        _web_text = ((item.get("title") or "") + " " + (item.get("desc") or "")).strip()
+        _need_web = ai.get("decision") == "review" or is_obfuscated(_web_text)
+        if _need_web and moderation_web.enabled():
+            _web = moderation_web.review(
+                _web_text,
+                mode="item",
+                title=item.get("title") or "",
+                context="地点：" + (item.get("place") or "") + ("；图片：" + str(item.get("visionDesc") or "") if item.get("visionDesc") else ""),
+                api_key=cfg.get("api_key") or "",
+                base_url=cfg.get("base_url") or "",
+            )
+            if _web:
+                _web["webSearch"] = True
+                ai = _web
+    except Exception:
+        pass
+    if ai.get("source") in ("llm", "llm-web") and ai.get("decision") == "review":
         try:
             ok2, why2 = ai_binary(item, cfg, timeout=12)
         except Exception as e:
@@ -1753,6 +1786,10 @@ def moderate_tag(text):
     text = str(text or "").strip()
     if not text:
         return True, ""
+    try:
+        text = forms(text)["canonical"]
+    except Exception:
+        pass
     bad = re.search(r"招嫖|包夜|性服务|赌博|毒品|代考|代写|刷单|诈骗|传销|枪支|迷药", text)
     if bad:
         return False, "内容包含违规词：" + bad.group(0)
@@ -1796,7 +1833,7 @@ def moderate_announcement(text):
         return True, ""
     hits = []
     try:
-        hits.extend(chat_lexicon.scan(text))
+        hits.extend(chat_lexicon.scan(text, phonetic=False))
     except Exception:
         pass
     hits.extend([w for w in TITLE_BLOCK if w in text])

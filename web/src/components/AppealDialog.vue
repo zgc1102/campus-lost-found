@@ -78,14 +78,14 @@ async function submit() {
         <textarea v-model="reason" maxlength="1000" placeholder="请说明你认为误判的原因，例如上下文被误解、对方先挑衅等"></textarea>
         <div v-if="error" class="ap-error">{{ error }}</div>
         <div class="ap-actions">
-          <button type="button" class="ap-primary" :disabled="busy" @click="submit">{{ busy ? '提交中…' : '提交申诉' }}</button>
+          <button type="button" class="ap-primary" :disabled="busy" @click="submit"><span v-if="busy" class="ap-spinner" aria-hidden="true"></span>{{ busy ? '提交中…' : '提交申诉' }}</button>
           <button type="button" class="ap-ghost" @click="emit('close')">取消</button>
         </div>
       </template>
       <template v-else>
         <p class="ap-note">申诉已提交，AI 正在自动复核。复核期间原处理仍然有效。</p>
         <p v-if="resultText" class="ap-result">{{ resultText }}</p>
-        <p v-else class="ap-note">通常几秒内会返回结果，请稍候。</p>
+        <div v-else class="ap-wait" role="status" aria-live="polite"><span class="ap-spinner" aria-hidden="true"></span><span>AI 正在自动复核，通常几秒内返回…</span></div>
         <button type="button" class="ap-primary" @click="emit('close')">知道了</button>
       </template>
     </div>
@@ -107,6 +107,10 @@ async function submit() {
 .ap-primary { border:0; background:#5b2a91; color:#fff; }
 .ap-primary:disabled { opacity:.55; }
 .ap-ghost { border:1px solid #d9c8ee; background:#fff; color:#5b2a91; }
+.ap-spinner { width:11px; height:11px; display:inline-block; vertical-align:-2px; margin-right:5px; border:1.5px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:apSpin .7s linear infinite; }
+.ap-wait { display:flex; align-items:center; gap:2px; margin:0 0 9px; font-size:9px; line-height:1.6; color:#7b7f89; }
+.ap-wait .ap-spinner { border-color:#d8c6ea; border-top-color:#5b2a91; }
+@keyframes apSpin { to { transform:rotate(360deg); } }
 </style>
 <style scoped>
 .ap-result { margin:0 0 9px; padding:7px 8px; border-radius:8px; background:#eef8f1; color:#2f7d46; font-size:10px; line-height:1.6; }

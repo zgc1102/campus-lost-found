@@ -78,14 +78,14 @@ async function submit() {
         <textarea v-model="reason" maxlength="1000" placeholder="请说明你认为误判的原因，例如上下文被误解、对方先挑衅等"></textarea>
         <div v-if="error" class="ap-error">{{ error }}</div>
         <div class="ap-actions">
-          <button type="button" class="ap-primary" :disabled="busy" @click="submit">{{ busy ? '提交中…' : '提交申诉' }}</button>
+          <button type="button" class="ap-primary" :disabled="busy" @click="submit"><span v-if="busy" class="ap-spinner" aria-hidden="true"></span>{{ busy ? '提交中…' : '提交申诉' }}</button>
           <button type="button" class="ap-ghost" @click="emit('close')">取消</button>
         </div>
       </template>
       <template v-else>
         <p class="ap-note">申诉已提交，AI 正在自动复核。复核期间原处理仍然有效。</p>
         <p v-if="resultText" class="ap-result">{{ resultText }}</p>
-        <p v-else class="ap-note">通常几秒内会返回结果，请稍候。</p>
+        <div v-else class="ap-wait" role="status" aria-live="polite"><span class="ap-spinner" aria-hidden="true"></span><span>AI 正在自动复核，通常几秒内返回…</span></div>
         <button type="button" class="ap-primary" @click="emit('close')">知道了</button>
       </template>
     </div>

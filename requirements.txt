@@ -7,3 +7,6 @@ alibabacloud_dypnsapi20170525>=2.0.0
 # 若后续引入（如 requests、pytest），在此追加，例如：
 # requests>=2.31
 # pytest>=8.0
+
+# 网络用语/拼音/生僻字审核规范化
+pypinyin>=0.51

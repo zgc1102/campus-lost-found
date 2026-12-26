@@ -22,6 +22,8 @@ import enforcement
 import chat_lexicon
 import lexicon_lifecycle
 import chat_escalation
+from moderation_normalize import context_hint, is_obfuscated
+import moderation_web
 
 _LOCK = threading.Lock()
 _QUEUE = queue.Queue()
@@ -139,8 +141,8 @@ def _ai_review(alert):
         "只输出 JSON，不要解释："
         '{"verdict":"safe|suspicious|violation","risk":0-100,'
         '"categories":["..."],"reason":"不超过60字"}\n\n'
-        "当前消息：%s\n最近对话：\n%s"
-        % (_clip(alert.get("text"), 400), _context(alert.get("messages")))
+        "当前消息：%s\n最近对话：\n%s\n规范化候选（仅帮助理解，不代表结论）：\n%s"
+        % (_clip(alert.get("text"), 400), _context(alert.get("messages")), context_hint(alert.get("text")))
     )
     payload = {
         "model": cfg["model"],
@@ -197,6 +199,22 @@ def _process(alert_id):
     result = _ai_review(alert)
     if not result:
         return
+    # 可选联网第二意见：仅对存疑/违规或有混淆迹象的消息，用带搜索的模型复核词义。
+    try:
+        if moderation_web.enabled() and (result.get("verdict") != "safe" or is_obfuscated(alert.get("text") or "")):
+            _cfg = _ai_config()
+            _web = moderation_web.review(
+                alert.get("text") or "",
+                mode="chat",
+                context=_context(alert.get("messages")),
+                api_key=_cfg.get("api_key") or "",
+                base_url=_cfg.get("base_url") or "",
+            )
+            if _web:
+                _web["ok"] = True
+                result = _web
+    except Exception:
+        pass
     if (not result.get("reason") or int(result.get("risk") or 0) == 0) and alert.get("localHits"):
         result = {
             "ok": True,

@@ -20,6 +20,8 @@ import urllib.request
 import risk_profile
 import moderation_policy
 import enforcement
+from moderation_normalize import contains_variant, context_hint, is_obfuscated
+import moderation_web
 
 _LOCK = threading.Lock()
 _QUEUE = queue.Queue()
@@ -85,10 +87,10 @@ def _local_risk(report):
     high = ("约炮", "裸照", "开房", "包养", "代考", "替考", "转账", "验证码", "二维码付款")
     mid = ("傻逼", "滚", "去死", "骚扰", "加微信", "私聊", "多少钱", "包夜")
     for w in high:
-        if w in text:
+        if contains_variant(text, w):
             hits.append(w)
     for w in mid:
-        if w in text:
+        if contains_variant(text, w):
             hits.append(w)
     score = min(95, 30 + len(hits) * 15) if hits else 5
     verdict = "violation" if score >= 70 else "suspicious" if score >= 40 else "safe"
@@ -119,12 +121,12 @@ def _call_ai(report):
     text = _text_of(_review_messages(report))
     prompt = (
         "你是校园失物招领平台的安全审核员。只根据下面这段匿名聊天判断是否存在"
-        "言语骚扰、色情擦边、诈骗、广告刷屏、代考或其他违规。"
+        "言语骚扰、歧视、色情擦边、诈骗、广告刷屏、代考或其他违规。"
         "不要编造，不要处罚，只输出 JSON："
         '{"verdict":"safe|suspicious|violation","risk":0-100,'
         '"categories":["..."],"reason":"不超过80字"}\n\n'
-        "举报分类：%s\n举报说明：%s\n聊天记录：\n%s"
-        % (_clip(report.get("reason"), 60), _clip(report.get("detail"), 300), text)
+        "举报分类：%s\n举报说明：%s\n聊天记录：\n%s\n规范化候选（仅帮助理解，不代表结论）：\n%s"
+        % (_clip(report.get("reason"), 60), _clip(report.get("detail"), 300), text, context_hint(text))
     )
     payload = {
         "model": cfg["model"],
@@ -207,6 +209,21 @@ def _process(report_id):
     result = _call_ai(report)
     if not result:
         result = _local_risk(report)
+    try:
+        _text = _text_of(_review_messages(report))
+        if moderation_web.enabled() and (result.get("verdict") != "safe" or is_obfuscated(_text)):
+            _cfg = _ai_config()
+            _web = moderation_web.review(
+                _text,
+                mode="chat",
+                context="举报分类：%s；说明：%s" % (_clip(report.get("reason"), 60), _clip(report.get("detail"), 300)),
+                api_key=_cfg.get("api_key") or "",
+                base_url=_cfg.get("base_url") or "",
+            )
+            if _web:
+                result = _web
+    except Exception:
+        pass
     with _LOCK:
         rows = _load(REPORT_FILE, [])
         report = next((r for r in rows if r.get("id") == report_id), None)

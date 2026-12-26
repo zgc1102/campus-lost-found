@@ -26,6 +26,7 @@ const reasons = [
   '诈骗/转账',
   '广告刷屏',
   '代考/作弊',
+  '歧视',
   '侵权/隐私',
   '其他'
 ]
@@ -131,7 +132,7 @@ async function submit() {
         <div v-if="error" class="rp-error">{{ error }}</div>
 
         <div class="rp-actions">
-          <button type="button" class="rp-primary" :disabled="busy" @click="submit">{{ busy ? '提交中…' : '提交举报' }}</button>
+          <button type="button" class="rp-primary" :disabled="busy" @click="submit"><span v-if="busy" class="rp-spinner" aria-hidden="true"></span>{{ busy ? '提交中…' : '提交举报' }}</button>
           <button type="button" class="rp-ghost" @click="emit('close')">取消</button>
         </div>
       </template>
@@ -177,6 +178,8 @@ async function submit() {
 .rp-primary, .rp-ghost { flex:1; border-radius:8px; padding:8px; font-family:inherit; font-size:10px; }
 .rp-primary { border:0; background:#5b2a91; color:#fff; }
 .rp-primary:disabled { opacity:.55; }
+.rp-spinner { width:11px; height:11px; display:inline-block; vertical-align:-2px; margin-right:5px; border:1.5px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:rpSpin .7s linear infinite; }
+@keyframes rpSpin { to { transform:rotate(360deg); } }
 .rp-ghost { border:1px solid #d9c8ee; background:#fff; color:#5b2a91; }
 .rp-done { margin:5px 0 0; font-size:10.5px; line-height:1.7; color:#5b2a91; }
 .rp-done-sub { margin:5px 0 0; font-size:9px; line-height:1.6; color:#7e6e92; }

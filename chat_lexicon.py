@@ -9,6 +9,7 @@ import os
 import threading
 import time
 import lexicon_lifecycle
+from moderation_normalize import contains_variant
 
 _BASE_DIR = "."
 FILE = "chat_lexicon.json"
@@ -19,11 +20,13 @@ DEFAULT_HIGH = [
     "傻逼", "煞笔", "去死", "弄死你", "杀了你", "约炮", "裸照", "裸聊", "开房",
     "包养", "代考", "替考", "代写", "卖答案", "扫码付款", "先转账", "验证码给我",
     "操你", "草泥马", "你妈死了", "陪睡",
+    "畜生", "杂种", "傻批",
 ]
 DEFAULT_MID = [
     "滚", "废物", "脑残", "二百五", "贱", "恶心", "骚扰", "骂你",
     "加微信", "私聊", "包夜", "多少钱", "蠢货", "混蛋", "王八蛋",
     "神经病", "不要脸", "垃圾", "狗东西",
+    "扎皮", "杂皮",
 ]
 
 
@@ -61,7 +64,28 @@ def _ensure():
                 "updatedAt": int(time.time() * 1000),
                 "high": DEFAULT_HIGH,
                 "mid": DEFAULT_MID,
+                "defaultsVersion": 2,
             })
+            return
+        data = _read(_path(FILE), {})
+        if int(data.get("defaultsVersion") or 1) >= 2:
+            return
+        existing = set(data.get("high") or []) | set(data.get("mid") or [])
+        added = False
+        for word in DEFAULT_HIGH:
+            if word not in existing and not lexicon_lifecycle.is_suppressed(word):
+                data.setdefault("high", []).append(word)
+                added = True
+        for word in DEFAULT_MID:
+            if word not in existing and not lexicon_lifecycle.is_suppressed(word):
+                data.setdefault("mid", []).append(word)
+                added = True
+        data["defaultsVersion"] = 2
+        if added:
+            data["updatedAt"] = int(time.time() * 1000)
+            data["version"] = int(data.get("version") or 1) + 1
+            data["lastSource"] = "defaults-2"
+        _write(_path(FILE), data)
 
 
 def load():
@@ -69,13 +93,17 @@ def load():
     return _read(_path(FILE), {})
 
 
-def scan(text):
+def scan(text, phonetic=True):
     data = load()
     t = str(text or "")
-    high = [w for w in data.get("high", [])
-            if w and w in t and not lexicon_lifecycle.is_suppressed(w)]
-    mid = [w for w in data.get("mid", [])
-           if w and w in t and not lexicon_lifecycle.is_suppressed(w)]
+    def hit(w):
+        if not w or lexicon_lifecycle.is_suppressed(w):
+            return False
+        if phonetic:
+            return contains_variant(t, w)
+        return w in t
+    high = [w for w in data.get("high", []) if hit(w)]
+    mid = [w for w in data.get("mid", []) if hit(w)]
     return high + mid
 
 
