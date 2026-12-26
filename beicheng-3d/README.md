@@ -2,7 +2,7 @@
 
 独立于清华版「拾光里」的北城校园 3D 地图。
 
-当前线上预览：https://shiguangli.work/web/assets/beicheng-3d-v3/index.html?v=3
+当前线上预览：https://shiguangli.work/web/assets/beicheng-3d-v4/index.html?v=4
 
 ## 这一版
 
@@ -24,3 +24,4 @@
 - 北京城市学院校园导游：地址
 
 本页为依据公开资料制作的三维校园复原示意，不是校方官方 3D 系统；未来三期工程正在建设中，可能与实物存在不符，具体以现场实际为准。
+

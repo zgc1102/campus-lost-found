@@ -162,6 +162,7 @@ road(408, 220, 20, 1480)
 road(0, -152, 790, 18)
 road(0, -338, 760, 12)
 road(0, 1082, 1280, 23)
+road(-155, 650, 245, 12, 0.085)
 
 // 三期内部道路
 road(-342, 0, 14, 660)
@@ -491,29 +492,86 @@ function verticalSignTexture(text) {
 function buildDormU(b) {
   const t = 8
   const h = b.h
+  const open = b.open || 'south'
   const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'dorm', floors: b.floors || 9 }), roughness: .77 })
   const mats = [side, side, roofMat, roofMat, side, side]
-  // U 形：后横楼 + 两侧塔楼，开口朝南
-  boxMesh(b, b.x, b.z - b.d / 2 + t / 2, b.w, t, h, mats)
-  boxMesh(b, b.x - b.w / 2 + t / 2, b.z, t, b.d, h, mats)
-  boxMesh(b, b.x + b.w / 2 - t / 2, b.z, t, b.d, h, mats)
+  const bars = []
+  let signX = b.x - b.w / 2 + t / 2
+  let signZ = b.z + b.d / 2 + .12
+  let signRot = 0
+  if (open === 'south') {
+    // 北侧后横楼，东西两翼，开口朝南
+    bars.push([b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x - b.w / 2 + t / 2, b.z, t, b.d], [b.x + b.w / 2 - t / 2, b.z, t, b.d])
+    addSteps(b.x, b.z + b.d / 2 + .8, 12, 3, 1.2, .3)
+    addGlassDoors(b.x, .9, b.z + b.d / 2 + .2, 8, 4.5)
+  } else if (open === 'north') {
+    // 南侧后横楼，东西两翼，开口朝北
+    bars.push([b.x, b.z + b.d / 2 - t / 2, b.w, t], [b.x - b.w / 2 + t / 2, b.z, t, b.d], [b.x + b.w / 2 - t / 2, b.z, t, b.d])
+    signZ = b.z + b.d / 2 + .12
+    addSteps(b.x, b.z - b.d / 2 - .8, 12, 3, 1.2, .3)
+    addGlassDoors(b.x, .9, b.z - b.d / 2 - .2, 8, 4.5)
+  } else if (open === 'east') {
+    // 西侧后横楼，南北两翼，开口朝东（朝学生食堂）
+    bars.push([b.x - b.w / 2 + t / 2, b.z, t, b.d], [b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x, b.z + b.d / 2 - t / 2, b.w, t])
+    signX = b.x - b.w / 2 + t + 4
+    signZ = b.z + b.d / 2 + .12
+    // 东侧入口
+    const step = new THREE.Mesh(new THREE.BoxGeometry(3, .9, 12), whiteMat)
+    step.position.set(b.x + b.w / 2 + 1.5, .45, b.z); scene.add(step)
+    addGlassDoors(b.x + b.w / 2 + .15, .9, b.z + .1, 8, 4.5)
+  } else if (open === 'west') {
+    // 东侧后横楼，南北两翼，开口朝西（朝学生食堂 / 运动场）
+    bars.push([b.x + b.w / 2 - t / 2, b.z, t, b.d], [b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x, b.z + b.d / 2 - t / 2, b.w, t])
+    signX = b.x + b.w / 2 - t - 4
+    signZ = b.z + b.d / 2 + .12
+    const step = new THREE.Mesh(new THREE.BoxGeometry(3, .9, 12), whiteMat)
+    step.position.set(b.x - b.w / 2 - 1.5, .45, b.z); scene.add(step)
+    addGlassDoors(b.x - b.w / 2 - .15, .9, b.z + .1, 8, 4.5)
+  }
+  bars.forEach(([x, z, w, d]) => boxMesh(b, x, z, w, d, h, mats))
   // 内侧庭院地面
   const court = new THREE.Mesh(new THREE.PlaneGeometry(b.w - t * 1.6, b.d - t * 1.5), new THREE.MeshStandardMaterial({ color: 0x6b8660, roughness: 1 }))
   court.rotation.x = -Math.PI / 2
-  court.position.set(b.x, .12, b.z + 1)
+  court.position.set(b.x, .12, b.z)
   scene.add(court)
   // 屋顶压顶
-  for (const [x, z, w, d] of [[b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x - b.w / 2 + t / 2, b.z, t, b.d], [b.x + b.w / 2 - t / 2, b.z, t, b.d]]) {
+  for (const [x, z, w, d] of bars) {
     const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 1, d + 1), roofMat)
     cap.position.set(x, h + .5, z); scene.add(cap)
   }
   // 立面竖向楼号牌
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 14), new THREE.MeshBasicMaterial({ map: verticalSignTexture(b.signText), transparent: true }))
-  sign.position.set(b.x - b.w / 2 + t / 2, h * .64, b.z + b.d / 2 + .12)
+  sign.position.set(signX, h * .64, signZ)
+  sign.rotation.y = signRot
   scene.add(sign)
-  // 入口小台阶
-  addSteps(b.x, b.z + b.d / 2 + .6, 12, 3, 1.2, .3)
-  addGlassDoors(b.x, .9, b.z + b.d / 2 + .1, 8, 4.5)
+}
+
+function buildLibrary(b) {
+  const t = 12
+  const h = b.h
+  const side = new THREE.MeshStandardMaterial({ map: facadeTexture({ ...b, style: 'redbrick', floors: b.floors || 5 }), roughness: .78 })
+  const mats = [side, side, roofMat, roofMat, side, side]
+  // 红砖方形楼，中间方形中庭
+  boxMesh(b, b.x, b.z - b.d / 2 + t / 2, b.w, t, h, mats)
+  boxMesh(b, b.x, b.z + b.d / 2 - t / 2, b.w, t, h, mats)
+  boxMesh(b, b.x - b.w / 2 + t / 2, b.z, t, b.d - t * 2, h, mats)
+  boxMesh(b, b.x + b.w / 2 - t / 2, b.z, t, b.d - t * 2, h, mats)
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(b.w - t * 2, b.d - t * 2), new THREE.MeshStandardMaterial({ color: 0x708867, roughness: 1 }))
+  court.rotation.x = -Math.PI / 2
+  court.position.set(b.x, .12, b.z)
+  scene.add(court)
+  for (const [x, z, w, d] of [[b.x, b.z - b.d / 2 + t / 2, b.w, t], [b.x, b.z + b.d / 2 - t / 2, b.w, t], [b.x - b.w / 2 + t / 2, b.z, t, b.d - t * 2], [b.x + b.w / 2 - t / 2, b.z, t, b.d - t * 2]]) {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 1, d + 1), roofMat)
+    cap.position.set(x, h + .5, z); scene.add(cap)
+  }
+  addEntrance(b, { sign: '图书馆', steps: 5 })
+  // 图书馆实景照片（红砖立面）
+  const photoTex = new THREE.TextureLoader().load('./assets/photo-library.jpg')
+  photoTex.colorSpace = THREE.SRGBColorSpace
+  photoTex.anisotropy = 8
+  const photoPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 22.7), new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }))
+  photoPlane.position.set(b.x, 13.0, b.z + b.d / 2 + 3.6)
+  scene.add(photoPlane)
 }
 
 function buildLockers(b) {
@@ -597,28 +655,27 @@ function buildCrane(x, z) {
 const existingData = [
   { name: '1号教学楼', x: 30, z: 488, w: 184, d: 58, h: 36, floors: 8, style: 'redbrick', kind: 'mainTeaching', key: true, desc: '8层 · 约36m · 2017年新建；红砖 + 白色竖向窗框 + 潮白讲堂大台阶' },
   { name: '潮白讲堂', x: 30, z: 523, w: 62, d: 10, h: 1, kind: 'area', key: true, desc: '1号教学楼中央白色门厅；宽台阶、深色玻璃门、潮白讲堂标识与入口花坛' },
-  { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 32, floors: 8, style: 'comprehensive', key: true, desc: '8层 · 教学与办公综合楼' },
-  { name: '1#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 实训楼' },
-  { name: '6#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
-  { name: '5#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
-  { name: '4#实训楼', x: -160, z: 632, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '综合楼', x: -38, z: 785, w: 96, d: 72, h: 42, floors: 10, style: 'comprehensive', key: true, desc: '10层 · 约42m · 教学与办公综合楼' },
+  { name: '6#实训楼', x: -160, z: 488, w: 64, d: 66, h: 26, floors: 6, style: 'training', key: true, desc: '6层 · 实训楼（最北端，紧邻1号教学楼）' },
+  { name: '5#实训楼', x: -160, z: 548, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
+  { name: '4#实训楼', x: -160, z: 590, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
   { name: '3#实训楼', x: -160, z: 696, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
   { name: '2#实训楼', x: -160, z: 738, w: 64, d: 40, h: 24, floors: 6, style: 'training', desc: '6层 · 实训楼' },
-  { name: '会议中心', x: -160, z: 808, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心' },
+  { name: '会议中心', x: -160, z: 1020, w: 70, d: 50, h: 18, floors: 3, style: 'meeting', key: true, desc: '3层 · 会议中心（与南门同一水平）' },
   { name: '学生食堂', x: 126, z: 775, w: 56, d: 104, h: 24, floors: 5, style: 'canteen', key: true, desc: '5层 · 学生食堂，运动场东侧' },
-  { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 27, floors: 5, style: 'library', key: true, desc: '5层 · 图书馆' },
+  { name: '图书馆', x: 160, z: 940, w: 74, d: 54, h: 24, floors: 5, style: 'redbrick', kind: 'library', key: true, desc: '5层 · 红砖图书馆，位于校园东南角，屋内有方形中庭' },
   { name: '报告厅', x: 66, z: 940, w: 54, d: 44, h: 18, floors: 3, style: 'report', key: true, desc: '3层 · 报告厅' },
   { name: '气膜馆', x: 0, z: 942, w: 54, d: 46, h: 18, kind: 'dome', key: true, desc: '气膜体育馆“大白”' },
   { name: '运动场', x: 0, z: 605, w: 185, d: 112, h: 1, kind: 'track', key: true, desc: '田径场 / 足球场 / 篮球场' },
-  { name: '1号学生公寓', x: 55, z: 840, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '1号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '2号学生公寓', x: 55, z: 800, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '2号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '3号学生公寓', x: 55, z: 760, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '3号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '7号学生公寓', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', key: true, desc: '9层 · U 形学生公寓' },
-  { name: '8号学生公寓', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', key: true, desc: '9层 · 学生公寓' },
-  { name: '9号学生公寓', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
+  { name: '1号学生公寓', x: 55, z: 840, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '1号学生公寓', open: 'east', key: true, desc: '9层 · 学生公寓' },
+  { name: '2号学生公寓', x: 55, z: 800, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '2号学生公寓', open: 'east', key: true, desc: '9层 · 学生公寓' },
+  { name: '3号学生公寓', x: 55, z: 760, w: 48, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '3号学生公寓', open: 'east', key: true, desc: '9层 · 学生公寓' },
+  { name: '4号学生公寓', x: 198, z: 840, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '4号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '5号学生公寓', x: 198, z: 800, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '5号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '6号学生公寓', x: 198, z: 760, w: 44, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '6号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '7号学生公寓', x: 156, z: 572, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '7号学生公寓', open: 'west', key: true, desc: '9层 · U 形学生公寓' },
+  { name: '8号学生公寓', x: 156, z: 528, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '8号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓' },
+  { name: '9号学生公寓', x: 156, z: 484, w: 54, d: 34, h: 30, floors: 9, style: 'dorm', kind: 'dormU', signText: '9号学生公寓', open: 'west', key: true, desc: '9层 · 学生公寓，东北角 U 形楼' },
   { name: '北侧快递柜', x: 112, z: 446, w: 26, d: 5, h: 6, kind: 'lockers', key: true, desc: '北侧快递柜（补在北门 / 1号教学楼北侧一带）' },
   { name: '北门', x: 150, z: 430, w: 34, d: 10, h: 17, kind: 'gate', ry: Math.PI, key: true, desc: '北门 · 校园北侧出入口' },
   { name: '南门', x: 30, z: 1046, w: 34, d: 10, h: 17, kind: 'gate', key: true, desc: '南门 · 学校主入口' },
@@ -670,6 +727,7 @@ for (const b of existingData) {
   else if (b.kind === 'dome') buildDome(b)
   else if (b.kind === 'gate') buildGate(b)
   else if (b.kind === 'lockers') buildLockers(b)
+  else if (b.kind === 'library') buildLibrary(b)
   else if (b.kind === 'track' || b.kind === 'area') { /* 专用地面/空白区域 */ }
   else buildExistingBlock(b)
 }
@@ -895,7 +953,7 @@ const photos = [
   { id: 'dormgroup', src: './assets/photo-dormgroup.jpg', title: '7号学生公寓 / 学生公寓群', sub: '2019 年公开校园视频截图 · U 形公寓与运动场' },
   { id: 'track', src: './assets/photo-track.jpg', title: '运动场', sub: '2019 年公开校园视频截图' },
   { id: 'training-a', src: './assets/photo-training-a.jpg', title: '实训楼（红砖玻璃立面）', sub: '学校公开照片' },
-  { id: 'training-b', src: './assets/photo-training-b.jpg', title: '实训楼（红砖立面）', sub: '学校公开照片' },
+  { id: 'library', src: './assets/photo-library.jpg', title: '图书馆（红砖立面）', sub: '学校公开照片 · 红砖楼与中庭' },
   { id: 'campus-a', src: './assets/photo-campus-a.jpg', title: '校园建筑', sub: '学校公开照片' },
   { id: 'campus-b', src: './assets/photo-campus-b.jpg', title: '校园建筑', sub: '学校公开照片' },
   { id: 'campus-c', src: './assets/photo-campus-c.jpg', title: '校园楼群', sub: '学校公开照片' },
