@@ -601,7 +601,7 @@ def _captcha_generate():
 
     max_x = w - p
     target_x = 28 + secrets.randbelow(max(1, max_x - 48))
-    target_y = 44 + secrets.randbelow(max(1, h - p - 72))
+    target_y = (h - p) // 2
     piece = base.crop((target_x, target_y, target_x + p, target_y + p)).convert("RGBA")
     mask = Image.new("L", (p, p), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, p - 1, p - 1), radius=9, fill=255)

@@ -37,12 +37,15 @@ const smsBusy = ref(false)
 const smsCountdown = ref(0)
 let smsTimer = null
 const captchaOpen = ref(false)
+const captchaIntro = ref(false)
 const captcha = ref(null)
 const captchaPurpose = ref('register')
 const captchaX = ref(0)
 const captchaBusy = ref(false)
 const captchaFetching = ref(false)
 const captchaError = ref('')
+let captchaIntroTimer = null
+let captchaCheckTimer = null
 const captchaBgLoaded = ref(false)
 const captchaPieceLoaded = ref(false)
 const captchaReady = computed(() => Boolean(captcha.value) && captchaBgLoaded.value && captchaPieceLoaded.value && !captchaFetching.value)
@@ -59,6 +62,17 @@ const captchaLeftPct = computed(() => {
 const captchaTopPct = computed(() => {
   if (!captcha.value || !captcha.value.height) return 0
   return Number(captcha.value.pieceY) / Number(captcha.value.height) * 100
+})
+const captchaPieceRatio = computed(() => {
+  if (!captcha.value || !captcha.value.width || !captcha.value.pieceSize) return 0.15625
+  return Math.max(0.05, Math.min(0.5, Number(captcha.value.pieceSize) / Number(captcha.value.width)))
+})
+const captchaFillPct = computed(() => {
+  const value = Number(captchaX.value)
+  if (!Number.isFinite(value)) return 0
+  const ratio = Math.max(0, Math.min(1, value / 1000))
+  const piecePct = captchaPieceRatio.value * 100
+  return piecePct / 2 + ratio * (100 - piecePct)
 })
 
 function setAuthMode(mode) {
@@ -104,11 +118,46 @@ function resetCaptchaState() {
   captchaPieceLoaded.value = false
 }
 
+function clearCaptchaIntro() {
+  if (captchaIntroTimer) clearTimeout(captchaIntroTimer)
+  captchaIntroTimer = null
+  captchaIntro.value = false
+}
+
+function startCaptchaIntro() {
+  clearCaptchaIntro()
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  captchaIntro.value = true
+  captchaIntroTimer = setTimeout(() => {
+    captchaIntro.value = false
+    captchaIntroTimer = null
+  }, 1600)
+}
+
 function closeCaptcha() {
   captchaOpen.value = false
   captchaBusy.value = false
   captchaFetching.value = false
+  cancelCaptchaCheck()
+  clearCaptchaIntro()
   resetCaptchaState()
+}
+
+function onCaptchaInput() {
+  if (captchaError.value) captchaError.value = ''
+}
+
+function cancelCaptchaCheck() {
+  if (captchaCheckTimer) clearTimeout(captchaCheckTimer)
+  captchaCheckTimer = null
+}
+
+function onCaptchaChange() {
+  cancelCaptchaCheck()
+  captchaCheckTimer = setTimeout(() => {
+    captchaCheckTimer = null
+    submitCaptcha()
+  }, 150)
 }
 
 function captchaSourceMatches(event) {
@@ -158,6 +207,7 @@ async function loadCaptcha(purpose) {
   captchaBgLoaded.value = false
   captchaPieceLoaded.value = false
   captchaOpen.value = true
+  startCaptchaIntro()
 }
 
 async function sendSmsCode(purpose) {
@@ -186,6 +236,8 @@ async function sendSmsCode(purpose) {
 async function refreshCaptcha() {
   if (!captchaPurpose.value || captchaBusy.value || captchaFetching.value) return
   captchaFetching.value = true
+  cancelCaptchaCheck()
+  clearCaptchaIntro()
   captchaError.value = ''
   try {
     const r = await api.accountCaptcha({ phone: phone.value.trim(), purpose: captchaPurpose.value })
@@ -214,7 +266,8 @@ async function refreshCaptcha() {
 }
 
 async function submitCaptcha() {
-  if (!captcha.value || captchaBusy.value || !captchaReady.value) return
+  if (!captcha.value || captchaBusy.value || !captchaReady.value || captchaIntro.value) return
+  cancelCaptchaCheck()
   captchaBusy.value = true
   captchaError.value = ''
   try {
@@ -334,6 +387,8 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('sg:auth-expired', authExpired)
   if (smsTimer) clearInterval(smsTimer)
+  if (captchaIntroTimer) clearTimeout(captchaIntroTimer)
+  if (captchaCheckTimer) clearTimeout(captchaCheckTimer)
 })
 async function load(silent = false) {
   if (!silent) loading.value = true
@@ -617,31 +672,6 @@ function openAnnouncements() {
         <p class="mine-login-note">浏览不需要登录；发布、认领和拾光码需要登录。</p>
       </div>
 
-      <div v-if="captchaOpen && captcha" class="mine-captcha-mask" @click.self="captchaBusy || captchaFetching ? null : closeCaptcha()">
-        <div class="mine-captcha-card" role="dialog" aria-modal="true" aria-labelledby="mine-captcha-title">
-          <button type="button" class="mine-captcha-close" :disabled="captchaBusy || captchaFetching" aria-label="关闭人机验证" @click="closeCaptcha">×</button>
-          <div class="mine-captcha-eyebrow">拾光人机验证</div>
-          <h3 id="mine-captcha-title">拼回一粒拾光</h3>
-          <p class="mine-captcha-sub">拖动滑块，把拼图放回缺口，验证后发送验证码。</p>
-          <div class="mine-captcha-stage" :style="{ aspectRatio: captcha.width + ' / ' + captcha.height }">
-            <img class="mine-captcha-bg" :src="captcha.background" alt="" draggable="false" @load="onCaptchaBgLoad" @error="captchaImageFailed">
-            <img class="mine-captcha-piece" :src="captcha.piece" alt="" draggable="false" :style="{ left: captchaLeftPct + '%', top: captchaTopPct + '%', width: captchaPiecePct + '%' }" @load="onCaptchaPieceLoad" @error="captchaImageFailed">
-          </div>
-          <input class="mine-captcha-range" type="range" min="0" max="1000" step="1" v-model.number="captchaX" :disabled="captchaBusy" aria-label="拖动拼图滑块">
-          <div class="mine-captcha-row">
-            <span>拖动滑块对齐缺口</span>
-            <button type="button" class="mine-captcha-refresh" :disabled="captchaBusy || captchaFetching" @click="refreshCaptcha">换一张</button>
-          </div>
-          <div v-if="captchaError" class="mine-captcha-error">{{ captchaError }}</div>
-          <div v-if="!captchaReady && !captchaError" class="mine-captcha-loading">正在加载验证图片…</div>
-          <div class="mine-captcha-actions">
-            <button type="button" class="mine-captcha-cancel" :disabled="captchaBusy || captchaFetching" @click="closeCaptcha">取消</button>
-            <button type="button" class="mine-captcha-submit" :disabled="captchaBusy || captchaFetching || !captchaReady" @click="submitCaptcha">{{ captchaBusy ? '验证中…' : '验证并发送' }}</button>
-          </div>
-          <p class="mine-captcha-note">验证由拾光里服务器校验，图片只用于本次验证。</p>
-        </div>
-      </div>
-
       <template v-else>
         <div class="mine-profile">
           <div class="mine-profile-top">
@@ -671,6 +701,49 @@ function openAnnouncements() {
 
         <p class="mine-foot">拾光里 · 公益 / 不收费 / 不交易</p>
       </template>
+
+      <div v-if="captchaOpen && captcha" class="mine-captcha-mask" @click.self="captchaBusy || captchaFetching ? null : closeCaptcha()">
+        <div class="mine-captcha-card" :class="{ 'is-intro': captchaIntro }" :style="{ '--captcha-piece-ratio': captchaPieceRatio }" role="dialog" aria-modal="true" aria-label="拾光里人机验证">
+          <button type="button" class="mine-captcha-close" :disabled="captchaBusy || captchaFetching" aria-label="关闭人机验证" @click="closeCaptcha">×</button>
+          <div v-if="captchaIntro" class="mine-captcha-intro" aria-live="polite">
+            <div class="mine-captcha-intro-orbit" aria-hidden="true">
+              <span class="mine-captcha-intro-ring"></span>
+              <span class="mine-captcha-intro-ring ring-two"></span>
+              <span class="mine-captcha-intro-star">✦</span>
+              <i class="mine-captcha-intro-particle p1"></i>
+              <i class="mine-captcha-intro-particle p2"></i>
+              <i class="mine-captcha-intro-particle p3"></i>
+            </div>
+            <div class="mine-captcha-intro-title">欢迎来到人机验证</div>
+            <div class="mine-captcha-intro-sub">拾光里 · 正在准备拼图</div>
+            <div class="mine-captcha-intro-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <template v-else>
+            <div class="mine-captcha-eyebrow">拾光人机验证</div>
+            <h3>拼回一粒拾光</h3>
+            <p class="mine-captcha-sub">拖到缺口位置后松开，松手即自动验证并发送验证码。</p>
+            <div class="mine-captcha-stage" :style="{ aspectRatio: captcha.width + ' / ' + captcha.height }">
+              <img class="mine-captcha-bg" :src="captcha.background" alt="" draggable="false" @load="onCaptchaBgLoad" @error="captchaImageFailed">
+              <img class="mine-captcha-piece" :src="captcha.piece" alt="" draggable="false" :style="{ left: captchaLeftPct + '%', top: captchaTopPct + '%', width: captchaPiecePct + '%' }" @load="onCaptchaPieceLoad" @error="captchaImageFailed">
+            </div>
+            <input class="mine-captcha-range" type="range" min="0" max="1000" step="1" v-model.number="captchaX" :style="{ '--captcha-fill': captchaFillPct + '%' }" :disabled="captchaBusy || !captchaReady" aria-label="拖动拼图滑块" @input="onCaptchaInput" @change="onCaptchaChange">
+            <div class="mine-captcha-row">
+              <span>拖到缺口，松开即验证</span>
+              <button type="button" class="mine-captcha-refresh" :disabled="captchaBusy || captchaFetching" @click="refreshCaptcha">换一张</button>
+            </div>
+            <div v-if="captchaError" class="mine-captcha-error">{{ captchaError }}</div>
+            <div v-if="!captchaReady && !captchaError && !captchaFetching" class="mine-captcha-loading">正在加载验证图片…</div>
+            <div class="mine-captcha-status-row">
+              <span class="mine-captcha-status" aria-live="polite">
+                <i v-if="captchaBusy" class="mine-captcha-spinner" aria-hidden="true"></i>
+                {{ captchaBusy ? '正在验证并发送…' : (captchaFetching ? '正在换一张…' : '松开后自动验证') }}
+              </span>
+              <button type="button" class="mine-captcha-cancel" :disabled="captchaBusy || captchaFetching" @click="closeCaptcha">取消</button>
+            </div>
+            <p class="mine-captcha-note">验证由拾光里服务器校验，图片只用于本次验证。</p>
+          </template>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -775,27 +848,65 @@ function openAnnouncements() {
 .mine-auth-links { display: flex; justify-content: space-between; margin-top: 10px; }
 .mine-auth-links.single { justify-content: center; }
 .mine-auth-links button { border: 0; background: transparent; padding: 0; color: #7e4bb0; font-family: inherit; font-size: 10px; cursor: pointer; }
-.mine-captcha-mask { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 8, 30, .66); }
-.mine-captcha-card { position: relative; width: min(360px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid #e7d9f5; border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgba(14, 6, 26, .34); color: #2e1d42; }
-.mine-captcha-close { position: absolute; right: 10px; top: 7px; width: 30px; height: 30px; border: 0; background: transparent; color: #9b8aa9; font-size: 21px; line-height: 1; cursor: pointer; }
+.mine-captcha-mask { position: fixed; inset: 0; z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18, 8, 30, .66); animation: captchaMaskIn .22s ease-out both; }
+.mine-captcha-card { position: relative; --stage-w: min(320px, calc(100vw - 70px)); --captcha-thumb-size: calc(var(--stage-w) * var(--captcha-piece-ratio, .15625)); width: min(360px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid #e7d9f5; border-radius: 18px; padding: 18px; box-shadow: 0 24px 70px rgba(14, 6, 26, .34); color: #2e1d42; animation: captchaCardIn .28s cubic-bezier(.2, .8, .2, 1) both; }
+.mine-captcha-card.is-intro { min-height: 400px; display: flex; flex-direction: column; justify-content: center; }
+.mine-captcha-close { position: absolute; right: 10px; top: 7px; z-index: 2; width: 30px; height: 30px; border: 0; background: transparent; color: #9b8aa9; font-size: 21px; line-height: 1; cursor: pointer; }
 .mine-captcha-eyebrow { color: #b08a4d; font-size: 9px; letter-spacing: .14em; text-align: center; }
 .mine-captcha-card h3 { margin: 6px 0 0; text-align: center; color: #3b1d63; font-size: 18px; letter-spacing: .04em; }
 .mine-captcha-sub { margin: 5px 0 12px; text-align: center; color: #8e7fa3; font-size: 10px; line-height: 1.6; }
-.mine-captcha-stage { position: relative; width: 100%; max-width: 320px; margin: 0 auto; overflow: hidden; border: 1px solid #e2d2f2; border-radius: 12px; background: #f2eafb; }
+.mine-captcha-stage { position: relative; width: var(--stage-w); max-width: none; margin: 0 auto; overflow: hidden; border: 1px solid #e2d2f2; border-radius: 12px; background: #f2eafb; animation: captchaStageIn .42s cubic-bezier(.2, .8, .2, 1) both; }
 .mine-captcha-bg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
 .mine-captcha-piece { position: absolute; display: block; height: auto; border-radius: 8px; pointer-events: none; user-select: none; filter: drop-shadow(0 2px 4px rgba(20, 8, 32, .24)); }
-.mine-captcha-range { width: 100%; margin: 13px 0 2px; accent-color: #5b2a91; cursor: pointer; }
-.mine-captcha-row { display: flex; align-items: center; justify-content: space-between; color: #9b8aa9; font-size: 9px; }
+.mine-captcha-range { -webkit-appearance: none; appearance: none; display: block; width: var(--stage-w); height: var(--captcha-thumb-size); margin: 10px auto 0; padding: 0; background: transparent; cursor: pointer; }
+.mine-captcha-range:focus { outline: none; }
+.mine-captcha-range:focus-visible { outline: 2px solid rgba(123, 60, 176, .45); outline-offset: 2px; border-radius: 10px; }
+.mine-captcha-range::-webkit-slider-runnable-track { width: 100%; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #6b38a3 0, #8a52c7 var(--captcha-fill, 0%), #eadff5 var(--captcha-fill, 0%), #eadff5 100%); }
+.mine-captcha-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--captcha-thumb-size); height: var(--captcha-thumb-size); margin-top: calc((10px - var(--captcha-thumb-size)) / 2); border: 3px solid #c7a15a; border-radius: 22%; background: linear-gradient(145deg, #fff, #f2e8fb); box-shadow: 0 5px 14px rgba(35, 15, 60, .25), inset 0 0 0 2px rgba(123, 60, 176, .10); cursor: grab; }
+.mine-captcha-range:active::-webkit-slider-thumb { cursor: grabbing; }
+.mine-captcha-range::-moz-range-track { height: 10px; border-radius: 999px; background: #eadff5; }
+.mine-captcha-range::-moz-range-progress { height: 10px; border-radius: 999px; background: linear-gradient(90deg, #6b38a3, #8a52c7); }
+.mine-captcha-range::-moz-range-thumb { box-sizing: border-box; width: var(--captcha-thumb-size); height: var(--captcha-thumb-size); border: 3px solid #c7a15a; border-radius: 22%; background: linear-gradient(145deg, #fff, #f2e8fb); box-shadow: 0 5px 14px rgba(35, 15, 60, .25), inset 0 0 0 2px rgba(123, 60, 176, .10); cursor: grab; }
+.mine-captcha-range:disabled { opacity: .58; cursor: default; }
+.mine-captcha-row { display: flex; align-items: center; justify-content: space-between; width: var(--stage-w); margin: 4px auto 0; color: #9b8aa9; font-size: 9px; }
 .mine-captcha-refresh { border: 0; background: transparent; padding: 3px 0; color: #7e4bb0; font-family: inherit; font-size: 9px; cursor: pointer; }
 .mine-captcha-refresh:disabled { opacity: .5; cursor: default; }
-.mine-captcha-error { margin-top: 8px; color: #c05c56; font-size: 9.5px; text-align: center; }
-.mine-captcha-loading { margin-top: 8px; color: #9b8aa9; font-size: 9.5px; text-align: center; }
-.mine-captcha-actions { display: flex; gap: 8px; margin-top: 12px; }
-.mine-captcha-cancel, .mine-captcha-submit { height: 38px; border-radius: 10px; font-family: inherit; font-size: 11px; cursor: pointer; }
-.mine-captcha-cancel { flex: 0 0 88px; border: 1px solid #e2d2f2; background: #fff; color: #765d8c; }
-.mine-captcha-submit { flex: 1; border: 0; background: linear-gradient(135deg, #5B2A91, #7A3CB0); color: #fff; font-weight: 700; }
-.mine-captcha-submit:disabled, .mine-captcha-cancel:disabled, .mine-captcha-close:disabled { opacity: .55; cursor: default; }
-.mine-captcha-note { margin: 10px 0 0; color: #b3a0c4; font-size: 8px; text-align: center; }
+.mine-captcha-error { width: var(--stage-w); margin: 8px auto 0; color: #c05c56; font-size: 9.5px; text-align: center; }
+.mine-captcha-loading { width: var(--stage-w); margin: 8px auto 0; color: #9b8aa9; font-size: 9.5px; text-align: center; }
+.mine-captcha-status-row { display: flex; align-items: center; justify-content: space-between; width: var(--stage-w); margin: 9px auto 0; }
+.mine-captcha-status { display: inline-flex; align-items: center; gap: 6px; color: #8e7fa3; font-size: 9.5px; line-height: 1.4; }
+.mine-captcha-spinner { width: 11px; height: 11px; border: 2px solid #d9c9ea; border-top-color: #6b38a3; border-radius: 50%; animation: captchaSpin .7s linear infinite; }
+.mine-captcha-cancel { border: 0; background: transparent; padding: 4px 0; color: #7e4bb0; font-family: inherit; font-size: 9px; cursor: pointer; }
+.mine-captcha-cancel:disabled, .mine-captcha-close:disabled { opacity: .55; cursor: default; }
+.mine-captcha-note { width: var(--stage-w); margin: 10px auto 0; color: #b3a0c4; font-size: 8px; text-align: center; line-height: 1.5; }
+.mine-captcha-intro { min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 0 8px; text-align: center; animation: captchaIntroIn .3s ease-out both; }
+.mine-captcha-intro-orbit { position: relative; width: 116px; height: 116px; margin-bottom: 16px; }
+.mine-captcha-intro-ring { position: absolute; inset: 6px; border: 1px solid rgba(198, 161, 91, .5); border-left-color: transparent; border-right-color: transparent; border-radius: 50%; animation: captchaOrbitSpin 2.6s linear infinite; }
+.mine-captcha-intro-ring.ring-two { inset: 20px; border-color: rgba(123, 60, 176, .28); border-top-color: rgba(198, 161, 91, .8); animation-duration: 3.6s; animation-direction: reverse; }
+.mine-captcha-intro-star { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; color: #c6a15b; font-size: 40px; line-height: 1; text-shadow: 0 0 18px rgba(231, 204, 143, .55); transform: translate(-50%, -50%); animation: captchaStarPulse 1.7s ease-in-out infinite; }
+.mine-captcha-intro-particle { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #e6c98f; box-shadow: 0 0 10px rgba(230, 201, 143, .65); animation: captchaParticle 1.9s ease-in-out infinite; }
+.mine-captcha-intro-particle.p1 { left: 12px; top: 26px; animation-delay: .1s; }
+.mine-captcha-intro-particle.p2 { right: 15px; top: 34px; width: 4px; height: 4px; animation-delay: .5s; }
+.mine-captcha-intro-particle.p3 { left: 55px; bottom: 3px; width: 3px; height: 3px; animation-delay: .8s; }
+.mine-captcha-intro-title { color: #3b1d63; font-size: 19px; font-weight: 800; letter-spacing: .06em; animation: captchaIntroText .5s .12s both; }
+.mine-captcha-intro-sub { margin-top: 8px; color: #9b8aa9; font-size: 10px; letter-spacing: .05em; animation: captchaIntroText .5s .24s both; }
+.mine-captcha-intro-dots { display: flex; gap: 6px; margin-top: 18px; }
+.mine-captcha-intro-dots i { width: 5px; height: 5px; border-radius: 50%; background: #c6a15b; animation: captchaDotPulse 1.1s ease-in-out infinite; }
+.mine-captcha-intro-dots i:nth-child(2) { animation-delay: .15s; }
+.mine-captcha-intro-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes captchaMaskIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes captchaCardIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes captchaIntroIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes captchaOrbitSpin { to { transform: rotate(360deg); } }
+@keyframes captchaStarPulse { 0%, 100% { transform: translate(-50%, -50%) scale(.93); opacity: .82; } 50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; } }
+@keyframes captchaParticle { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(-6px); opacity: 1; } }
+@keyframes captchaIntroText { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes captchaDotPulse { 0%, 100% { transform: translateY(0); opacity: .35; } 50% { transform: translateY(-3px); opacity: 1; } }
+@keyframes captchaStageIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes captchaSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mine-captcha-mask, .mine-captcha-card, .mine-captcha-stage, .mine-captcha-intro, .mine-captcha-intro-ring, .mine-captcha-intro-star, .mine-captcha-intro-particle, .mine-captcha-intro-title, .mine-captcha-intro-sub, .mine-captcha-intro-dots i, .mine-captcha-spinner { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
 
 .mine-profile { margin-top: 13px; border-radius: 16px; background: linear-gradient(135deg, #3b1d63, #5b2a82); padding: 16px; color: #fff; overflow: hidden; position: relative; box-shadow: 0 14px 30px rgba(50,24,83,.2); }
 .mine-profile::after { content: ''; position: absolute; right: -28px; top: -30px; width: 120px; height: 120px; border: 1px solid rgba(246,219,155,.18); border-radius: 50%; }
