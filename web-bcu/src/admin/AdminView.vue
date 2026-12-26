@@ -246,7 +246,7 @@ function logout() {
   sessionStorage.removeItem(TOKEN_KEY)
 }
 function scopeLabel(scope) {
-  return ({ 'module:claim': '失物招领', 'module:report': '拾光码', 'module:help': '爱心求助', platform: '全平台' })[scope] || scope || '聊天'
+  return ({ 'module:claim': '失物招领', 'module:report': '拾光码', 'module:help': '爱心求助', platform: '全平台', legacy: '旧版全平台', '*': '全平台' })[scope] || scope || '聊天'
 }
 function riskLevelLabel(level) {
   return ({ normal: '正常', watch: '关注', high: '高风险', restricted: '高风险（限制中）' })[String(level || '')] || '未分级'
@@ -258,16 +258,27 @@ function appealKindLabel(kind) {
   return ({ claim: '失物认领', report: '拾光码', help: '爱心捐赠', platform: '全平台',
     'module:claim': '失物招领', 'module:report': '拾光码', 'module:help': '爱心求助' })[String(kind || '')] || '其他'
 }
-async function adminUnmute(owner) {
-  if (!window.confirm('确定由管理员主动解除这个用户的全部聊天暂停，并清除其风险记录吗？')) return
+async function adminUnmute(owner, scope = '') {
+  const fullClear = !scope || scope === 'platform' || scope === 'legacy'
+  const label = scopeLabel(scope)
+  const tip = fullClear
+    ? '确定解除全平台暂停吗？该用户所有板块的暂停都会一并解除。'
+    : '确定只解除「' + label + '」暂停吗？其他板块和全平台暂停仍会保留。'
+  if (!window.confirm(tip)) return
   reportMsg.value = ''
   unmuteBusy.value = owner
   try {
-    // scope 留空：后端会清除该用户全部板块的暂停和风险记录。
-    // 之前只传当前行 scope，用户同时有“失物招领+全平台”时会只解除一条，看起来像按钮无效。
-    await api.adminUnmute(token.value, owner, '')
-    enforcements.value = enforcements.value.map((x) => x.owner === owner ? { ...x, mutedUntil: 0 } : x)
-    reportMsg.value = '已解除该用户的全部聊天暂停'
+    // 全平台/旧版全局暂停走空 scope，后端清除全部板块；
+    // 板块暂停只传当前 scope，其他板块和全平台保留。
+    await api.adminUnmute(token.value, owner, fullClear ? '' : scope)
+    enforcements.value = enforcements.value.map((x) => {
+      if (x.owner !== owner) return x
+      if (fullClear || x.scope === scope) return { ...x, mutedUntil: 0 }
+      return x
+    })
+    reportMsg.value = fullClear
+      ? '已解除该用户的全平台暂停，所有板块已解锁'
+      : '已解除「' + label + '」暂停，其他板块保持原状态'
     await loadAll(true)
   } catch (e) { error.value = e.message || '解除失败' } finally { unmuteBusy.value = '' }
 }
@@ -697,7 +708,7 @@ function statusClass(s) {
       <div class="report-head"><b>{{ u.owner }}</b><span class="report-status">{{ u.mutedUntil > Date.now() ? '暂停中' : '已到期' }}</span></div>
       <div class="report-meta">{{ scopeLabel(u.scope) }} · {{ u.reason }}</div>
       <div v-if="u.mutedUntil > Date.now()" class="report-actions">
-        <button type="button" :disabled="unmuteBusy === u.owner" @click="adminUnmute(u.owner)">{{ unmuteBusy === u.owner ? '解除中…' : '管理员主动解除' }}</button>
+        <button type="button" :disabled="unmuteBusy === u.owner" @click="adminUnmute(u.owner, u.scope)">{{ unmuteBusy === u.owner ? '解除中…' : '管理员主动解除' }}</button>
       </div>
     </div>
   </details>
