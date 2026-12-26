@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import HomeView from './views/HomeView.vue'
 import ListView from './views/ListView.vue'
 import HelpView from './views/HelpView.vue'
@@ -102,6 +102,7 @@ function goExistingRoute(key) {
 }
 
 function go(target, arg) {
+  saveCurrentScroll()
   if (target === 'publish') {
     publish(arg === 'help' ? 'help' : 'lost')
     return
@@ -148,7 +149,56 @@ function go(target, arg) {
 
 const viewKey = computed(() => [view.value, publishType.value, helpCat.value, editingItem.value?.id || '', infoKey.value, legacyName.value, tagCode.value].join('|'))
 
+const scrollPositions = new Map()
+let pendingScrollRestore = null
+let scrollSaveFrame = 0
+let scrollRestoreSeq = 0
+
+function currentScrollY() {
+  return window.scrollY || document.documentElement.scrollTop || 0
+}
+function saveCurrentScroll() {
+  try { scrollPositions.set(currentRouteKey(), currentScrollY()) } catch (_) {}
+}
+function onWindowScroll() {
+  if (scrollSaveFrame) return
+  scrollSaveFrame = requestAnimationFrame(() => {
+    scrollSaveFrame = 0
+    saveCurrentScroll()
+  })
+}
+function applyScrollRestore(req, seq) {
+  const target = Math.max(0, Number(req && req.y) || 0)
+  let tries = 0
+  const run = () => {
+    if (seq !== scrollRestoreSeq) return
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+    const y = Math.min(target, max)
+    window.scrollTo(0, y)
+    if (tries < 12 && Math.abs(y - target) > 2) {
+      tries += 1
+      setTimeout(run, 160)
+    }
+  }
+  requestAnimationFrame(run)
+  setTimeout(run, 300)
+  setTimeout(run, 900)
+}
+function onGuideRoute(event) {
+  const target = event && event.detail && event.detail.target
+  if (target) go(target)
+}
+watch(viewKey, async () => {
+  const req = pendingScrollRestore
+  pendingScrollRestore = null
+  const seq = ++scrollRestoreSeq
+  await nextTick()
+  if (req && req.mode === 'restore') applyScrollRestore(req, seq)
+  else window.scrollTo(0, 0)
+}, { flush: 'post' })
+
 function syncFromUrl(event) {
+  saveCurrentScroll()
   const p = new URLSearchParams(location.search)
   const v = p.get('view')
   const allowed = ['home','lost','found','help','publish','help-publish','radar','match','tag','tag-scan','mine','myposts','myclaims','mytags','tagshow','tagnotify','recent','guide','map','ask','notices','announcements','info','search','legacy','success','lend','borrow','memorial','faq','phones']
@@ -169,9 +219,11 @@ function syncFromUrl(event) {
     if (idx >= 0) writeRouteStack(stack.slice(0, idx + 1))
     else writeRouteStack([current])
   }
+  pendingScrollRestore = { mode: 'restore', y: scrollPositions.get(currentRouteKey()) || 0 }
 }
 
 function goBack() {
+  saveCurrentScroll()
   if (history.length > 1) history.back()
   else go('home')
 }
@@ -193,10 +245,20 @@ function onTouchEnd(e) {
   if (dx > 72 && dy < 70 && Date.now() - start.at < 700) goBack()
 }
 
-onMounted(() => window.addEventListener('popstate', syncFromUrl))
-onUnmounted(() => window.removeEventListener('popstate', syncFromUrl))
+onMounted(() => {
+  window.addEventListener('popstate', syncFromUrl)
+  window.addEventListener('sg:guide-route', onGuideRoute)
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
+  try { history.scrollRestoration = 'manual' } catch (_) {}
+})
+onUnmounted(() => {
+  window.removeEventListener('popstate', syncFromUrl)
+  window.removeEventListener('sg:guide-route', onGuideRoute)
+  window.removeEventListener('scroll', onWindowScroll)
+})
 
 function publish(type, cat) {
+  saveCurrentScroll()
   const isHelp = type === 'help'
   const key = 'publish|' + (isHelp ? 'help' : (type === 'found' ? 'found' : 'lost'))
   if (goExistingRoute(key)) return
@@ -215,6 +277,7 @@ function publish(type, cat) {
 }
 
 function editItem(item) {
+  saveCurrentScroll()
   const key = 'publish|edit|' + (item.id || '')
   if (goExistingRoute(key)) return
   editingItem.value = item

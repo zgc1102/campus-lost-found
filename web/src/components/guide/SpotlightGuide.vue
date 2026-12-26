@@ -4,7 +4,7 @@ import GuideCard from './GuideCard.vue'
 import AiCompareDemo from './AiCompareDemo.vue'
 import { guideSteps } from './guideSteps'
 
-const KEY = 'sg:tour:v12'
+const KEY = 'sg:tour:v13'
 const show = ref(false)
 const index = ref(0)
 const holeStyle = ref({ display: 'none' })
@@ -19,14 +19,31 @@ function isFirstVisit() {
   try { return localStorage.getItem(KEY) !== '1' } catch (e) { return true }
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+function route(target) {
+  if (target) window.dispatchEvent(new CustomEvent('sg:guide-route', { detail: { target } }))
+}
 function close() {
+  const current = guideSteps[index.value]
   show.value = false
   try { localStorage.setItem(KEY, '1') } catch (e) {}
+  if (current && current.route) route('home')
 }
 
-function next() {
+async function next() {
   if (index.value >= guideSteps.length - 1) return close()
+  const current = guideSteps[index.value]
+  if (current && current.route) {
+    route('home')
+    await sleep(320)
+  }
   index.value++
+  await nextTick()
+  const nextStep = guideSteps[index.value]
+  if (nextStep && nextStep.route) {
+    route(nextStep.route)
+    await sleep(480)
+  }
   place()
 }
 
