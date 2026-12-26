@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 
 onMounted(() => {
-  location.replace('/admin')
+  location.replace('/thu-admin')
 })
 </script>
 
