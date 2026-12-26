@@ -212,7 +212,7 @@ def _process(alert_id):
             )
             if _web:
                 _web["ok"] = True
-                result = moderation_web.merge_chat(result, _web)
+                result = _web
     except Exception:
         pass
     if (not result.get("reason") or int(result.get("risk") or 0) == 0) and alert.get("localHits"):

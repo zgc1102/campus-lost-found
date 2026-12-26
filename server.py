@@ -25,7 +25,6 @@ import threading
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import unquote, urlparse, parse_qs
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1749,42 +1748,27 @@ CHECK_CACHE = {}
 
 def review_item(item):
     """跑一遍 AI 审核（含终审），发布和预检共用"""
+    ai = ai_review(item, use_llm=True, timeout=12)
     cfg = load_ai_config()
-    _web_text = ((item.get("title") or "") + " " + (item.get("desc") or "")).strip()
-    _web_context = "地点：" + (item.get("place") or "") + ("；图片：" + str(item.get("visionDesc") or "") if item.get("visionDesc") else "")
-    _web_args = dict(
-        mode="item",
-        title=item.get("title") or "",
-        context=_web_context,
-        api_key=cfg.get("api_key") or "",
-        base_url=cfg.get("base_url") or "",
-        timeout=20,
-    )
-    _web = None
-    if moderation_web.enabled() and moderation_web.items_all():
-        # 发布全量联网时并行跑主审和联网复核，避免把两次等待串在一起。
-        try:
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                _f_ai = pool.submit(ai_review, item, True, 12)
-                _f_web = pool.submit(moderation_web.review, _web_text, **_web_args)
-                ai = _f_ai.result()
-                try:
-                    _web = _f_web.result()
-                except Exception:
-                    _web = None
-        except Exception:
-            ai = ai_review(item, use_llm=True, timeout=12)
-            _web = None
-    else:
-        ai = ai_review(item, use_llm=True, timeout=12)
-        try:
-            _need_web = ai.get("decision") == "review" or is_obfuscated(_web_text)
-            if _need_web and moderation_web.enabled():
-                _web = moderation_web.review(_web_text, **_web_args)
-        except Exception:
-            _web = None
-    if _web:
-        ai = moderation_web.merge_item(ai, _web)
+    # 可选第二意见：仅在模型存疑、或有拆字/空格/谐音/生僻字等混淆迹象时，
+    # 让带联网搜索的 deepseek-flash 复核词义。调用失败不改变主审结果。
+    try:
+        _web_text = ((item.get("title") or "") + " " + (item.get("desc") or "")).strip()
+        _need_web = ai.get("decision") == "review" or is_obfuscated(_web_text)
+        if _need_web and moderation_web.enabled():
+            _web = moderation_web.review(
+                _web_text,
+                mode="item",
+                title=item.get("title") or "",
+                context="地点：" + (item.get("place") or "") + ("；图片：" + str(item.get("visionDesc") or "") if item.get("visionDesc") else ""),
+                api_key=cfg.get("api_key") or "",
+                base_url=cfg.get("base_url") or "",
+            )
+            if _web:
+                _web["webSearch"] = True
+                ai = _web
+    except Exception:
+        pass
     if ai.get("source") in ("llm", "llm-web") and ai.get("decision") == "review":
         try:
             ok2, why2 = ai_binary(item, cfg, timeout=12)
